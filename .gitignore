@@ -5,3 +5,4 @@ __pycache__/
 .env.*
 *.jsonl
 !demo.jsonl
+!research-demo.jsonl

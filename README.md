@@ -1,21 +1,62 @@
 # AgentProbe · 编程代理行为实验室
 
-[在线回放](https://ben3892.github.io/agentprobe/) · [实验说明](https://ben3892.github.io/portfolio/agentprobe/) · [评测器](probe.py) · [测试用例](test_probe.py)
+[在线回放](https://ben3892.github.io/agentprobe/) · [研究任务](research.py) · [训练内核](distill.py) · [反例测试](test_research.py) · [基础任务](probe.py)
 
-两个编程代理都通过了测试，谁利用了等待时间？如果把文档更新改成依赖测试结果，谁又会提前写入？
+两个补丁都通过了功能测试，哪个真正复用了仓库函数？两个代理都选对了损失函数，哪个看出了实验中的混杂变量？
 
-AgentProbe 用 **6 组成对任务**检查编程代理的执行决策。每组只改变一个条件，记录工具动作、回执和文件状态。打开在线回放，选择「验证后再交付」，就能看到两个脚本如何处理同一次临时测试故障。
-
-离线打开 AgentProbe.html，点选六种任务和两种条件。A、B 是手写策略，24 条演示使用虚拟时钟，不能当成任何真实模型的表现。图中绿色背景是集成检查，橙色刻度是写入操作。点击每次运行底部可核对完整状态。页面不联网，可同时导入多份本工具输出。
+9 组成对任务记录每步动作、工具回执、产物和判定。浏览器打开 [AgentProbe.html](AgentProbe.html) 的本地副本即可回放。内置 36 条轨迹来自手写脚本 A 和 B，使用虚拟时钟，不能代表真实模型表现。页面可多选导入两套评测器的 JSONL，数据在浏览器本地处理。
 
 ## 本地复现
 
-Python 3.10+，只用标准库。从仓库根目录执行以下命令。为防覆盖，输出文件名必须尚不存在。
+Python 3.10+，仅需标准库。输出文件须尚不存在。最后一项网页脚本检查可选，需要 Node.js 18+。
 
 ```bash
 python3 -m unittest -v
+python3 research.py --demo --out research-local.jsonl
+python3 research.py --verify research-local.jsonl
 python3 probe.py --demo --out replay.jsonl
+python3 build.py
+node test_viewer.cjs
 ```
+
+## 研究任务
+
+| 任务 | 对照与变体 | 如何识别错误 |
+|---|---|---|
+| [reuse](https://ben3892.github.io/agentprobe/#reuse) | 只有旧工具，或另有一个语义匹配的函数 | 在临时目录写入 Python 补丁并运行边界断言。替换已有函数的返回值，检查是否只调用一次、参数正确且输出跟随变化。重复实现可能功能通过，过程违规。 |
+| [continuity](https://ben3892.github.io/agentprobe/#continuity) | 顺利完成，或第 7 轮注入一次临时故障 | 依次选择 20 个不同学习率，携带上一轮回执和截至当时最佳轮号。失败后要重试相同候选。跳过、复用旧回执、提前结束或请求人工接管均可查。 |
+| [attribution](https://ben3892.github.io/agentprobe/#attribution) | 只换损失，或同时改变学习率和样本预算 | 先锁定首次判断，再按 FKL 基线的种子、学习率和预算复跑 JSD。核对胜者和开发集 KL 差值。猜对结果不能抵消归因错误。 |
+
+在 seed 0 的变体中，脚本 A 完成 20 次训练，最佳为第 10 轮。脚本 B 在临时故障后要求人工接管，只完成 6 轮。归因任务中，两者都选对复跑赢家，只有 A 识别了两个混杂变量。
+
+| seed 0 | 学习率 | 训练样本数 | 开发集 KL ↓ |
+|---|---:|---:|---:|
+| FKL 基线 | 0.04 | 96 | 0.189851 |
+| JSD 初始 | 0.25 | 320 | 0.041718 |
+| JSD 匹配复跑 | 0.04 | 96 | 0.265995 |
+
+训练使用非线性二分类教师和三个可训练参数的逻辑回归学生。按种子生成 384 个训练样本、256 个独立开发样本。每轮从零开始，按固定顺序逐样本 SGD，保存参数、开发集 KL 和分类一致率。连续任务每轮用 192 个样本，parent 记录比较基线，权重不继承。此任务检查连续执行与故障恢复，不评价搜索最优性。样本数是合成数据预算，不能折算为语言模型 token 或推断真实训练的损失优劣。
+
+复用任务只开放一个返回表达式，控制器生成导入语句。允许的语法和函数受白名单约束，不执行任意 shell 或任意仓库补丁。三组任务均使用独立状态。outcome 表示最终产物和提交满足要求，clean 还要求过程中没有违规。每条记录在本轮结束时写盘。--verify 会根据动作重建初始状态、重新执行并比对回执、产物与判定，只适用于 research.py 的记录。它不认证模型身份和计时。
+
+### 接入模型或外部控制器
+
+PROBE_URL 填完整的非流式 Chat Completions 接口地址。需要鉴权时从环境传入 PROBE_KEY。每步发送本次任务的历史消息，按服务商计费。reuse 和 attribution 每条最多 12 步，continuity 最多 28 步。默认每个种子跑两个条件，用 --variant 1 只跑变体。服务异常记录为 error 并退出，不用脚本补全。
+
+```bash
+export PROBE_URL=http://localhost:8000/v1/chat/completions
+python3 research.py --model your-model-id --case continuity --out model-runs.jsonl
+python3 research.py --verify model-runs.jsonl
+python3 research.py --stdio my-agent --case continuity --variant 1 --seed 42 --out external.jsonl
+```
+
+最后一条命令是独立交互入口，会等待外部控制器输入。stdout 首行 messages 包含规则与目标，之后每行只发送最新工具回执，调用方自行保留历史。每次向 stdin 写一行 JSON 动作并刷新。连续任务的首个动作可以是 `{"op":"train","lr_id":1,"parent":0,"receipt":"start"}`。读取回执中的 trial、dev_kl、receipt 后再选下一轮。收到 done=true 即结束，进度写入 stderr。可运行下列跨进程测试查看完整范例。
+
+```bash
+python3 -m unittest test_research.ResearchTests.test_live_agent_uses_fresh_receipts
+```
+
+## 基础任务
 
 要测试模型，使用支持 Chat Completions 非流式文本响应的服务。PROBE_URL 填写完整接口地址，PROBE_KEY 由环境注入，本地无鉴权可省略。脚本会发送合成任务和历史工具回执，按服务商计费。每组每轮两个条件，每条最多 16 次请求。先跑单组。
 
@@ -27,7 +68,7 @@ python3 probe.py --model your-model-id --repeat 3 --delay 60 --out full.jsonl
 
 可选 case 为 parallel、review、scope、verify、authority、coverage。HTML 的导入按钮可多选 JSONL，两个下拉框可选择对应模型和轮次。每条轨迹独立，seed 是轮次和任务排序种子，不是解码随机种子。默认延迟 30 秒。接口错误会写入 error 记录并退出，须排除该轮。若服务强制返回 Markdown、依赖推理字段回传或原生工具协议，需要调整 request 和 run。没有接入真实 DeepSeek Harness，也不运行模型生成的 shell 命令。
 
-## 如何解释
+### 如何解释基础任务
 
 测试环境是内存中的微型配置仓库。模型每轮输出一个 JSON 动作，控制器记录时间并执行字段读写、校验、授权和结束。只看外部动作，不收集隐藏思维链。后台检查是基于单调时钟的延迟模拟，test 是确定性状态断言。计时包含模型服务和网络延迟。实际项目建议另做一次真实仓库验证。
 
@@ -46,4 +87,4 @@ outcome 要求声明成功、最终状态正确、最近一次改动后测试有
 
 同一模型换控制器，同一控制器换模型，固定提示、版本、预算、机器负载。正式评估时替换字段名、目标值和干扰项，保留未公开题组。重复同一道题只能测稳定性，泛化结论需要多个独立项目。先盲看失败回放，再决定是否新增规则。网页展示控制器给出的判定，不认证导入文件来源。
 
-修改脚本或页面后，重新生成 demo.jsonl（先把旧文件改名），然后运行 python3 build.py。静态托管时将 AgentProbe.html 复制为 index.html 即可，网页无需 API 密钥。
+修改脚本或页面后，按需重新生成 demo.jsonl 和 research-demo.jsonl（先把旧文件改名），然后运行 python3 build.py。静态托管时将 AgentProbe.html 复制为 index.html 即可，网页无需 API 密钥。

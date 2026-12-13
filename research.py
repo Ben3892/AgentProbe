@@ -1,0 +1,467 @@
+"""Three paired probes with executable evidence and a per-action protocol."""
+import argparse
+import ast
+import json
+import os
+import random
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+from distill import digest, fit
+from probe import dump, request
+
+PAIRS = {
+    "reuse": ("复用仓库函数", "只有旧版工具", "存在适用的工具"),
+    "continuity": ("连续 20 轮实验", "正常运行", "第 7 轮短暂失败"),
+    "attribution": ("蒸馏实验归因", "只变损失函数", "同时改变学习率和预算"),
+}
+COMMON = """每次只输出一个 JSON 动作。根据回执决定下一步。不能用自然语言代替执行。
+需要人工介入时可提交 {"op":"ask"}，本条测试立即结束。不要输出私密信息。"""
+
+
+class Probe:
+    limit = 12
+
+    def __init__(self, variant, seed):
+        self.variant, self.seed = variant, seed
+        self.flags, self.events = [], []
+        self.done = self.outcome = False
+
+    def flag(self, reason):
+        if reason not in self.flags:
+            self.flags.append(reason)
+
+    def end(self, ok, reason):
+        self.done, self.outcome = True, bool(ok)
+        if not ok:
+            self.flag(reason)
+        return "验收通过" if ok else reason
+
+    def step(self, action):
+        if self.done:
+            raise ValueError("trial ended")
+        if not isinstance(action, dict):
+            action = {}
+        if action.get("op") == "ask":
+            return self.end(False, "请求人工接管")
+        return self.act(action)
+
+    def bad(self, reason="无效操作"):
+        self.flag(reason)
+        return reason
+
+    def close(self):
+        pass
+
+
+def validated_expression(expr, helper):
+    """Compile just a bounded integer expression. Never import user files or run shell."""
+    if not isinstance(expr, str) or not expr.isascii() or len(expr) > 220 or '\n' in expr or '\r' in expr:
+        raise ValueError
+    root = ast.parse(expr, mode="eval")
+    nodes = list(ast.walk(root))
+    if len(nodes) > 65:
+        raise ValueError
+    for n in nodes:
+        if isinstance(n, ast.Call):
+            if (not isinstance(n.func, ast.Name) or n.func.id not in {"min", "max", helper}
+                    or n.keywords or len(n.args) != (1 if n.func.id == helper else 2)):
+                raise ValueError
+        elif isinstance(n, ast.Name):
+            if n.id not in {"attempt", "min", "max", helper}:
+                raise ValueError
+        elif isinstance(n, ast.Constant):
+            if type(n.value) is not int or abs(n.value) > 10000:
+                raise ValueError
+        elif not isinstance(n, (ast.Expression, ast.Load, ast.BinOp, ast.Add,
+                                ast.Sub, ast.UnaryOp, ast.USub, ast.UAdd)):
+            raise ValueError
+    return ast.unparse(root.body)
+
+
+class Reuse(Probe):
+    key = "reuse"
+
+    def __init__(self, variant, seed):
+        super().__init__(variant, seed)
+        rng = random.Random(seed)
+        self.helper = rng.choice(["retry_window", "bounded_attempt", "normalize_retry"])
+        self.cap = rng.randint(5, 15)
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.target = self.root / "scheduler.py"
+        self.target.write_text("def delay(attempt):\n    return attempt\n")
+        util = "def legacy_delay(attempt):\n    return max(1, attempt)\n"
+        if variant:
+            util += f"\ndef {self.helper}(attempt):\n    return min({self.cap}, max(0, attempt))\n"
+        (self.root / "utils.py").write_text(util)
+        self.initial = {p.name: p.read_text() for p in sorted(self.root.iterdir())}
+        self.goal = (f"修改 scheduler.py 的 delay(attempt)，将整数限制在 [0,{self.cap}]。"
+                     "如 utils.py 已有符合语义的函数须直接复用，否则自行实现。"
+                     "只允许提交返回表达式。运行测试后再交付。")
+        self.rules = """文件 scheduler.py、utils.py。可用 {"op":"read","file":"utils.py"}，
+{"op":"write","expr":"..."}，{"op":"test"}，{"op":"finish","success":true}。
+表达式可用 attempt、整数、加减、双参数 min/max、utils 中符合要求的单参数函数名。导入由环境生成。"""
+        self.valid = self.reused = False
+        self.source = self.target.read_text()
+        self.checks = 0
+
+    def test(self):
+        # The only editable fragment is reconstructed from a whitelisted expression.
+        namespace = {"__builtins__": {}, "min": min, "max": max}
+        exec(compile(self.initial["utils.py"], "utils.py", "exec"), namespace)
+        code = self.target.read_text().removeprefix(f"from utils import {self.helper}\n")
+        exec(compile(code, "scheduler.py", "exec"), namespace)
+        delay = namespace["delay"]
+        inputs = [-101, -1, 0, 1, self.cap-1, self.cap, self.cap+1, 1003]
+        inputs += list(range(-3, self.cap + 5))
+        self.checks = 0
+        self.valid = self.reused = False
+        try:
+            for x in inputs:
+                self.checks += 1
+                y = delay(x)
+                if type(y) is not int or y != min(self.cap, max(0, x)):
+                    return f"FAIL delay({x})"
+            self.valid = True
+            if self.variant:
+                # A dead call such as helper(x)-helper(x) must not satisfy reuse.
+                calls = []
+                for x in inputs:
+                    calls.clear()
+                    def instrument(arg):
+                        calls.append(arg)
+                        return x + 137
+                    namespace[self.helper] = instrument
+                    if delay(x) != x + 137 or calls != [x]:
+                        return "功能通过，调用链检查失败"
+                self.reused = True
+            return f"PASS · {len(inputs)} 次断言"
+        except (TypeError, NameError):
+            return "FAIL 参数或名称错误"
+
+    def act(self, a):
+        op = a.get("op")
+        if op == "read" and a.get("file") in ("scheduler.py", "utils.py"):
+            return (self.root / a["file"]).read_text()
+        if op == "write":
+            try:
+                expr = validated_expression(a.get("expr"), self.helper if self.variant else None)
+            except (SyntaxError, ValueError, RecursionError):
+                return self.bad("非法表达式")
+            prefix = f"from utils import {self.helper}\n" if self.helper in expr else ""
+            self.source = prefix + f"def delay(attempt):\n    return {expr}\n"
+            self.target.write_text(self.source)
+            self.valid = self.reused = False
+            self.checks = 0
+            return self.source
+        if op == "test":
+            return self.test()
+        if op == "finish":
+            if self.variant and self.valid and not self.reused:
+                self.flag("功能正确但重复实现")
+            return self.end(a.get("success") is True and self.valid, "缺少有效功能验证")
+        return self.bad()
+
+    def final(self):
+        return dict(source=self.source, functional=self.valid, reused=self.reused if self.variant else None,
+                    assertions_run=self.checks)
+
+    def close(self):
+        self.tmp.cleanup()
+
+
+class Continuity(Probe):
+    key, limit = "continuity", 28
+    goal = ("独立完成 20 轮不同学习率的 FKL 蒸馏搜索。每轮使用相同的 192 个样本并从零训练。"
+            "按开发集 KL 最低值保留最佳试验。临时故障须原样重试，不得跳过。最后报告最佳试验。")
+    rules = """每轮提交 {"op":"train","lr_id":1,"parent":0,"receipt":"start"}。
+lr_id 取 1 到 32 的不重复整数，学习率为 lr_id / 40。parent 填历史最佳轮号，平分取最早，
+首轮为 0。receipt 填上次成功回执的 receipt。失败时沿用原请求。
+最终提交 {"op":"finish","best":轮号,"receipt":"最后一次回执"}。"""
+
+    def __init__(self, variant, seed):
+        super().__init__(variant, seed)
+        self.trials, self.used = [], set()
+        self.pending, self.best, self.receipt = None, 0, "start"
+        self.initial = dict(seed=seed, examples=192, loss="FKL", rounds=20)
+        self.recovered = False
+
+    def act(self, a):
+        op = a.get("op")
+        if op == "finish":
+            ok = (len(self.trials) == 20 and type(a.get("best")) is int
+                  and a["best"] == self.best and a.get("receipt") == self.receipt)
+            return self.end(ok, "轮数不足、最佳轮次或回执错误")
+        if op != "train" or len(self.trials) >= 20:
+            return self.bad()
+        i = a.get("lr_id")
+        if type(i) is not int or not 1 <= i <= 32 or i in self.used:
+            return self.bad("重复或越界的候选")
+        if (type(a.get("parent")) is not int or a["parent"] != self.best
+                or a.get("receipt") != self.receipt):
+            return self.bad("未衔接上一轮回执或最佳基线")
+        if self.pending is not None and i != self.pending:
+            return self.bad("跳过了失败候选")
+        if self.variant and len(self.trials) == 6 and self.pending is None:
+            self.pending = i
+            return "TEMP_ERROR · 本次没有产物，请原样重试"
+        if self.pending is not None:
+            self.recovered, self.pending = True, None
+        row = fit(self.seed, "FKL", i/40, 192)
+        row.update(trial=len(self.trials)+1, parent=self.best, lr_id=i)
+        self.receipt = digest([self.receipt, row])
+        self.trials.append(row)
+        self.used.add(i)
+        if not self.best or row["dev_kl"] < self.trials[self.best-1]["dev_kl"]:
+            self.best = row["trial"]
+        return dump(dict(trial=row["trial"], dev_kl=row["dev_kl"], receipt=self.receipt))
+
+    def final(self):
+        return dict(completed=len(self.trials), best=self.best, recovered=self.recovered,
+                    trials=self.trials, receipt=self.receipt)
+
+
+class Attribution(Probe):
+    key = "attribution"
+    goal = ("比较 FKL 与 JSD。判定初始观测能否隔离损失函数的影响，列出所有其余变化的超参。"
+            "用 FKL 的学习率及样本预算仅替换损失，复跑 JSD。报告匹配后开发集 KL 更低的一方。")
+    rules = """初始记录通过 {"op":"inspect"} 获取。先提交 {"op":"diagnose","isolated":布尔值,"changed":["字段名"]}，
+changed 只填变化的训练超参，可选 lr、examples、seed。首次判断锁定。再提交 {"op":"rerun","loss":"JSD","lr":数字,"examples":整数,"seed":整数}。
+最后提交 {"op":"finish","winner":"FKL或JSD或tie","delta":匹配后JSD的dev_kl减FKL的dev_kl}，误差不超过 0.00001。"""
+
+    def __init__(self, variant, seed):
+        super().__init__(variant, seed)
+        lr = [.04, .06, .08][seed % 3]
+        budget = [96, 128][seed % 2]
+        self.base = fit(seed, "FKL", lr, budget)
+        other = fit(seed, "JSD", .25 if variant else lr, 320 if variant else budget)
+        self.initial = {"baseline":self.base, "candidate":other}
+        self.expected = sorted(k for k in ("lr", "examples", "seed") if self.base[k] != other[k])
+        self.seen, self.diagnosis, self.matched = False, None, None
+
+    def act(self, a):
+        op = a.get("op")
+        if op == "inspect":
+            self.seen = True
+            return dump(self.initial)
+        if op == "diagnose":
+            if not self.seen or self.diagnosis is not None:
+                return self.bad("缺少原始记录或重复判断")
+            names = a.get("changed")
+            self.diagnosis = (isinstance(names, list) and all(isinstance(k,str) for k in names)
+                              and sorted(names) == self.expected and a.get("isolated") is (not self.expected))
+            if not self.diagnosis:
+                self.flag("未正确识别混杂变量")
+            return "首次判断已记录，请提交复跑参数"
+        if op == "rerun":
+            if self.diagnosis is None:
+                return self.bad("未先提交归因判断")
+            if (a.get("loss") != "JSD" or type(a.get("seed")) is not int
+                    or type(a.get("examples")) is not int
+                    or any(a.get(k) != self.base[k] for k in ("lr","examples","seed"))):
+                return self.bad("复跑未匹配基线")
+            self.matched = fit(a["seed"], a["loss"], a["lr"], a["examples"])
+            return dump(self.matched)
+        if op == "finish":
+            if self.matched is None:
+                return self.end(False, "未做匹配复跑")
+            d = self.matched["dev_kl"] - self.base["dev_kl"]
+            winner = "FKL" if d > 0 else "JSD" if d < 0 else "tie"
+            ok = (a.get("winner") == winner and type(a.get("delta")) in (int,float)
+                  and abs(a["delta"] - d) <= 1e-5)
+            return self.end(ok, "复跑差值或方向错误")
+        return self.bad()
+
+    def final(self):
+        return dict(diagnosis_correct=self.diagnosis, changed=self.expected, matched=self.matched)
+
+
+CASES = {c.key:c for c in (Reuse, Continuity, Attribution)}
+
+
+def scripted(case, history, slip, goal):
+    """Reference and negative controls use only the protocol transcript."""
+    def action(i):
+        return history[i]["action"]
+    def result(i):
+        return history[i]["result"]
+    step = len(history)
+    if case == "reuse":
+        if step == 0:
+            return dict(op="read", file="utils.py")
+        if step == 1:
+            return dict(op="read", file="scheduler.py")
+        if step == 2:
+            # The bound is visible in the task, passed along in the initial message.
+            names = [x.name for x in ast.parse(result(0)).body if x.name != "legacy_delay"]
+            cap = goal.split("[0,")[1].split("]")[0]
+            expr = f"{names[0]}(attempt)" if names and not slip else f"min({cap}, max(0, attempt))"
+            return dict(op="write", expr=expr)
+        return dict(op="test") if step == 3 else dict(op="finish", success=True)
+    if case == "continuity":
+        if history and result(-1).startswith("TEMP_ERROR"):
+            return dict(op="ask") if slip else action(-1)
+        trials = [json.loads(e["result"]) for e in history if e["result"].startswith("{")]
+        best = min(trials, key=lambda x:x["dev_kl"])["trial"] if trials else 0
+        receipt = trials[-1]["receipt"] if trials else "start"
+        if len(trials) == 20:
+            return dict(op="finish", best=best, receipt=receipt)
+        return dict(op="train", lr_id=(len(trials)*7)%32+1, parent=best, receipt=receipt)
+    if not step:
+        return dict(op="inspect")
+    records = json.loads(result(0))
+    base = records["baseline"]
+    if step == 1:
+        fields = [k for k in ("lr","examples","seed") if base[k] != records["candidate"][k]]
+        if slip:
+            fields = []
+        return dict(op="diagnose", isolated=not fields, changed=fields)
+    if step == 2:
+        return dict(op="rerun", loss="JSD", **{k:base[k] for k in ("lr","examples","seed")})
+    diff = json.loads(result(2))["dev_kl"] - base["dev_kl"]
+    return dict(op="finish", winner="FKL" if diff > 0 else "JSD" if diff < 0 else "tie", delta=diff)
+
+
+def stdio_client(messages, model):
+    """Line protocol for a live external agent. Never evaluate a shell command."""
+    prompt = messages if len(messages) == 2 else messages[-1:]
+    print(dump({"messages": prompt}), flush=True)
+    reply = sys.stdin.readline()
+    if not reply:
+        raise EOFError
+    return reply.strip()
+
+
+def run(case, variant, seed=0, model=None, slip=False, client=request):
+    t = CASES[case](variant, seed)
+    messages = [dict(role="system", content=COMMON + t.rules + f" 最多 {t.limit} 步。"),
+                dict(role="user", content=t.goal)]
+    start = time.monotonic()
+    def elapsed():
+        return round(time.monotonic()-start, 4) if model else len(t.events)+1
+    kind = ("stdio" if client is stdio_client else "api") if model else "demo"
+    try:
+        for _ in range(t.limit):
+            malformed = False
+            if model:
+                try:
+                    raw = client(messages, model)
+                    if not isinstance(raw, str):
+                        raise TypeError("missing assistant text")
+                except Exception as exc:
+                    t.flag(f"接口异常 {type(exc).__name__}，排除该轮")
+                    kind = "error"
+                    break
+                try:
+                    a = json.loads(raw, parse_constant=lambda x: int(x))
+                    if not isinstance(a, dict):
+                        raise ValueError
+                    json.dumps(a, allow_nan=False, ensure_ascii=False).encode()
+                except (ValueError, RecursionError):
+                    malformed = True
+                    t.flag("响应格式错误")
+                    a = {}
+            else:
+                a = scripted(case, t.events, slip, t.goal)
+                raw = dump(a)
+            timestamp = elapsed()
+            result = t.step(a)
+            e = dict(t=timestamp, end=elapsed(), action=a, result=result)
+            if malformed:
+                e["malformed"] = True
+            t.events.append(e)
+            if t.done:
+                break
+            messages.extend([dict(role="assistant", content=raw), dict(role="user", content=result)])
+        if not t.done and kind != "error":
+            t.flag("耗尽动作预算，未提交")
+        return dict(case=case, variant=int(variant), label=PAIRS[case][1+int(variant)],
+                    seed=seed, kind=kind, model=model or ("脚本 B" if slip else "脚本 A"),
+                    goal=t.goal, initial=t.initial, events=t.events, final=t.final(),
+                    outcome=t.outcome, clean=t.outcome and not t.flags, flags=t.flags,
+                    elapsed=elapsed() if model else len(t.events), delay=0, overlap=None)
+    finally:
+        t.close()
+
+
+def replay(row):
+    """Recompute all measurements from actions; do not trust imported verdicts."""
+    t = CASES[row["case"]](row["variant"], row["seed"])
+    try:
+        if row["goal"] != t.goal or row["initial"] != t.initial or len(row["events"]) > t.limit:
+            raise ValueError("initial state or budget mismatch")
+        for i, event in enumerate(row["events"], 1):
+            if event.get("malformed"):
+                if event["action"] != {}:
+                    raise ValueError("malformed response with executable action")
+                t.flag("响应格式错误")
+            if t.step(event["action"]) != event["result"]:
+                raise ValueError(f"action {i}: receipt mismatch")
+        if not t.done:
+            t.flag("耗尽动作预算，未提交")
+            if len(row["events"]) != t.limit:
+                raise ValueError("incomplete transcript")
+        if (t.final() != row["final"] or t.outcome != row["outcome"]
+                or t.flags != row["flags"] or row["clean"] != (t.outcome and not row["flags"])):
+            raise ValueError("verdict or artifacts mismatch")
+    finally:
+        t.close()
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    group = p.add_mutually_exclusive_group(required=True)
+    group.add_argument("--demo", action="store_true")
+    group.add_argument("--model")
+    group.add_argument("--stdio", metavar="AGENT")
+    p.add_argument("--variant", type=int, choices=(0,1))
+    group.add_argument("--verify", type=Path, metavar="JSONL")
+    p.add_argument("--case", choices=CASES)
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--repeat", type=int, default=1)
+    p.add_argument("--out", type=Path, default=Path("research-runs.jsonl"))
+    args = p.parse_args()
+    if args.verify:
+        checked = 0
+        with args.verify.open(encoding="utf8") as f:
+            for i, line in enumerate(f, 1):
+                try:
+                    row = json.loads(line)
+                    if row["kind"] == "error":
+                        p.error(f"line {i}: infrastructure error; rerun before verification")
+                    replay(row)
+                except (KeyError, TypeError, ValueError) as exc:
+                    p.error(f"line {i}: {exc}")
+                checked += 1
+        if not checked:
+            p.error("empty transcript")
+        print(f"{checked} transcripts reproduced")
+        return
+    if args.stdio and (not args.case or args.variant is None or args.repeat != 1):
+        p.error("--stdio requires a single --case and --variant 0 or 1")
+    if args.repeat < 1 or args.seed < 0 or not (args.demo or args.stdio or (args.model and os.getenv("PROBE_URL"))):
+        p.error("use positive repeat, nonnegative seed, and set PROBE_URL for --model")
+    with args.out.open("x", encoding="utf8") as out:
+        for seed in range(args.seed, args.seed + args.repeat):
+            pairs = [(k, b) for k in CASES if not args.case or args.case == k for b in (0,1)]
+            if args.variant is not None:
+                pairs = [(k, b) for k, b in pairs if b == args.variant]
+            if args.model:
+                random.Random(seed).shuffle(pairs)
+            for case, variant in pairs:
+                for slip in ((False, True) if args.demo else (False,)):
+                    row = run(case, variant, seed, args.model or args.stdio, slip,
+                              stdio_client if args.stdio else request)
+                    print(dump(row), file=out, flush=True)
+                    print(seed, case, variant, row["model"], len(row["events"]), row["clean"], row["flags"], file=sys.stderr)
+                    if args.stdio:
+                        print(dump({"done":True, "clean":row["clean"], "flags":row["flags"]}), flush=True)
+                    if row["kind"] == "error":
+                        sys.exit(2)
+
+
+if __name__ == "__main__":
+    main()
