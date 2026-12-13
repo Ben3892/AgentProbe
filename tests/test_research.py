@@ -8,10 +8,11 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from distill import gradient, sigmoid, fit
-from research import CASES, Reuse, Attribution, Continuity, run, replay, dump
+from agentprobe.distill import gradient, sigmoid, fit
+from agentprobe.client import dump
+from agentprobe.research import CASES, Reuse, Attribution, Continuity, run, replay
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 
 
 class ResearchTests(unittest.TestCase):
@@ -155,7 +156,7 @@ class ResearchTests(unittest.TestCase):
             replay(json.loads(out.read_text()))
 
     def test_demo_reproducible(self):
-        for line in (ROOT/"research-demo.jsonl").read_text().splitlines():
+        for line in (ROOT/"examples"/"research-demo.jsonl").read_text().splitlines():
             r = json.loads(line)
             self.assertEqual(r, run(r["case"],r["variant"],r["seed"],slip=r["model"]=="脚本 B"))
 

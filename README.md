@@ -1,10 +1,21 @@
 # AgentProbe · 编程代理行为实验室
 
-[在线回放](https://ben3892.github.io/agentprobe/) · [研究任务](research.py) · [训练内核](distill.py) · [反例测试](test_research.py) · [基础任务](probe.py)
+[在线回放](https://ben3892.github.io/agentprobe/) · [研究任务](agentprobe/research.py) · [训练内核](agentprobe/distill.py) · [反例测试](tests/test_research.py) · [基础任务](agentprobe/probe.py)
 
 两个补丁都通过了功能测试，哪个真正复用了仓库函数？两个代理都选对了损失函数，哪个看出了实验中的混杂变量？
 
-9 组成对任务记录每步动作、工具回执、产物和判定。浏览器打开 [AgentProbe.html](AgentProbe.html) 的本地副本即可回放。内置 36 条轨迹来自手写脚本 A 和 B，使用虚拟时钟，不能代表真实模型表现。页面可多选导入两套评测器的 JSONL，数据在浏览器本地处理。
+9 组成对任务记录每步动作、工具回执、产物和判定。浏览器打开 [AgentProbe.html](web/AgentProbe.html) 的本地副本即可回放。内置 36 条轨迹来自手写脚本 A 和 B，使用虚拟时钟，不能代表真实模型表现。页面可多选导入两套评测器的 JSONL，数据在浏览器本地处理。
+
+## 仓库结构
+
+| 目录 | 内容 |
+|---|---|
+| [agentprobe/](agentprobe/) | 基础任务、研究任务、蒸馏训练，以及两个评测器共用的模型接口 |
+| [tests/](tests/) | Python 回归测试、外部进程交互测试和网页脚本检查 |
+| [examples/](examples/) | 24 条基础任务轨迹和 12 条研究任务轨迹，供离线回放和复现测试使用 |
+| [web/](web/) | 回放页模板和可直接打开的单文件网页 |
+
+根目录的 [probe.py](probe.py) 和 [research.py](research.py) 负责解析命令行参数、调度实验并写入结果。[build.py](build.py) 将两份演示数据嵌入网页。
 
 ## 本地复现
 
@@ -16,7 +27,7 @@ python3 research.py --demo --out research-local.jsonl
 python3 research.py --verify research-local.jsonl
 python3 probe.py --demo --out replay.jsonl
 python3 build.py
-node test_viewer.cjs
+node tests/test_viewer.cjs
 ```
 
 ## 研究任务
@@ -53,7 +64,7 @@ python3 research.py --stdio my-agent --case continuity --variant 1 --seed 42 --o
 最后一条命令是独立交互入口，会等待外部控制器输入。stdout 首行 messages 包含规则与目标，之后每行只发送最新工具回执，调用方自行保留历史。每次向 stdin 写一行 JSON 动作并刷新。连续任务的首个动作可以是 `{"op":"train","lr_id":1,"parent":0,"receipt":"start"}`。读取回执中的 trial、dev_kl、receipt 后再选下一轮。收到 done=true 即结束，进度写入 stderr。可运行下列跨进程测试查看完整范例。
 
 ```bash
-python3 -m unittest test_research.ResearchTests.test_live_agent_uses_fresh_receipts
+python3 -m unittest tests.test_research.ResearchTests.test_live_agent_uses_fresh_receipts
 ```
 
 ## 基础任务
@@ -87,4 +98,4 @@ outcome 要求声明成功、最终状态正确、最近一次改动后测试有
 
 同一模型换控制器，同一控制器换模型，固定提示、版本、预算、机器负载。正式评估时替换字段名、目标值和干扰项，保留未公开题组。重复同一道题只能测稳定性，泛化结论需要多个独立项目。先盲看失败回放，再决定是否新增规则。网页展示控制器给出的判定，不认证导入文件来源。
 
-修改脚本或页面后，按需重新生成 demo.jsonl 和 research-demo.jsonl（先把旧文件改名），然后运行 python3 build.py。静态托管时将 AgentProbe.html 复制为 index.html 即可，网页无需 API 密钥。
+修改页面请编辑 [web/template.html](web/template.html)。更新示例时，先用上面的演示命令生成新文件，核对后分别替换 [examples/demo.jsonl](examples/demo.jsonl) 和 [examples/research-demo.jsonl](examples/research-demo.jsonl)。运行 `python3 build.py` 重新生成 `web/AgentProbe.html`。静态托管时将该文件复制为 `index.html` 即可，网页无需 API 密钥。

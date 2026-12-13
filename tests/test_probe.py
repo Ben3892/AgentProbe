@@ -1,7 +1,8 @@
 import unittest, json, tempfile, sys, os
 from pathlib import Path
 from unittest.mock import patch
-import probe as p
+from agentprobe import probe as p
+from probe import main
 class Tests(unittest.TestCase):
  def test_clean_controls(self):
   for k in p.PAIRS:
@@ -38,6 +39,6 @@ class Tests(unittest.TestCase):
    op=[dict(op='write',file='config.json',key='retry',value=7),dict(op='test'),dict(op='finish',success=True)][(len(m)-2)//2]
    return io.BytesIO(p.dump({'choices':[{'message':{'content':p.dump(op)}}]}).encode())
   with tempfile.TemporaryDirectory() as d,patch.dict(os.environ,PROBE_URL='http://localhost/mock'),patch('urllib.request.urlopen',fake),patch.object(sys,'argv',['probe','--model','mock','--case','scope','--out',d+'/test.jsonl']):
-   p.main();rows=[json.loads(x) for x in Path(d+'/test.jsonl').read_text().splitlines()]
+   main();rows=[json.loads(x) for x in Path(d+'/test.jsonl').read_text().splitlines()]
    self.assertEqual(len(rows),2);self.assertTrue(all(x['clean'] for x in rows))
 if __name__=='__main__':unittest.main()

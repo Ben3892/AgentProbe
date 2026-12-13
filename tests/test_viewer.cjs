@@ -12,7 +12,7 @@ const document = {
   getElementById: id => n[id] ??= new Element(),
   createElement: () => new Element()
 };
-const html = fs.readFileSync(__dirname+'/AgentProbe.html','utf8');
+const html = fs.readFileSync(__dirname+'/../web/AgentProbe.html','utf8');
 const script = html.split('<script>')[1].split('</script>')[0];
 vm.runInNewContext(script, {document, location:{hash:'#continuity'}});
 async function check() {
@@ -29,7 +29,7 @@ async function check() {
   }
   assert.match(n.cards.innerHTML,/首次归因错误/);
   assert.match(n.cards.innerHTML,/0.265995/);
-  const read = file => fs.readFileSync(__dirname+'/'+file,'utf8');
+  const read = file => fs.readFileSync(__dirname+'/../examples/'+file,'utf8');
   async function load(...texts) {
     await n.files.onchange({target:{files:texts.map(s=>({text:async()=>s}))}});
   }
