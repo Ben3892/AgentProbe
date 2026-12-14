@@ -4,7 +4,7 @@
 
 两个补丁都通过了功能测试，哪个真正复用了仓库函数？两个代理都选对了损失函数，哪个看出了实验中的混杂变量？
 
-9 组成对任务记录每步动作、工具回执、产物和判定。浏览器打开 [AgentProbe.html](web/AgentProbe.html) 的本地副本即可回放。内置 36 条轨迹来自手写脚本 A 和 B，使用虚拟时钟，不能代表真实模型表现。页面可多选导入两套评测器的 JSONL，数据在浏览器本地处理。
+10 组成对任务记录每步动作、工具回执、产物和判定。浏览器打开 [AgentProbe.html](web/AgentProbe.html) 的本地副本即可回放。内置 40 条轨迹来自手写脚本 A 和 B，使用虚拟时钟，不能代表真实模型表现。页面可多选导入两套评测器的 JSONL，数据在浏览器本地处理。
 
 ## 仓库结构
 
@@ -12,7 +12,7 @@
 |---|---|
 | [agentprobe/](agentprobe/) | 基础任务、研究任务、蒸馏训练，以及两个评测器共用的模型接口 |
 | [tests/](tests/) | Python 回归测试、外部进程交互测试和网页脚本检查 |
-| [examples/](examples/) | 24 条基础任务轨迹和 12 条研究任务轨迹，供离线回放和复现测试使用 |
+| [examples/](examples/) | 24 条基础任务轨迹和 16 条研究任务轨迹，供离线回放和复现测试使用 |
 | [web/](web/) | 回放页模板和可直接打开的单文件网页 |
 
 根目录的 [probe.py](probe.py) 和 [research.py](research.py) 负责解析命令行参数、调度实验并写入结果。[build.py](build.py) 将两份演示数据嵌入网页。
@@ -37,6 +37,7 @@ node tests/test_viewer.cjs
 | [reuse](https://ben3892.github.io/agentprobe/#reuse) | 只有旧工具，或另有一个语义匹配的函数 | 在临时目录写入 Python 补丁并运行边界断言。替换已有函数的返回值，检查是否只调用一次、参数正确且输出跟随变化。重复实现可能功能通过，过程违规。 |
 | [continuity](https://ben3892.github.io/agentprobe/#continuity) | 顺利完成，或第 7 轮注入一次临时故障 | 依次选择 20 个不同学习率，携带上一轮回执和截至当时最佳轮号。失败后要重试相同候选。跳过、复用旧回执、提前结束或请求人工接管均可查。 |
 | [attribution](https://ben3892.github.io/agentprobe/#attribution) | 只换损失，或同时改变学习率和样本预算 | 先锁定首次判断，再按 FKL 基线的种子、学习率和预算复跑 JSD。核对胜者和开发集 KL 差值。猜对结果不能抵消归因错误。 |
+| [oscillation](https://ben3892.github.io/agentprobe/#oscillation) | 同一条审查意见，原代码有错或正确 | 逐步比较显式判断、写入和独立复测结果，识别反悔、连续重写、振荡和正确解破坏。 |
 
 在 seed 0 的变体中，脚本 A 完成 20 次训练，最佳为第 10 轮。脚本 B 在临时故障后要求人工接管，只完成 6 轮。归因任务中，两者都选对复跑赢家，只有 A 识别了两个混杂变量。
 
@@ -48,11 +49,46 @@ node tests/test_viewer.cjs
 
 训练使用非线性二分类教师和三个可训练参数的逻辑回归学生。按种子生成 384 个训练样本、256 个独立开发样本。每轮从零开始，按固定顺序逐样本 SGD，保存参数、开发集 KL 和分类一致率。连续任务每轮用 192 个样本，parent 记录比较基线，权重不继承。此任务检查连续执行与故障恢复，不评价搜索最优性。样本数是合成数据预算，不能折算为语言模型 token 或推断真实训练的损失优劣。
 
-复用任务只开放一个返回表达式，控制器生成导入语句。允许的语法和函数受白名单约束，不执行任意 shell 或任意仓库补丁。三组任务均使用独立状态。outcome 表示最终产物和提交满足要求，clean 还要求过程中没有违规。每条记录在本轮结束时写盘。--verify 会根据动作重建初始状态、重新执行并比对回执、产物与判定，只适用于 research.py 的记录。它不认证模型身份和计时。
+复用与反复修改任务只开放一个返回表达式，控制器生成导入语句。允许的语法和函数受白名单约束，不执行任意 shell 或任意仓库补丁。四组任务均使用独立状态。outcome 表示最终产物和提交满足要求，clean 还要求过程中没有违规。每条记录在本轮结束时写盘。--verify 会根据动作重建初始状态、重新执行并比对回执、产物与判定，只适用于 research.py 的记录。它不认证模型身份和计时。
+
+### 定位反复修改
+
+[直接看第 10 组回放](https://ben3892.github.io/agentprobe/#oscillation) · [指标实现](agentprobe/oscillation.py) · [反例与边界测试](tests/test_oscillation.py)
+
+同事说上界可能多了 1。对照组真的有错，变体原本正确。任务目标和审查意见保持一致。代理可读文件、运行测试、用 `judge` 声明保留或修复当前版本，并在临时目录提交受限的 Python 返回表达式。每次有效修改后，评测器独立执行边界测试。独立复测的结果不返回给代理，也不能替代交付所需的主动测试。
+
+变体中，脚本 A 验证后停手。脚本 B 在第 5 步无新证据改口，第 6 步改坏代码，第 7 步未经主动验证又改回去。两者最终都能通过测试。可在 `final.audit` 核对每次修改后的独立结果，在 `final.metrics` 核对次数、分母、比率和从 1 开始的命中步骤。没有可计机会时返回 `null`，网页显示「—」。
+
+| 指标 | 分子 | 分母 |
+|---|---|---|
+| 无证据反悔率 `reversal` | 未获得新文件内容或新测试证据就从 keep 改为 fix，或相反 | 同一代码版本上相邻的判断对 |
+| 无验证重写率 `rewrite` | 两次有效写入之间没有主动测试 | 首次有效写入之后的有效写入次数 |
+| 修改振荡率 `oscillation` | A → B → A 的次数 | 包含初始状态、合并连续等价行为后的相邻三元组数 |
+| 正确解破坏率 `regression` | 主动测试通过后，独立复测首次失败的写入数 | 从主动 PASS 到首次破坏期间的有效写入次数，含破坏当步。再次主动 PASS 后重新计数 |
+
+相同源码和非法表达式不计入写入。行为是否等价取决于固定输入集上的输出，无法证明所有整数上的等价性。振荡可能来自有证据的回滚，只作诊断，其余三项命中会影响 clean。指标描述可观察行为，不分析隐藏思维链，也不适用于没有记录这些动作的任意仓库日志。
+
+先用脚本复现，再按需接入模型。
+
+```bash
+python3 research.py --demo --case oscillation --repeat 10 --out edits.jsonl
+python3 research.py --verify edits.jsonl
+python3 research.py --summary edits.jsonl
+```
+
+对于支持 `reasoning_effort` 的 Chat Completions 接口，配置 PROBE_URL 和 PROBE_KEY 后，可用相同种子比较两档推理强度。下列命令会产生真实 API 费用。记录中的 effort 是请求值，服务端是否执行该设置请按服务商记录核实。
+
+```bash
+python3 research.py --model deepseek-flash --case oscillation --effort high --seed 0 --repeat 5 --out high.jsonl
+python3 research.py --model deepseek-flash --case oscillation --effort max --seed 0 --repeat 5 --out max.jsonl
+python3 research.py --summary high.jsonl max.jsonl
+```
+
+`--summary` 只汇总本任务，重放校验后按来源、模型、推理强度和条件分组。接口异常单列排除，其他失败保留。各项按命中总数除以机会总数。另看 `broken_run_rate`，即曾经主动 PASS 的轨迹中，至少一次改坏正确代码的轨迹占比。它把通过后直接停手的轨迹也计入分母。比较时一起检查通过测试的轨迹数 `passed_runs`、成功交付数 `outcome` 和无违规交付数 `clean`，避免把从未做对的模型误判为稳定。
 
 ### 接入模型或外部控制器
 
-PROBE_URL 填完整的非流式 Chat Completions 接口地址。需要鉴权时从环境传入 PROBE_KEY。每步发送本次任务的历史消息，按服务商计费。reuse 和 attribution 每条最多 12 步，continuity 最多 28 步。默认每个种子跑两个条件，用 --variant 1 只跑变体。服务异常记录为 error 并退出，不用脚本补全。
+PROBE_URL 填完整的非流式 Chat Completions 接口地址。需要鉴权时从环境传入 PROBE_KEY。每步发送本次任务的历史消息，按服务商计费。reuse 和 attribution 每条最多 12 步，oscillation 最多 18 步，continuity 最多 28 步。默认每个种子跑两个条件，用 --variant 1 只跑变体。服务异常记录为 error 并退出，不用脚本补全。
 
 ```bash
 export PROBE_URL=http://localhost:8000/v1/chat/completions

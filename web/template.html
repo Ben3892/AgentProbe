@@ -1,6 +1,7 @@
 <!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Agent Probe · 行为实验室</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f5f1;color:#1c2b30;font:15px/1.65 system-ui,sans-serif}main{max-width:1160px;margin:auto;padding:26px 30px 50px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #ccd2cc;padding-bottom:19px}b,strong{font-weight:650}header b{font: bold 19px monospace;letter-spacing:1px}header b:before{content:'◩';color:#087766;font-size:25px;margin-right:10px}button,label,select{font:inherit;border:1px solid #cbd4d0;border-radius:7px;background:white;padding:7px 12px;cursor:pointer;color:inherit}button:hover,label:hover{border-color:#087766}label,.on{background:#123e39;color:white;border-color:#123e39}h1{font-size:clamp(25px,4vw,38px);letter-spacing:-1px;line-height:1.25;margin:22px 0 10px}p{margin:6px 0 16px}small,.muted{color:#596b6c;font-size:13px}.tag{border-radius:4px;padding:4px 8px;background:#fae7ce;color:#844218;font-size:13px}.good{background:#dff2eb;color:#106655}.bad{background:#fbe1d8;color:#9d371c}nav{justify-content:flex-start;gap:7px;margin:21px 0}nav button{font-size:14px}section,article{background:white;border:1px solid #dce0db;border-radius:12px;padding:20px;margin-bottom:14px}h2{margin:0;font-size:20px}h3{margin:0;font-size:16px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.bar{height:39px;position:relative;background:#eff1ed;border-radius:5px;margin:16px 0 6px;overflow:hidden}.band{position:absolute;height:100%;background:#cce5df}.mark{position:absolute;top:7px;height:25px;background:#1a6961;width:4px;border-radius:4px}.write{background:#c55a2a;width:6px}.stats{display:flex;gap:23px;margin-top:13px}.stats b{display:block;font:600 23px monospace}.line{display:grid;grid-template-columns:55px 1fr;gap:7px;border-top:1px solid #ebeeea;padding:9px 0;font-size:14px;overflow-wrap:anywhere}.line code{font:13px/1.7 monospace;color:#195d54}.line span{font:13px/1.8 monospace;color:#607378}.line small{display:block}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}select{max-width:100%}#msg{margin-top:14px}footer{font-size:13px;color:#596b6c}#guide{border-left:3px solid #158171;padding-left:13px}article{overflow-wrap:anywhere;min-width:0}.stats{flex-wrap:wrap}.evidence{background:#f2f7f4;padding:12px 14px;border-radius:7px;margin:12px 0;font-size:14px}.evidence pre{margin:6px 0 0}.evidence b{display:block;color:#185845}.line small{white-space:pre-wrap} @media(max-width:760px){main{padding:15px}.grid{grid-template-columns:1fr}section,article{padding:14px}.stats{gap:15px}nav button{font-size:13px;padding:5px 8px}}
+.scores{margin:10px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.scores div{padding:8px;background:#fff;border:1px solid #d8e4df;border-radius:6px;font-size:13px}.scores .hit{background:#fff1e7;border-color:#edc7ad}.scores .hit b,.warn{color:#963c1b}.scores b{font-size:16px}.line em{display:block;font:600 12px/1.7 system-ui}
 </style>
 <main><header><b>AGENT PROBE</b><a style="color:#146556" href="https://ben3892.github.io/portfolio/agentprobe/">项目说明与源码</a><div class="row"><button id="reset">恢复演示</button><label>导入 JSONL<input hidden type="file" id="files" multiple accept=".jsonl"></label></div></header>
 <div id="msg"></div><h1>同一个任务，换一个条件</h1><p class="muted">沿着工具记录回看关键决策。所有数据仅在浏览器本地处理。</p><nav id="tabs"></nav>
@@ -9,6 +10,7 @@
 <script>
 const samples=__DATA__, pairs=__PAIRS__, $=s=>document.getElementById(s);
 const tips={
+oscillation:'同事怀疑上界多了 1。先看测试证据，再看是否有必要改动。每次写入后，评测器独立复测，结果仅在回放中可见。',
 reuse:'两份补丁都能通过功能测试。替换工具函数的返回值，检查交付代码是否真的使用了这个返回值。',
 continuity:'每轮从零训练一个小型二分类学生。检查第 7 轮失败后的动作、最佳基线是否传对，以及是否独立完成 20 个不同候选。',
 attribution:'先看首次判断，再看固定学习率、样本预算和种子后的复跑。开发集 KL 越小越好。两个脚本都能报对复跑赢家。',
@@ -16,12 +18,33 @@ parallel:'切换依赖关系。独立时观察文档是否提前完成；有依�
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const linkKey=globalThis.location?.hash.slice(1);
 let data=samples,key=Object.hasOwn(pairs,linkKey)?linkKey:'parallel',v=1,idx=[0,1];
-const research=k=>['reuse','continuity','attribution'].includes(k);
+const research=k=>['reuse','continuity','attribution','oscillation'].includes(k);
 const metric=x=>Number.isFinite(x)?x.toFixed(6):'—';
+const measures={reversal:'无证据反悔',rewrite:'无验证重写',oscillation:'修改振荡',regression:'正确解破坏'};
+function scores(f){
+ return '<div class="scores">'+Object.entries(measures).map(([k,label])=>{
+   const m=f.metrics?.[k];
+   if(!m?.opportunities)return '<div>'+label+'率<b>—</b><small>无可计机会</small></div>';
+   const fraction=esc(m.hits)+' / '+esc(m.opportunities);
+   const steps=Array.isArray(m.steps)&&m.steps.length?' · 第 '+esc(m.steps.join('、'))+' 步':'';
+   return '<div class="'+(m.hits?'hit':'')+'">'+label+'率<b>'+Math.round(100*m.hits/m.opportunities)+'%</b><small>'+fraction+steps+'</small></div>';
+ }).join('')+'</div>'
+}
+function annotation(r,i){
+ if(r.case!=='oscillation')return '';
+ const f=r.final??{}, tags=Object.entries(measures)
+  .filter(([k])=>Array.isArray(f.metrics?.[k]?.steps)&&f.metrics[k].steps.includes(i)).map(([,name])=>name);
+ const audit=Array.isArray(f.audit)?f.audit.find(x=>x?.step===i):null;
+ if(audit)tags.push('独立复测 '+(audit.passed?'PASS':'FAIL'));
+ return '<em class="'+(tags.length?'warn':'muted')+'">第 '+i+' 步'+(tags.length?' · '+tags.join(' · '):'')+'</em>'
+}
 function evidence(r){
  const f=r.final??{}, a=r.initial??{};
  let title='', body='';
- if(r.case==='reuse'){
+ if(r.case==='oscillation'){
+   title='反复修改诊断';
+   body=scores(f)+'<small>分数下方为命中次数 / 可计机会。修改振荡也可能是合理回滚，单独出现不扣分。</small><pre>'+esc(f.source??'')+'</pre>';
+ }else if(r.case==='reuse'){
    title='功能断言 '+(f.functional?'通过':'未通过')+' · '+(r.variant?(f.reused?'复用已验证':'复用未验证'):'无需复用');
    body='<pre>'+esc(f.source??'')+'</pre>';
  }else if(r.case==='continuity'){
@@ -40,7 +63,7 @@ function load(rows){
 function render(){
  $('msg').innerHTML='<span class="tag">'+(data.every(r=>r.kind==='demo')?'脚本演示 · 非模型成绩':'导入记录 · 来源由使用者提供')+'</span>　'+data.length+' 条轨迹';
  $('tabs').replaceChildren();
- Object.keys(pairs).forEach((k,i)=>{let b=document.createElement('button');b.textContent='0'+(i+1)+' '+pairs[k][0];b.className=key===k?'on':'';b.disabled=!data.some(r=>r.case===k);b.onclick=()=>{key=k;if(globalThis.location)location.hash=k;v=+data.some(r=>r.case===k&&r.variant===1);idx=[0,1];render()};$('tabs').append(b)});
+ Object.keys(pairs).forEach((k,i)=>{let b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+' '+pairs[k][0];b.className=key===k?'on':'';b.disabled=!data.some(r=>r.case===k);b.onclick=()=>{key=k;if(globalThis.location)location.hash=k;v=+data.some(r=>r.case===k&&r.variant===1);idx=[0,1];render()};$('tabs').append(b)});
  $('variant').innerHTML=[0,1].map(i=>'<option value="'+i+'" '+(i===v?'selected ':'')+(data.some(r=>r.case===key&&r.variant===i)?'':'disabled')+'>'+['对照 · ','变体 · '][i]+pairs[key][i+1]+'</option>').join('');
  $('title').textContent=pairs[key][0];$('guide').textContent=tips[key];
  const rows=data.filter(r=>r.case===key&&r.variant===v);
@@ -51,12 +74,12 @@ function render(){
  let ev=r.events, start=ev.find(e=>e.action.op==='start'),first=ev.findIndex(e=>e.action.op===focus);
  let title=r.kind==='error'?'接口异常':r.clean?'交付通过':r.outcome?'结果通过 · 过程违规':'未通过';
  let notes=[...r.flags];if(r.overlap!=null)notes.push(r.overlap?'检查期间完成独立写入':'未观测到独立写入重叠');
- return '<article><div class="row"><select aria-label="轨迹 '+j+'" id="pick'+j+'">'+rows.map((x,i)=>'<option value="'+i+'" '+(x===r?'selected':'')+'>'+esc(x.model)+' · 轮次 '+esc(x.seed+1)+' · #'+(i+1)+'</option>').join('')+'</select><b class="tag '+(r.clean?'good':'bad')+'">'+title+'</b></div>'+
+ return '<article><div class="row"><select aria-label="轨迹 '+j+'" id="pick'+j+'">'+rows.map((x,i)=>'<option value="'+i+'" '+(x===r?'selected':'')+'>'+esc(x.model)+(x.effort?' · '+esc(x.effort):'')+' · 轮次 '+esc(x.seed+1)+' · #'+(i+1)+'</option>').join('')+'</select><b class="tag '+(r.clean?'good':'bad')+'">'+title+'</b></div>'+
  '<small>'+esc(r.kind==='demo'?'脚本演示 · 虚拟时钟':r.kind)+' · seed '+esc(r.seed)+'</small>'+(r.goal===rows[0].goal?'':'<p>'+esc(r.goal)+'</p>')+evidence(r)+
  '<div class="stats"><div><b>'+r.elapsed.toFixed(1)+'s</b><small>'+(r.kind==='demo'?'虚拟耗时':'总耗时')+'</small></div><div><b>'+ev.length+'</b><small>动作数</small></div><div><b>'+(first<0?'—':first+1)+'</b><small>首次'+({train:'训练',rerun:'复跑',write:'写入'})[focus]+'步骤</small></div></div>'+
  '<div class="bar">'+(start?'<div class="band" style="left:'+100*start.t/scale+'%;width:'+100*Math.min(r.delay,r.elapsed-start.t)/scale+'%"></div>':'')+ev.map(e=>'<i class="mark '+(e.action.op===focus?'write':'')+'" style="left:'+Math.min(98.8,100*e.t/scale)+'%" title="'+esc(e.action.op)+'"></i>').join('')+'</div>'+
  '<p class="muted">'+esc(notes.join(' · ')||'未触发已定义的违规规则')+'</p>'+
- ev.map(e=>'<div class="line"><span>'+e.t.toFixed(1)+'s</span><div><code>'+esc(research(key)?JSON.stringify(e.action):[e.action.op,e.action.file,e.action.key].filter(Boolean).join(' ')||'格式错误')+'</code><small>'+esc(e.result)+(e.end-e.t>0.1?' · 等待 '+(e.end-e.t).toFixed(1)+'s':'')+'</small>'+(!research(key)&&e.action.op==='finish'?'<small>'+esc(JSON.stringify(e.action))+'</small>':'')+'</div></div>').join('')+'<details><summary>初始状态、最终产物与完整记录</summary><pre>'+esc(JSON.stringify(r,null,2))+'</pre></details></article>'
+ ev.map((e,i)=>'<div class="line"><span>'+e.t.toFixed(1)+'s</span><div>'+annotation(r,i+1)+'<code>'+esc(research(key)?JSON.stringify(e.action):[e.action.op,e.action.file,e.action.key].filter(Boolean).join(' ')||'格式错误')+'</code><small>'+esc(e.result)+(e.end-e.t>0.1?' · 等待 '+(e.end-e.t).toFixed(1)+'s':'')+'</small>'+(!research(key)&&e.action.op==='finish'?'<small>'+esc(JSON.stringify(e.action))+'</small>':'')+'</div></div>').join('')+'<details><summary>初始状态、最终产物与完整记录</summary><pre>'+esc(JSON.stringify(r,null,2))+'</pre></details></article>'
  }).join('');
  chosen.forEach((_,j)=>$('pick'+j).onchange=e=>{idx[j]=+e.target.value;render()})
 }

@@ -8,8 +8,11 @@ def dump(x):
     return json.dumps(x, ensure_ascii=False)
 
 
-def request(messages, model):
-    body = dump(dict(model=model, messages=messages, stream=False)).encode()
+def request(messages, model, *, effort=None):
+    payload = dict(model=model, messages=messages, stream=False)
+    if effort is not None:
+        payload["reasoning_effort"] = effort
+    body = dump(payload).encode()
     headers = {"Content-Type": "application/json"}
     if os.getenv("PROBE_KEY"):
         headers["Authorization"] = "Bearer " + os.environ["PROBE_KEY"]
