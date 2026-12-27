@@ -36,7 +36,7 @@
 
 CLI 的 `model/list` 列出 low 和 high。每次 `thread/start` 设置 `model_reasoning_effort`，正式批次 12 次均核对返回的模型、`reasoningEffort`、隔离状态和默认服务档。54 次 `turn/start` 均显式传入模型和 effort，未观察到模型重路由。首对 low 6 步、3,579 Token，high 8 步、6,730 Token，均通过 `--verify`。这些记录能确认客户端配置、服务接收请求并返回结果，无法独立认证服务端内部调度、底层权重快照或实际推理预算。重放只验证动作、回执、产物、判分和用量加总。
 
-Token 来自 CLI 的 `thread/tokenUsage/updated`。每步将 `last` 的输入、输出、推理与总数映射到 P0，按轨迹交叉核对 `total`。54 步都有完整用量，推理包含在输出内。缺失字段会保留未知并停止继续采集，汇总用 — 标记。调用数按模型回合计，不代表底层网络传输次数。
+Token 来自 CLI 的 `thread/tokenUsage/updated`。每步将 `last` 的输入、输出、推理与总数映射到 P0，按轨迹交叉核对 `total`。54 步都有完整用量，推理包含在输出内。缺失字段会保留未知并停止继续采集，汇总用 — 标记。调用数按模型回合计，不代表底层网络传输次数。后续新批次中，[transport.py](transport.py) 还会把 CLI 实际返回的缓存输入 Token（`cachedInputTokens`）、单步实测 `latency_ms` 以及 `model` 快照、`reasoningEffort`、`serviceTier` 等响应侧元数据一并写入单步 `usage` 与旁路审计 JSON（未返回时保持省略，不伪造 `0`），并由 `verify_usage()` 与 `report.py` 联合校验。
 
 | 范围 | 接入错误 | 真实回合 | 有效轨迹 | 缺配对 | 校验失败 | 输入 | 输出 | 其中推理 | 总 Token |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -74,6 +74,7 @@ done
 "$PY" -m agentprobe --verify "$D/private/$B/"*.jsonl
 "$PY" -m agentprobe --summary "$D/private/$B/"*.jsonl --format markdown
 "$PY" "$D/report.py" "$B" | diff -u "$D/RESULTS.md" -
+"$PY" "$D/report.py" "$B" --cost-breakdown
 ```
 
-原生 summary 在同档内按条件配对，用于交叉核对。跨强度表格由 [report.py](report.py) 重新验证后按相同 seed 和条件配对。未完成、错档、缺失或校验失败的记录不进入配对统计。
+原生 summary 在同档内按条件配对，用于交叉核对，并直接输出成本结构拆解与响应元数据汇总。跨强度表格由 [report.py](report.py) 重新验证后按相同 seed 和条件配对；默认输出与 [RESULTS.md](RESULTS.md) 保持完全一致，追加 `--cost-breakdown` 可附加输出“首步输入 vs 多步累积输入 / 步均推理密度 / 单位 clean 成本”及服务端响应元数据审计表。未完成、错档、缺失或校验失败的记录不进入配对统计。

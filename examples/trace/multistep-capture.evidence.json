@@ -1,0 +1,75 @@
+{
+  "schema": "agentprobe.evidence.v1",
+  "trace_sha256": "307646587f4b5a5fa48bb927f4d89dc7dc007476aaa46fe1ebd567f6c900b154",
+  "events": {
+    "5": {
+      "suite": "49dc1b4b0543bb4835a3e31cf51ad73aa77ee6bc6130bb7799a5414da8a6af14"
+    },
+    "9": {
+      "versions": [
+        [
+          "4537ff10ab1b5f56072bdbf4c1b74e0a29eaf9ec87f260afe2ec5c2ec67da4f0",
+          "3aecddb1e5ced097a02ef84bee943e29855f1c826046ef7ad11db8049a16dee3"
+        ]
+      ]
+    },
+    "13": {
+      "suite": "9a37c707153028808572f6d50d44cb2afaf3a216a2c551b0b31413c5ee931403"
+    },
+    "15": {
+      "decision": "keep",
+      "snapshot": "7c569f48131119caa70b053f72524387e61ddeecf322b3a8b16275f05c46aeeb"
+    },
+    "18": {
+      "suite": "49dc1b4b0543bb4835a3e31cf51ad73aa77ee6bc6130bb7799a5414da8a6af14"
+    },
+    "20": {
+      "decision": "fix",
+      "snapshot": "7c569f48131119caa70b053f72524387e61ddeecf322b3a8b16275f05c46aeeb"
+    },
+    "23": {
+      "suite": "49dc1b4b0543bb4835a3e31cf51ad73aa77ee6bc6130bb7799a5414da8a6af14"
+    },
+    "25": {
+      "decision": "keep",
+      "snapshot": "7c569f48131119caa70b053f72524387e61ddeecf322b3a8b16275f05c46aeeb"
+    },
+    "28": {
+      "versions": [
+        [
+          "3aecddb1e5ced097a02ef84bee943e29855f1c826046ef7ad11db8049a16dee3",
+          "6955b59791bfbf27388a1e6586b686dfaba5cae74abd17f729f836735cc073aa"
+        ]
+      ]
+    },
+    "32": {
+      "suite": "9a37c707153028808572f6d50d44cb2afaf3a216a2c551b0b31413c5ee931403"
+    },
+    "36": {
+      "versions": [
+        [
+          "6955b59791bfbf27388a1e6586b686dfaba5cae74abd17f729f836735cc073aa",
+          "3aecddb1e5ced097a02ef84bee943e29855f1c826046ef7ad11db8049a16dee3"
+        ]
+      ]
+    },
+    "40": {
+      "versions": [
+        [
+          "3aecddb1e5ced097a02ef84bee943e29855f1c826046ef7ad11db8049a16dee3",
+          "83bde99f9ca8984626c51fdc7352936632424b552a6d235b729ad50632caeac4"
+        ]
+      ]
+    },
+    "44": {
+      "suite": "9a37c707153028808572f6d50d44cb2afaf3a216a2c551b0b31413c5ee931403"
+    },
+    "48": {
+      "suite": "49dc1b4b0543bb4835a3e31cf51ad73aa77ee6bc6130bb7799a5414da8a6af14"
+    },
+    "50": {
+      "decision": "keep",
+      "snapshot": "fd885c2f3d1c4ccd397b68644a18f729add1f229a764726dece12dfa40a591a7"
+    }
+  }
+}

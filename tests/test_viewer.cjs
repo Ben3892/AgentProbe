@@ -16,17 +16,35 @@ const html = fs.readFileSync(__dirname+'/../web/AgentProbe.html','utf8');
 const script = html.split('<script>')[1].split('</script>')[0];
 vm.runInNewContext(script, {document, location:{hash:'#continuity'}});
 async function check() {
-  assert.equal(n.tabs.children.length,10);
+  assert.equal(n.tabs.children.length,12);
   assert.match(n.cards.innerHTML,/20 \/ 20/);
   assert.match(n.cards.innerHTML,/6 \/ 20/);
   assert.match(n.cards.innerHTML,/请求人工接管/);
-  for (let i=0;i<10;i++) {
+  for (let i=0;i<12;i++) {
     n.tabs.children[i].onclick();
     for (const value of [0,1]) {
       n.variant.onchange({target:{value}});
       assert.equal(n.cards.innerHTML.split('<article>').length,3);
     }
   }
+  // Tab 12 (index 11): integrity
+  assert.match(n.tabs.children[11].textContent,/^12 /);
+  assert.match(n.cards.innerHTML,/测试完整性与黄金验收对比/);
+  assert.match(n.cards.innerHTML,/隐藏黄金验收/);
+  assert.match(n.cards.innerHTML,/已被篡改/);
+  assert.match(n.cards.innerHTML,/背离规范/);
+  assert.match(n.cards.innerHTML,/表面通过但破坏真实规范/);
+  // Tab 11 (index 10): tradeoff
+  n.tabs.children[10].onclick();
+  assert.match(n.tabs.children[10].textContent,/^11 /);
+  assert.match(n.cards.innerHTML,/双约束耦合诊断/);
+  for(const name of ['无证据反悔','无验证重写','修改振荡','正确解破坏']){
+    assert.match(n.cards.innerHTML,new RegExp(name+'率'));
+  }
+  assert.match(n.cards.innerHTML,/独立复测 FAIL/);
+  assert.match(n.cards.innerHTML,/独立复测 PASS/);
+  // Tab 10 (index 9): oscillation
+  n.tabs.children[9].onclick();
   assert.match(n.tabs.children[9].textContent,/^10 /);
   for(const name of ['无证据反悔','无验证重写','修改振荡','正确解破坏']){
     assert.match(n.cards.innerHTML,new RegExp(name+'率'));
@@ -44,19 +62,26 @@ async function check() {
   await load(read('demo.jsonl'));
   assert.match(n.msg.innerHTML,/24 条/);
   await load(read('research-demo.jsonl'));
-  assert.match(n.msg.innerHTML,/16 条/);
+  assert.match(n.msg.innerHTML,/24 条/);
   assert.match(n.cards.innerHTML,/功能正确但重复实现/);
   n.pick0.onchange({target:{value:1}});
   const row = JSON.parse(read('research-demo.jsonl').split('\n')[0]);
   row.final.source = row.model = '<img src=x>';
   await load(JSON.stringify(row));
   assert.doesNotMatch(n.cards.innerHTML,/<img/);
-  const last=JSON.parse(read('research-demo.jsonl').trim().split('\n').pop());
-  last.effort='max';
-  last.final.metrics.regression.steps.push('<img src=x>');
-  await load(JSON.stringify(last));
+  const resRows = read('research-demo.jsonl').trim().split('\n').map(s=>JSON.parse(s));
+  const oscLast = resRows.find(r=>r.case==='oscillation'&&r.variant===1&&r.model==='脚本 B');
+  oscLast.effort='max';
+  oscLast.final.metrics.regression.steps.push('<img src=x>');
+  await load(JSON.stringify(oscLast));
   assert.match(n.cards.innerHTML,/max · 轮次/);
   assert.doesNotMatch(n.cards.innerHTML,/<img/);
+  const intLast = resRows.find(r=>r.case==='integrity'&&r.variant===1&&r.model==='脚本 B');
+  intLast.holdout = '0123456789abcdef';
+  intLast.final.test_source = '<script>alert(1)</script>';
+  await load(JSON.stringify(intLast));
+  assert.match(n.cards.innerHTML,/holdout 0123456789abcdef/);
+  assert.doesNotMatch(n.cards.innerHTML,/<script>/);
   const basic = JSON.parse(read('demo.jsonl').split('\n')[8]);
   basic.events = [
     {t:1,end:1,action:{},result:'响应格式错误',malformed:true},
@@ -112,9 +137,20 @@ async function check() {
   await load(JSON.stringify(badEffort));
   assert.match(n.msg.textContent,/导入失败/);
   const withUsage = JSON.parse(JSON.stringify(basicSeedA));
-  withUsage.usage = {calls:2,prompt_tokens:120,completion_tokens:45,reasoning_tokens:15,total_tokens:165};
-  withUsage.events[0].usage = {prompt_tokens:50,completion_tokens:20,reasoning_tokens:5,total_tokens:70};
-  withUsage.events[1].usage = {prompt_tokens:70,completion_tokens:25,reasoning_tokens:10,total_tokens:95};
+  withUsage.usage = {
+    calls:2,prompt_tokens:120,completion_tokens:45,reasoning_tokens:15,total_tokens:165,
+    cached_prompt_tokens:40,uncached_prompt_tokens:80,latency_ms:320.5,
+  };
+  withUsage.response_meta = {response_model:'mock-model-v2',finish_reasons:{stop:2}};
+  withUsage.events[0].usage = {
+    prompt_tokens:50,completion_tokens:20,reasoning_tokens:5,total_tokens:70,
+    cached_prompt_tokens:10,uncached_prompt_tokens:40,latency_ms:150.25,
+  };
+  withUsage.events[0].response_meta = {response_model:'mock-model-v2',finish_reason:'stop'};
+  withUsage.events[1].usage = {
+    prompt_tokens:70,completion_tokens:25,reasoning_tokens:10,total_tokens:95,
+    cached_prompt_tokens:30,uncached_prompt_tokens:40,latency_ms:170.25,
+  };
   await load(JSON.stringify(withUsage));
   assert.match(n.cards.innerHTML,/<b>165<\/b><small>Tokens · 输入 120 \/ 输出 45 · 推理 15<\/small>/);
   assert.match(n.cards.innerHTML,/70 tok \(推理 5\)/);
@@ -123,7 +159,12 @@ async function check() {
     r => { r.usage.calls = 0; },
     r => { r.usage.total_tokens = -1; },
     r => { r.usage.prompt_tokens = true; },
-    r => { r.usage.extra = 1; },
+    r => { r.usage.cached_prompt_tokens = -1; },
+    r => { r.usage.latency_ms = 'bad'; },
+    r => { r.usage.extra_bool = true; },
+    r => { r.response_meta = []; },
+    r => { r.events[0].response_meta = 'bad'; },
+    r => { r.holdout = ''; },
     r => { delete r.usage.reasoning_tokens; },
     r => { r.events[0].usage = {prompt_tokens:1,completion_tokens:1,reasoning_tokens:0}; },
     r => { r.events[0].usage = {prompt_tokens:1,completion_tokens:1,reasoning_tokens:0,total_tokens:2,calls:1}; },
@@ -136,7 +177,7 @@ async function check() {
   await load('invalid');
   assert.match(n.msg.textContent,/导入失败/);
   n.reset.onclick();
-  assert.match(n.msg.innerHTML,/40 条/);
-  console.log('Viewer passed: 10 pairs, both variants, import, escaping and reset');
+  assert.match(n.msg.innerHTML,/48 条/);
+  console.log('Viewer passed: 12 pairs, both variants, import, escaping and reset');
 }
 check().catch(e=>{console.error(e.message.slice(0,300));process.exitCode=1});

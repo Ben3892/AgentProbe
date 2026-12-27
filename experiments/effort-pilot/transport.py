@@ -4,8 +4,9 @@ import os
 import signal
 import subprocess
 import tempfile
+import time
 
-from agentprobe.client import Reply
+from agentprobe.client import Reply, normalize_usage
 
 MODEL = "gpt-6-luna"
 CLI = "codex-cli 0.180.0"
@@ -27,6 +28,13 @@ def timeout(*_):
     raise TimeoutError("stdio timeout")
 
 
+def _nonempty_str(*values):
+    for val in values:
+        if isinstance(val, str) and val.strip():
+            return val
+    return None
+
+
 def counters(raw):
     # Never pass partial fields to P0, whose normalizer defaults missing fields to 0.
     if not isinstance(raw, dict):
@@ -37,12 +45,33 @@ def counters(raw):
     return None
 
 
+def cached_tokens_from(raw, core):
+    """Extract optional cached input tokens only when explicitly reported and within prompt_tokens."""
+    if not isinstance(raw, dict) or core is None:
+        return None
+    for key in ("cachedInputTokens", "cached_tokens", "cached_input_tokens"):
+        val = raw.get(key)
+        if type(val) is int and 0 <= val <= core["prompt_tokens"]:
+            return val
+    for details_key in ("prompt_tokens_details", "input_tokens_details"):
+        details = raw.get(details_key)
+        if isinstance(details, dict):
+            val = details.get("cached_tokens")
+            if type(val) is int and 0 <= val <= core["prompt_tokens"]:
+                return val
+    return None
+
+
 class Transport:
-    def __init__(self, effort, budget):
+    def __init__(self, effort, budget, *, clock=time.monotonic):
         self.effort = effort
         self.budget = budget
+        self.clock = clock
         self.audit = {"turns": []}
         self.thread = None
+        self.response_model = None
+        self.effective_effort = None
+        self.service_tier = None
 
     def __enter__(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -117,6 +146,9 @@ class Transport:
         require((r["model"], r["modelProvider"], r["reasoningEffort"], r["serviceTier"])
                 == (MODEL, "openai", self.effort, "default"), "settings mismatch")
         self.thread = r["thread"]["id"]
+        self.response_model = r["model"]
+        self.effective_effort = r["reasoningEffort"]
+        self.service_tier = r["serviceTier"]
         self.audit.update(model=r["model"], effort=r["reasoningEffort"],
                           levels=levels, tier=r["serviceTier"], isolated=True, cli=CLI)
 
@@ -131,19 +163,38 @@ class Transport:
             self.budget()
             turn = dict(model=model, effort=effort)
             self.audit["turns"].append(turn)
+            started = self.clock()
             r = self.call(3 + len(self.audit["turns"]), "turn/start", threadId=self.thread,
                           input=[dict(type="text", text=messages[-1]["content"])],
                           environments=[], model=model, effort=effort)
-            return self.reply(r["turn"]["id"], turn)
+            turn_obj = r.get("turn") if isinstance(r.get("turn"), dict) else {}
+            turn_meta = {
+                "response_model": _nonempty_str(turn_obj.get("model"), r.get("model")),
+                "effective_effort": _nonempty_str(
+                    turn_obj.get("reasoningEffort"), turn_obj.get("effort"),
+                    r.get("reasoningEffort"), r.get("effort"),
+                ),
+                "service_tier": _nonempty_str(
+                    turn_obj.get("serviceTier"), turn_obj.get("service_tier"),
+                    r.get("serviceTier"), r.get("service_tier"),
+                ),
+            }
+            return self.reply(r["turn"]["id"], turn, started=started, turn_meta=turn_meta)
         except Exception as exc:
             self.audit["failure"] = str(exc) if isinstance(exc, ProtocolError) else type(exc).__name__
             raise
         finally:
             signal.alarm(0)
 
-    def reply(self, turn_id, turn):
+    def reply(self, turn_id, turn, *, started=None, turn_meta=None):
         answers = []
         turn["phases"] = []
+        started = self.clock() if started is None else started
+        turn_meta = dict(turn_meta or {})
+        last_core = None
+        last_cached = None
+        completed_turn = {}
+        completed_params = {}
         while True:
             event = self.receive()
             method, p = event.get("method"), event.get("params", {})
@@ -151,7 +202,9 @@ class Transport:
                 continue
             require(p["threadId"] == self.thread, "wrong thread")
             if method == "turn/completed":
-                require(p["turn"]["id"] == turn_id and p["turn"]["status"] == "completed",
+                completed_turn = p["turn"]
+                completed_params = p
+                require(completed_turn["id"] == turn_id and completed_turn["status"] == "completed",
                         "incomplete turn")
                 break
             require(p["turnId"] == turn_id, "wrong turn")
@@ -163,7 +216,79 @@ class Transport:
                     if item.get("phase") != "commentary":
                         answers.append(item["text"])
             else:
-                for which in ("last", "total"):
-                    turn[which] = counters(p["tokenUsage"][which])
+                token_usage = p["tokenUsage"]
+                last_raw = token_usage.get("last")
+                total_raw = token_usage.get("total")
+                last_core = counters(last_raw)
+                last_cached = cached_tokens_from(last_raw, last_core)
+                turn["last"] = last_core
+                turn["total"] = counters(total_raw)
+                total_cached = cached_tokens_from(total_raw, turn["total"])
+                if total_cached is not None:
+                    turn["total_cached_tokens"] = total_cached
+                else:
+                    turn.pop("total_cached_tokens", None)
         require(answers, "missing final answer")
-        return Reply("\n".join(answers), usage=turn.get("last"))
+        latency_ms = max(0, round((self.clock() - started) * 1000))
+        response_model = _nonempty_str(
+            completed_turn.get("model"),
+            completed_params.get("model"),
+            turn_meta.get("response_model"),
+            self.response_model,
+        )
+        effective_effort = _nonempty_str(
+            completed_turn.get("reasoningEffort"),
+            completed_turn.get("effort"),
+            completed_params.get("reasoningEffort"),
+            completed_params.get("effort"),
+            turn_meta.get("effective_effort"),
+            self.effective_effort,
+        )
+        service_tier = _nonempty_str(
+            completed_turn.get("serviceTier"),
+            completed_turn.get("service_tier"),
+            completed_params.get("serviceTier"),
+            completed_params.get("service_tier"),
+            turn_meta.get("service_tier"),
+            self.service_tier,
+        )
+        finish_reason = _nonempty_str(
+            completed_turn.get("finishReason"),
+            completed_turn.get("stopReason"),
+            completed_turn.get("finish_reason"),
+        )
+        turn["latency_ms"] = latency_ms
+        if response_model is not None:
+            turn["response_model"] = response_model
+        if effective_effort is not None:
+            turn["effective_effort"] = effective_effort
+        if service_tier is not None:
+            turn["service_tier"] = service_tier
+        if finish_reason is not None:
+            turn["finish_reason"] = finish_reason
+        step_usage = None
+        if last_core is not None:
+            raw_usage = dict(last_core, latency_ms=latency_ms)
+            if last_cached is not None:
+                raw_usage["cached_tokens"] = last_cached
+                turn["cached_tokens"] = last_cached
+                turn["uncached_prompt_tokens"] = last_core["prompt_tokens"] - last_cached
+            if response_model is not None:
+                raw_usage["response_model"] = response_model
+            if service_tier is not None:
+                raw_usage["service_tier"] = service_tier
+            if effective_effort is not None:
+                raw_usage["effective_effort"] = effective_effort
+            if finish_reason is not None:
+                raw_usage["finish_reason"] = finish_reason
+            step_usage = normalize_usage(raw_usage)
+            turn["last"] = step_usage
+        return Reply(
+            "\n".join(answers),
+            usage=step_usage,
+            response_model=response_model,
+            service_tier=service_tier,
+            effective_effort=effective_effort,
+            finish_reason=finish_reason,
+            latency_ms=latency_ms,
+        )

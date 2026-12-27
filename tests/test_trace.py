@@ -229,6 +229,74 @@ class TraceTests(unittest.TestCase):
         for command in ["echo pytest", "pytest; true", "cd x && pytest", "sh -c 'pytest", "pytest | tee out"]:
             self.assertNotIn("test", session(cmd("x", command))["events"][3])
 
+    def test_expanded_safe_test_commands_and_unsafe_rejections(self):
+        passing_unit = [
+            "python3 -m unittest -v test_counter",
+            "python3 -m unittest -q tests.test_counter.CounterTest.test_inc",
+            "python3 -m unittest -k test_inc tests/test_counter.py",
+            "/bin/zsh -c 'python3 -m unittest discover -s tests -p \"test_*.py\" -v'",
+            ".venv/bin/python -m unittest -v test_counter",
+            "/opt/venv/bin/python3.12 -m unittest test_counter",
+            "uv run python3 -m unittest -v test_counter",
+            "uv run --no-sync python -m unittest test_counter",
+        ]
+        for command in passing_unit:
+            with self.subTest(command=command):
+                s = session(cmd("x", command, PASS, 0))
+                self.assertEqual(s["events"][3]["test"]["outcome"], "pass")
+                self.assertEqual(s["events"][3]["test"]["count"], 1)
+
+        pytest_cases = [
+            ("pytest -v tests/test_a.py::TestA::test_inc", "== 1 passed in 0.02s ==", 0, "pass", 1),
+            ("pytest -q -k 'test_a and not test_b' tests/test_a.py",
+             "1 passed, 2 deselected in 0.02s", 0, "pass", 1),
+            ("/bin/zsh -lc 'pytest -k \"test_a or test_b\" tests/test_a.py::TestA'",
+             "E   assert 1 == 2\n1 failed, 1 passed, 3 deselected in 0.04s", 1, "fail", 2),
+            ("uv run pytest -q tests/test_a.py::TestA::test_1", "== 1 passed in 0.01s ==", 0, "pass", 1),
+            (".venv/bin/pytest -vx tests/test_a.py", "E   AssertionError: boom\n1 failed in 0.03s", 1, "fail", 1),
+            (".venv/bin/python3 -m pytest --tb=short tests/", "== 3 passed in 0.05s ==", 0, "pass", 3),
+            ("uv run --frozen python3 -m pytest -q tests/", "== 2 passed in 0.02s ==", 0, "pass", 2),
+            ("pytest 'tests/test_a.py::test_param[1]'", "== 1 passed in 0.01s ==", 0, "pass", 1),
+            # Deselected without -k/-m must remain unknown; warnings must remain unknown.
+            ("pytest -q tests/test_a.py", "1 passed, 2 deselected in 0.02s", 0, "unknown", None),
+            ("uv run pytest -q", "1 passed, 1 warning in 0.02s", 0, "unknown", None),
+            ("pytest -k test_a", "1 failed, 2 deselected in 0.02s", 1, "unknown", None),
+        ]
+        for command, output, code, outcome, count in pytest_cases:
+            with self.subTest(command=command, output=output):
+                s = session(cmd("x", command, output, code))
+                self.assertEqual(s["events"][3]["test"]["outcome"], outcome)
+                self.assertEqual(s["events"][3]["test"].get("count"), count)
+
+        rejected = [
+            "unittest test_counter",
+            "pytest tests/test_a.py && echo ok",
+            "pytest tests/test_a.py || true",
+            "pytest tests/test_a.py; true",
+            "pytest tests/test_a.py > out.txt",
+            "pytest $(echo tests/test_a.py)",
+            'pytest -k "$(touch pwn)"',
+            "pytest -k '`touch pwn`'",
+            "pytest -p evil_plugin tests/",
+            "pytest -o addopts=-x tests/",
+            "pytest -c evil.ini tests/",
+            "pytest --junitxml=out.xml tests/",
+            "pytest --rootdir=.. tests/",
+            "pytest ../outside/test_a.py",
+            "pytest /etc/test_a.py",
+            "uv run --with evil pytest",
+            "uv run --directory .. pytest",
+            "/bin/zsh -c 'pytest' && echo done",
+            "/bin/zsh -c 'pytest' >/tmp/x",
+            "python3 -m unittest discover -p test_*.py",
+            "python3 -m unittest ../escape.py",
+            "python3 -c 'import pytest; pytest.main()'",
+            "pytest\necho hi",
+        ]
+        for command in rejected:
+            with self.subTest(rejected=command):
+                self.assertNotIn("test", session(cmd("x", command, PASS, 0))["events"][3])
+
     def test_regression_requires_comparable_results_and_intervening_edit(self):
         suite = {"suite": "a"*64}
         same = {4: suite, 8: suite}

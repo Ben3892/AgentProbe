@@ -156,7 +156,10 @@ class ResearchTests(unittest.TestCase):
             replay(json.loads(out.read_text()))
 
     def test_demo_reproducible(self):
-        for line in (ROOT/"examples"/"research-demo.jsonl").read_text().splitlines():
+        lines = (ROOT/"examples"/"research-demo.jsonl").read_text().splitlines()
+        self.assertEqual(len(lines), 24)
+        self.assertEqual(len(CASES), 6)
+        for line in lines:
             r = json.loads(line)
             self.assertEqual(r, run(r["case"],r["variant"],r["seed"],slip=r["model"]=="脚本 B"))
 
