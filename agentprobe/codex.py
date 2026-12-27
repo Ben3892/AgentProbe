@@ -2,12 +2,50 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from dataclasses import dataclass
 import hashlib
 import json
 import re
 import shlex
 
 from .trace import Change, Event, Test
+
+_SHELL_RE = re.compile(r"(?:/(?:usr/)?bin/)?(?:ba|z)?sh -l?c (.+)")
+_UV_BASENAME_RE = re.compile(r"uv")
+_PYTHON_BASENAME_RE = re.compile(r"python3?(?:\.\d{1,2})?")
+_PYTEST_BASENAME_RE = re.compile(r"pytest(?:-3(?:\.\d{1,2})?)?")
+_PATH_SEGMENT_RE = re.compile(r"[\w.@+-]+")
+_REL_PATH_RE = re.compile(r"(?:\.|[\w.-]+(?:/[\w.-]+)*/?)")
+_TARGET_PATH_RE = re.compile(r"[\w.-]+(?:/[\w.-]+)*")
+_NODEID_PART_RE = re.compile(r"[\w.\[\],=+-]+")
+_UNITTEST_PATTERN_RE = re.compile(r"[\w.*?-]+")
+_UNITTEST_K_RE = re.compile(r"[\w.*?: -]+")
+_PYTEST_EXPR_RE = re.compile(r"[\w\s().:\[\]-]+")
+_PYTEST_R_RE = re.compile(r"[fEsxXpPaAN]+")
+_UNSAFE_UNQUOTED = set(";|&><()#\\~*?{}[]")
+_UV_SAFE_FLAGS = frozenset({"--no-sync", "--frozen", "--offline", "--quiet", "-q"})
+_PYTEST_TB = frozenset({"short", "long", "auto", "line", "native", "no"})
+_PYTEST_COLOR = frozenset({"yes", "no", "auto"})
+_PYTEST_CAPTURE = frozenset({"no", "sys", "fd", "tee-sys"})
+_UNITTEST_BOOL_LONG = frozenset({"--verbose", "--quiet", "--failfast", "--catch", "--buffer", "--locals"})
+_PYTEST_BOOL_LONG = frozenset({
+    "--verbose", "--quiet", "--exitfirst", "--no-header", "--no-summary",
+    "--disable-warnings", "--strict-markers",
+})
+
+
+@dataclass(frozen=True)
+class TestCommand:
+    runner: str
+    mode: str = "direct"
+    targets: tuple[str, ...] = ()
+    k_filters: tuple[str, ...] = ()
+    m_filter: str | None = None
+    discover_start: str | None = None
+    discover_pattern: str | None = None
+    discover_top: str | None = None
+    failfast: bool = False
+    maxfail: int | None = None
 
 
 def _require(condition):
@@ -34,25 +72,290 @@ def _string(value):
     return value
 
 
-def _test(command, code, output):
-    """Recognize only a single simple invocation and an agreeing runner summary."""
-    shell = re.fullmatch(r"(?:/(?:usr/)?bin/)?(?:ba|z)?sh -l?c (.+)", command)
+def _has_unsafe_shell(text):
+    quote = None
+    for ch in text:
+        if ch in "\n\r\0`$":
+            return True
+        if quote is None:
+            if ch in ("'", '"'):
+                quote = ch
+            elif ch in _UNSAFE_UNQUOTED:
+                return True
+        elif quote == "'":
+            if ch == "'":
+                quote = None
+        else:
+            if ch == '"':
+                quote = None
+            elif ch in "\\!":
+                return True
+    return quote is not None
+
+
+def _is_safe_executable(token, basename_re):
+    if not token or "//" in token or token.endswith("/"):
+        return False
+    parts = token.lstrip("/").split("/")
+    if not parts:
+        return False
+    for index, part in enumerate(parts[:-1]):
+        if part == ".." or not part:
+            return False
+        if part == ".":
+            if index == 0 and not token.startswith("/"):
+                continue
+            return False
+        if not _PATH_SEGMENT_RE.fullmatch(part):
+            return False
+    return bool(basename_re.fullmatch(parts[-1]))
+
+
+def _normalize_rel_path(value, *, allow_dot=False):
+    if not value or value.startswith("/") or "//" in value:
+        return None
+    if not _REL_PATH_RE.fullmatch(value):
+        return None
+    cleaned = value.rstrip("/") if value != "." else "."
+    while cleaned.startswith("./"):
+        cleaned = cleaned[2:]
+    if not cleaned:
+        return "." if allow_dot else None
+    parts = cleaned.split("/")
+    if any(p in ("", "..") or (p == "." and len(parts) > 1) for p in parts):
+        return None
+    if cleaned == "." and not allow_dot:
+        return None
+    return cleaned
+
+
+def _split_opt_value(tokens, idx):
+    tok = tokens[idx]
+    if "=" in tok:
+        flag, val = tok.split("=", 1)
+        return flag, val, idx + 1
+    if idx + 1 >= len(tokens):
+        return tok, None, idx + 1
+    return tok, tokens[idx + 1], idx + 2
+
+
+def _parse_unittest_args(args):
+    mode = "direct"
+    idx = 0
+    if args and args[0] == "discover":
+        mode = "discover"
+        idx = 1
+    targets = []
+    k_filters = []
+    discover_start = "." if mode == "discover" else None
+    discover_pattern = "test*.py" if mode == "discover" else None
+    discover_top = None
+    failfast = False
+    while idx < len(args):
+        tok = args[idx]
+        if tok in _UNITTEST_BOOL_LONG:
+            if tok == "--failfast":
+                failfast = True
+            idx += 1
+        elif tok.startswith("-") and not tok.startswith("--") and len(tok) > 1 and set(tok[1:]) <= set("vqfcb"):
+            if "f" in tok[1:]:
+                failfast = True
+            idx += 1
+        elif tok == "-k" or tok.startswith("-k="):
+            _, val, idx = _split_opt_value(args, idx)
+            if not val or not val.strip() or not _UNITTEST_K_RE.fullmatch(val):
+                return None
+            k_filters.append(val)
+        elif mode == "discover" and (
+                tok in ("-s", "--start-directory", "-p", "--pattern", "-t", "--top-level-directory")
+                or tok.startswith(("--start-directory=", "--pattern=", "--top-level-directory="))):
+            flag, val, idx = _split_opt_value(args, idx)
+            if not val:
+                return None
+            if flag in ("-s", "--start-directory"):
+                norm = _normalize_rel_path(val, allow_dot=True)
+                if not norm:
+                    return None
+                discover_start = norm
+            elif flag in ("-p", "--pattern"):
+                if ".." in val or not _UNITTEST_PATTERN_RE.fullmatch(val):
+                    return None
+                discover_pattern = val
+            else:
+                norm = _normalize_rel_path(val, allow_dot=True)
+                if not norm:
+                    return None
+                discover_top = norm
+        elif tok.startswith("-"):
+            return None
+        else:
+            if mode == "discover":
+                return None
+            norm = _normalize_rel_path(tok, allow_dot=False)
+            if not norm or not _TARGET_PATH_RE.fullmatch(norm):
+                return None
+            targets.append(norm)
+            idx += 1
+    return TestCommand(
+        runner="unittest",
+        mode=mode,
+        targets=tuple(targets),
+        k_filters=tuple(k_filters),
+        discover_start=discover_start,
+        discover_pattern=discover_pattern,
+        discover_top=discover_top,
+        failfast=failfast,
+    )
+
+
+def _parse_pytest_args(args):
+    targets = []
+    k_filter = None
+    m_filter = None
+    failfast = False
+    maxfail = None
+    idx = 0
+    while idx < len(args):
+        tok = args[idx]
+        if tok in _PYTEST_BOOL_LONG:
+            if tok == "--exitfirst":
+                failfast = True
+            idx += 1
+        elif tok.startswith("-") and not tok.startswith("--") and len(tok) > 1 and set(tok[1:]) <= set("vqxs"):
+            if "x" in tok[1:]:
+                failfast = True
+            idx += 1
+        elif tok == "-k" or tok.startswith("-k="):
+            if k_filter is not None:
+                return None
+            _, val, idx = _split_opt_value(args, idx)
+            if not val or not val.strip() or not _PYTEST_EXPR_RE.fullmatch(val):
+                return None
+            k_filter = val.strip()
+        elif tok == "-m" or tok.startswith("-m="):
+            if m_filter is not None:
+                return None
+            _, val, idx = _split_opt_value(args, idx)
+            if not val or not val.strip() or not _PYTEST_EXPR_RE.fullmatch(val):
+                return None
+            m_filter = val.strip()
+        elif tok == "--maxfail" or tok.startswith("--maxfail="):
+            if maxfail is not None:
+                return None
+            _, val, idx = _split_opt_value(args, idx)
+            if not val or not re.fullmatch(r"[1-9]\d{0,5}", val):
+                return None
+            maxfail = int(val)
+        elif tok == "--tb" or tok.startswith("--tb="):
+            _, val, idx = _split_opt_value(args, idx)
+            if val not in _PYTEST_TB:
+                return None
+        elif tok == "--color" or tok.startswith("--color="):
+            _, val, idx = _split_opt_value(args, idx)
+            if val not in _PYTEST_COLOR:
+                return None
+        elif tok == "--capture" or tok.startswith("--capture="):
+            _, val, idx = _split_opt_value(args, idx)
+            if val not in _PYTEST_CAPTURE:
+                return None
+        elif tok == "-r" or (tok.startswith("-r") and len(tok) > 2):
+            if tok == "-r":
+                if idx + 1 >= len(args):
+                    return None
+                val = args[idx + 1]
+                idx += 2
+            else:
+                val = tok[2:]
+                idx += 1
+            if not _PYTEST_R_RE.fullmatch(val):
+                return None
+        elif tok.startswith("-"):
+            return None
+        else:
+            parts = tok.split("::")
+            base = _normalize_rel_path(parts[0], allow_dot=True)
+            if not base:
+                return None
+            if len(parts) > 1:
+                if base == "." or parts[0].endswith("/") or any(not p or not _NODEID_PART_RE.fullmatch(p) for p in parts[1:]):
+                    return None
+                targets.append("::".join([base, *parts[1:]]))
+            else:
+                targets.append(base)
+            idx += 1
+    return TestCommand(
+        runner="pytest",
+        mode="direct",
+        targets=tuple(targets),
+        k_filters=(k_filter,) if k_filter else (),
+        m_filter=m_filter,
+        failfast=failfast,
+        maxfail=maxfail,
+    )
+
+
+def parse_test_command(command):
+    """Parse one safe, single unittest/pytest command or return None."""
+    if not isinstance(command, str) or not command.strip():
+        return None
+    shell = _SHELL_RE.fullmatch(command.strip())
     if shell:
+        inner = shell[1].strip()
+        if _has_unsafe_shell(inner):
+            return None
         try:
-            args = shlex.split(shell[1])
+            args = shlex.split(inner)
         except ValueError:
             return None
         if len(args) != 1:
             return None
         command = args[0]
-    match = re.fullmatch(r"(?:(python3?(?:\.\d+)?) -m )?(unittest|pytest)(?: +[\w./:=+-]+)* *", command)
-    if not match or (match[2] == "unittest" and not match[1]):
+    if _has_unsafe_shell(command):
+        return None
+    try:
+        tokens = shlex.split(command)
+    except ValueError:
+        return None
+    if not tokens:
+        return None
+    idx = 0
+    if _is_safe_executable(tokens[0], _UV_BASENAME_RE):
+        if len(tokens) < 3 or tokens[1] != "run":
+            return None
+        idx = 2
+        while idx < len(tokens) and tokens[idx] in _UV_SAFE_FLAGS:
+            idx += 1
+        if idx >= len(tokens):
+            return None
+    head = tokens[idx]
+    if _is_safe_executable(head, _PYTHON_BASENAME_RE):
+        idx += 1
+        if idx < len(tokens) and tokens[idx] == "-B":
+            idx += 1
+        if idx + 1 >= len(tokens) or tokens[idx] != "-m":
+            return None
+        module = tokens[idx + 1]
+        rest = tokens[idx + 2:]
+        if module == "unittest":
+            return _parse_unittest_args(rest)
+        if module == "pytest":
+            return _parse_pytest_args(rest)
+        return None
+    if _is_safe_executable(head, _PYTEST_BASENAME_RE):
+        return _parse_pytest_args(tokens[idx + 1:])
+    return None
+
+
+def _test(command, code, output):
+    """Recognize only a single simple invocation and an agreeing runner summary."""
+    spec = parse_test_command(command)
+    if not spec:
         return None
     unknown = Test("unknown")
     if not isinstance(output, str):
         return unknown
     output = output.strip()
-    if match[2] == "unittest":
+    if spec.runner == "unittest":
         summary = re.search(r"(?m)^Ran ([1-9]\d{0,8}) tests? in [\d.]+s\s+"
                             r"(OK|FAILED \(failures=([1-9]\d{0,8})\))\Z", output)
         if summary:
@@ -63,7 +366,11 @@ def _test(command, code, output):
                 return Test("fail", count)
     else:
         line = output.splitlines()[-1].strip("= ") if output else ""
-        summary = re.fullmatch(r"([1-9]\d{0,8}) (failed|passed)(?:, ([1-9]\d{0,8}) passed)? in [\d.]+s", line)
+        desel = r"(?:, [1-9]\d{0,8} deselected)?" if (spec.k_filters or spec.m_filter) else ""
+        summary = re.fullmatch(
+            rf"([1-9]\d{{0,8}}) (failed|passed)(?:, ([1-9]\d{{0,8}}) passed)?{desel} in [\d.]+s",
+            line,
+        )
         if summary:
             if code == 0 and summary[2] == "passed" and not summary[3]:
                 return Test("pass", int(summary[1]))
