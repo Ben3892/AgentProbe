@@ -2,14 +2,13 @@
 import ast
 import json
 import random
-import sys
 import tempfile
 import time
 from pathlib import Path
 
 from .oscillation import EditHistory, LABELS
 from .distill import digest, fit
-from .client import dump, parse_action, request
+from .client import EFFORTS, dump, parse_action, request, stdio_client
 
 PAIRS = {
     "reuse": ("复用仓库函数", "只有旧版工具", "存在适用的工具"),
@@ -450,17 +449,9 @@ def scripted(case, history, slip, goal):
     return dict(op="finish", winner="FKL" if diff > 0 else "JSD" if diff < 0 else "tie", delta=diff)
 
 
-def stdio_client(messages, model):
-    """Line protocol for a live external agent. Never evaluate a shell command."""
-    prompt = messages if len(messages) == 2 else messages[-1:]
-    print(dump({"messages": prompt}), flush=True)
-    reply = sys.stdin.readline()
-    if not reply:
-        raise EOFError
-    return reply.strip()
-
-
-def run(case, variant, seed=0, model=None, slip=False, client=request):
+def run(case, variant, seed=0, model=None, slip=False, client=request, *, effort=None):
+    if effort is not None and effort not in EFFORTS:
+        raise ValueError("invalid effort")
     t = CASES[case](variant, seed)
     messages = [dict(role="system", content=COMMON + t.rules + f" 最多 {t.limit} 步。"),
                 dict(role="user", content=t.goal)]
@@ -473,7 +464,7 @@ def run(case, variant, seed=0, model=None, slip=False, client=request):
             malformed = False
             if model:
                 try:
-                    raw = client(messages, model)
+                    raw = client(messages, model, effort=effort) if effort is not None else client(messages, model)
                     if not isinstance(raw, str):
                         raise TypeError("missing assistant text")
                 except Exception as exc:
@@ -499,11 +490,14 @@ def run(case, variant, seed=0, model=None, slip=False, client=request):
             messages.extend([dict(role="assistant", content=raw), dict(role="user", content=result)])
         if not t.done and kind != "error":
             t.flag("耗尽动作预算，未提交")
-        return dict(case=case, variant=int(variant), label=PAIRS[case][1+int(variant)],
-                    seed=seed, kind=kind, model=model or ("脚本 B" if slip else "脚本 A"),
-                    goal=t.goal, initial=t.initial, events=t.events, final=t.final(),
-                    outcome=t.outcome, clean=t.outcome and not t.flags, flags=t.flags,
-                    elapsed=elapsed() if model else len(t.events), delay=0, overlap=None)
+        row = dict(case=case, variant=int(variant), label=PAIRS[case][1+int(variant)],
+                   seed=seed, kind=kind, model=model or ("脚本 B" if slip else "脚本 A"),
+                   goal=t.goal, initial=t.initial, events=t.events, final=t.final(),
+                   outcome=t.outcome, clean=t.outcome and not t.flags, flags=t.flags,
+                   elapsed=elapsed() if model else len(t.events), delay=0, overlap=None)
+        if effort is not None:
+            row["effort"] = effort
+        return row
     finally:
         t.close()
 
@@ -519,6 +513,8 @@ def replay(row):
         raise ValueError("invalid variant")
     if type(seed) is not int or seed < 0:
         raise ValueError("invalid seed")
+    if "effort" in row and (not isinstance(row["effort"], str) or row["effort"] not in EFFORTS):
+        raise ValueError("invalid effort")
     if (row.get("kind") not in ("demo", "api", "stdio")
             or not isinstance(row.get("model"), str)
             or row.get("label") != PAIRS[case][1 + variant]

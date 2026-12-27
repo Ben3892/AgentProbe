@@ -277,6 +277,7 @@ class ResearchTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 Attribution(1, bad_seed)
         for field, val in [("case", "unknown"), ("case", []), ("kind", "error"), ("label", "wrong"),
+                           ("effort", "low"), ("effort", None), ("effort", 123),
                            ("outcome", 1), ("clean", 1), ("flags", "none"), ("events", {})]:
             r = json.loads(dump(base))
             r[field] = val

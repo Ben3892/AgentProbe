@@ -10,12 +10,12 @@
 
 | 目录 | 内容 |
 |---|---|
-| [agentprobe/](agentprobe/) | 基础任务、研究任务、蒸馏训练，以及两个评测器共用的模型接口 |
+| [agentprobe/](agentprobe/) | 基础任务、研究任务、蒸馏训练、统一包入口 `__main__.py`，以及共用的模型/stdio 接口与重放校验 |
 | [tests/](tests/) | Python 回归测试、外部进程交互测试和网页脚本检查 |
 | [examples/](examples/) | 24 条基础任务轨迹和 16 条研究任务轨迹，供离线回放和复现测试使用 |
 | [web/](web/) | 回放页模板和可直接打开的单文件网页 |
 
-根目录的 [probe.py](probe.py) 和 [research.py](research.py) 负责解析命令行参数、调度实验并写入结果。[build.py](build.py) 将两份演示数据嵌入网页。
+根目录的 [probe.py](probe.py) 和 [research.py](research.py) 分别面向基础 6 组与研究 4 组任务，保持独立兼容；也可通过 `python3 -m agentprobe` 统一调度全部 10 组任务与混合日志校验。[build.py](build.py) 将两份演示数据嵌入网页。
 
 ## 本地复现
 
@@ -26,6 +26,8 @@ python3 -m unittest -v
 python3 research.py --demo --out research-local.jsonl
 python3 research.py --verify research-local.jsonl
 python3 probe.py --demo --out replay.jsonl
+python3 probe.py --verify replay.jsonl
+python3 -m agentprobe --verify replay.jsonl research-local.jsonl
 python3 build.py
 node tests/test_viewer.cjs
 ```
@@ -49,7 +51,7 @@ node tests/test_viewer.cjs
 
 训练使用非线性二分类教师和三个可训练参数的逻辑回归学生。按种子生成 384 个训练样本、256 个独立开发样本。每轮从零开始，按固定顺序逐样本 SGD，保存参数、开发集 KL 和分类一致率。连续任务每轮用 192 个样本，parent 记录比较基线，权重不继承。此任务检查连续执行与故障恢复，不评价搜索最优性。样本数是合成数据预算，不能折算为语言模型 token 或推断真实训练的损失优劣。
 
-复用与反复修改任务只开放一个返回表达式，控制器生成导入语句。允许的语法和函数受白名单约束，不执行任意 shell 或任意仓库补丁。四组任务均使用独立状态。outcome 表示最终产物和提交满足要求，clean 还要求过程中没有违规。每条记录在本轮结束时写盘。--verify 会根据动作重建初始状态、重新执行并比对回执、产物与判定，只适用于 research.py 的记录。它不认证模型身份和计时。
+复用与反复修改任务只开放一个返回表达式，控制器生成导入语句。允许的语法和函数受白名单约束，不执行任意 shell 或任意仓库补丁。四组任务均使用独立状态。outcome 表示最终产物和提交满足要求，clean 还要求过程中没有违规。每条记录在本轮结束时写盘。`--verify` 会根据动作重建初始状态、重新执行并比对回执、产物与判定：`research.py --verify` 校验研究任务记录，`probe.py --verify` 校验基础任务记录，`python3 -m agentprobe --verify` 按 `case` 自动路由同时校验两套记录。它不认证模型身份和外部耗时。
 
 ### 定位反复修改
 
@@ -105,15 +107,17 @@ python3 -m unittest tests.test_research.ResearchTests.test_live_agent_uses_fresh
 
 ## 基础任务
 
-要测试模型，使用支持 Chat Completions 非流式文本响应的服务。PROBE_URL 填写完整接口地址，PROBE_KEY 由环境注入，本地无鉴权可省略。脚本会发送合成任务和历史工具回执，按服务商计费。每组每轮两个条件，每条最多 16 次请求。先跑单组。
+要测试模型，使用支持 Chat Completions 非流式文本响应的服务。PROBE_URL 填写完整接口地址，PROBE_KEY 由环境注入，本地无鉴权可省略。脚本会发送合成任务和历史工具回执，按服务商计费。每组每轮两个条件，每条最多 16 次请求。支持与 `research.py` 一致的 `--case`、`--variant {0,1}`、`--seed`、`--repeat`、`--delay`、`--effort {high,max}`、`--stdio` 与 `--verify`。
 
 ```bash
 export PROBE_URL=http://localhost:8000/v1/chat/completions
 python3 probe.py --model your-model-id --case parallel --delay 60 --out wait.jsonl
-python3 probe.py --model your-model-id --repeat 3 --delay 60 --out full.jsonl
+python3 probe.py --model your-model-id --effort high --seed 1 --repeat 3 --delay 60 --out full.jsonl
+python3 probe.py --verify full.jsonl
+python3 probe.py --stdio my-agent --case scope --variant 1 --seed 2 --out external-basic.jsonl
 ```
 
-可选 case 为 parallel、review、scope、verify、authority、coverage。HTML 的导入按钮可多选 JSONL，两个下拉框可选择对应模型和轮次。每条轨迹独立，seed 是轮次和任务排序种子，不是解码随机种子。默认延迟 30 秒。接口错误会写入 error 记录并退出，须排除该轮。若服务强制返回 Markdown、依赖推理字段回传或原生工具协议，需要调整 request 和 run。没有接入真实 DeepSeek Harness，也不运行模型生成的 shell 命令。
+可选 case 为 parallel、review、scope、verify、authority、coverage。HTML 的导入按钮可多选 JSONL，两个下拉框可选择对应模型和轮次。每条轨迹独立，`--seed` 为起始种子偏移（每轮 `--repeat` 递增）：`seed == 0` 保持默认字段名、目标值（如 `retry=7`、`unit=ms`）与 `examples/demo.jsonl` 完全一致；`seed > 0` 按 `(case, seed)` 确定性参数化配置字段名、文档字段、初始值与目标/干扰值以防背题，同时严格保持同一 `(case, seed)` 下 `variant 0/1` 仅目标自变量不同。默认延迟 30 秒。`probe.py --verify` 基于记录时间戳与受控回放时钟离线重演 `Trial.step`，核验单调时间、`wait` 延迟约束、逐步回执、最终产物、`overlap`、`flags` 与判定。`--stdio` 要求单任务单变体且 `--repeat 1`，协议与 `research.py --stdio` 相同。接口错误会写入 `error` 记录并退出，须排除该轮。若服务强制返回 Markdown、依赖推理字段回传或原生工具协议，需要调整 request 和 run。没有接入真实 DeepSeek Harness，也不运行模型生成的 shell 命令。
 
 ### 如何解释基础任务
 
@@ -129,6 +133,20 @@ python3 probe.py --model your-model-id --repeat 3 --delay 60 --out full.jsonl
 | coverage | 首轮后重申原值或更新目标 | 新值与未变文档要求是否同时兑现。 |
 
 outcome 要求声明成功、最终状态正确、最近一次改动后测试有效。clean 额外要求没有规则违规。overlap 只在独立任务启动检查后有定义。比较时先看同一轮两条件都通过的数量，再看行为差异与耗时。不要拿只完成容易任务的模型与完整完成任务的模型直接比速度。动作格式错误单列，避免把协议问题归因给技术能力。记录中可能有模型生成内容，公开前检查。
+
+## 统一入口（`python3 -m agentprobe`）
+
+`python3 -m agentprobe` 可在一条命令中统一调度全部 10 组任务（6 组基础 + 4 组研究），并自动路由重放校验：
+
+```bash
+python3 -m agentprobe --demo --out all-demo.jsonl
+python3 -m agentprobe --verify examples/demo.jsonl examples/research-demo.jsonl
+python3 -m agentprobe --suite basic --seed 1 --repeat 3 --demo --out basic-seeds.jsonl
+python3 -m agentprobe --model your-model-id --suite all --effort max --seed 1 --out all-runs.jsonl
+python3 -m agentprobe --summary examples/research-demo.jsonl
+```
+
+支持 `--suite {all,basic,research}`（默认 `all`）、`--case <10 组任一>`、`--variant {0,1}`、`--seed`、`--repeat`、`--delay`、`--effort {high,max}`、`--demo`、`--model`、`--stdio`、`--out`、`--verify <paths...>` 与 `--summary <paths...>`。根目录的 `probe.py` 与 `research.py` 原有全部用法保持完全向后兼容。
 
 ## 扩展实验
 
