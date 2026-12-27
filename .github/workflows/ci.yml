@@ -35,12 +35,27 @@ jobs:
       - name: Verify bundled replay examples
         env:
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python3 -m agentprobe --verify examples/demo.jsonl examples/research-demo.jsonl
+        run: |
+          python3 probe.py --verify examples/demo.jsonl
+          python3 research.py --verify examples/research-demo.jsonl
+          python3 -m agentprobe --verify examples/demo.jsonl examples/research-demo.jsonl
 
       - name: Run unified summary report
         env:
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python3 -m agentprobe --summary examples/demo.jsonl examples/research-demo.jsonl >/dev/null
+        run: |
+          python3 -m agentprobe --summary examples/demo.jsonl examples/research-demo.jsonl >/dev/null
+          python3 -m agentprobe --summary examples/demo.jsonl examples/research-demo.jsonl --format markdown >/dev/null
+
+      - name: Verify M1.5 multistep sidecar trace example
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python3 -m agentprobe trace examples/trace/multistep-capture.jsonl --evidence examples/trace/multistep-capture.evidence.json --format markdown >/dev/null
+
+      - name: Run effort-pilot smoke tests
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python3 experiments/effort-pilot/smoke.py -v
 
       - name: Run viewer smoke tests
         run: node tests/test_viewer.cjs

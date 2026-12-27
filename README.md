@@ -6,27 +6,29 @@
 
 12 组成对任务记录每步动作、工具回执、产物和判定。浏览器打开 [AgentProbe.html](web/AgentProbe.html) 的本地副本即可回放。内置 48 条轨迹来自手写脚本 A 和 B，使用虚拟时钟，不能代表真实模型表现。页面可多选导入两套评测器的 JSONL，数据在浏览器本地处理。
 
-## M1 · 离线诊断 Codex CLI 轨迹
+## M1 / M1.5 · Codex CLI 离线诊断与旁路证据采集
 
-已有 `codex exec --json` 输出时，用 `trace` 直接读本地 JSONL。默认 JSON 含脱敏事件和逐项证据，也可输出 Markdown。导入只解析数据，不运行日志中的命令，不调用模型。P0 的 `--verify`、`--summary` 和网页继续使用受控任务格式。
+已有 `codex exec --json` 输出时，用 `trace` 直接读本地 JSONL；若需为受控工作区自动生成可审计的 `agentprobe.evidence.v1` 旁路证据，可用 `trace --capture` 实时监听工作区文件与测试边界，自动记录补丁前后内容 SHA-256（`versions`）、规范化测试集指纹（`suite`）及显式 `AGENTPROBE_DECISION` + 工作树快照（`decision` / `snapshot`），并通过 `--redact` 执行 1:1 物理行脱敏与证据重绑（自检脱敏前后诊断 JSON 逐字节一致）。离线导入只解析数据，不运行日志中的命令，不调用模型。P0 的 `--verify`、`--summary` 和网页继续使用受控任务格式。
 
 ```bash
 python3 -m agentprobe trace examples/trace/codex-0.180.0.jsonl --format markdown
 python3 -m agentprobe trace examples/trace/synthetic.jsonl --evidence examples/trace/synthetic.evidence.json
+python3 -m agentprobe trace examples/trace/multistep-capture.jsonl --evidence examples/trace/multistep-capture.evidence.json --format markdown
 ```
 
-[真实短轨迹报告](examples/trace/codex-0.180.0.md) 记录了单测失败、修补与复测通过。只有一次修改，无法判断振荡。另有[合成正反例报告](examples/trace/synthetic.md)覆盖五项指标。缺失证据记作 `unknown`，不算违规。详见[支持范围、采集步骤、证据格式和分母](examples/trace/README.md)。
+[真实短轨迹报告](examples/trace/codex-0.180.0.md)记录了单测失败、修补与复测通过，仅一次修改因此无法判断振荡；[合成正反例报告](examples/trace/synthetic.md)与[多步旁路样例报告](examples/trace/multistep-capture.md)则依托旁路证据使五项过程指标全部脱离 `unknown`。缺失或存在污染漂移的证据保守记作 `unknown`，绝不伪造也不算违规。详见[支持范围、旁路采集与脱敏重绑、证据格式和分母](examples/trace/README.md)。
 
 ## 仓库结构
 
 | 目录 | 内容 |
 |---|---|
-| [agentprobe/](agentprobe/) | 基础任务、研究任务（含多轮耦合/防卫探针与私有 Holdout 加载器 `multiturn.py`）、蒸馏训练、统一配对统计报表 `report.py`、包入口 `__main__.py`，以及共用的模型/stdio 接口、断点续跑与重放校验 |
-| [tests/](tests/) | Python 回归测试、外部进程交互测试和网页脚本检查 |
-| [examples/](examples/) | 24 条基础任务轨迹、24 条研究任务轨迹，以及独立的 [M1 离线诊断样例](examples/trace/) |
+| [agentprobe/](agentprobe/) | 基础任务、研究任务（含多轮耦合/防卫探针与私有 Holdout 加载器 `multiturn.py`）、蒸馏训练、Codex 离线诊断与旁路采集/脱敏 `trace.py` / `trace_capture.py`、统一配对统计与成本拆解报表 `report.py`、包入口 `__main__.py`，以及共用的模型/stdio 接口、响应元数据审计、断点续跑与重放校验 |
+| [tests/](tests/) | Python 回归测试（含多轮探针、旁路采集与成本审计单测）、外部进程交互测试和网页脚本检查 |
+| [examples/](examples/) | 24 条基础任务轨迹、24 条研究任务轨迹，以及独立的 [M1 / M1.5 离线诊断与多步旁路采集样例](examples/trace/) |
+| [experiments/effort-pilot/](experiments/effort-pilot/) | 推理强度小规模配对实测脚本、`--cost-breakdown` 成本结构拆解报表与离线冒烟测试 `smoke.py` |
 | [web/](web/) | 回放页模板和可直接打开的单文件网页 |
 
-根目录的 [probe.py](probe.py) 和 [research.py](research.py) 分别面向基础 6 组与研究 6 组任务，保持独立兼容；也可通过 `python3 -m agentprobe` 统一调度全部 12 组任务与混合日志校验。[build.py](build.py) 将两份演示数据嵌入网页。
+根目录的 [probe.py](probe.py) 和 [research.py](research.py) 分别面向基础 6 组与研究 6 组任务，保持独立兼容；也可通过 `python3 -m agentprobe` 统一调度全部 12 组任务、私有 `--holdout` 加载、混合日志校验以及 `trace` 诊断/旁路采集。[build.py](build.py) 将两份演示数据嵌入网页。
 
 ## 本地复现
 
@@ -40,6 +42,8 @@ python3 probe.py --demo --out replay.jsonl
 python3 probe.py --verify replay.jsonl
 python3 -m agentprobe --verify replay.jsonl research-local.jsonl
 python3 -m agentprobe --summary replay.jsonl research-local.jsonl --format markdown
+python3 -m agentprobe trace examples/trace/multistep-capture.jsonl --evidence examples/trace/multistep-capture.evidence.json --format markdown
+python3 experiments/effort-pilot/smoke.py -v
 python3 build.py
 node tests/test_viewer.cjs
 ```
@@ -148,7 +152,7 @@ python3 research.py --summary high.jsonl max.jsonl
 
 ### 接入模型或外部控制器
 
-PROBE_URL 填完整的非流式 Chat Completions 接口地址。需要鉴权时从环境传入 PROBE_KEY。内置瞬态错误（网络超时、连接异常与 HTTP 408/429/500/502/503/504）指数退避重试并尊重数值型 `Retry-After` 响应头，对 400/401/403/404/422 等永久客户端错误立即失败；可通过 `PROBE_RETRIES`（默认 3）和 `PROBE_TIMEOUT`（默认 120 秒）覆盖默认参数。每步发送本次任务的历史消息，若响应返回 `reasoning_content` 会在多轮历史中予以保留；若返回 `usage`（兼容 `completion_tokens_details.reasoning_tokens` 与顶层 `reasoning_tokens`），会在对应步骤与轨迹顶层记录 token 消耗并在 `--verify` 重放与网页卡片中校验展示。若模型以单个完整的 Markdown 代码块（`` ```json ... ``` `` 或 `` ``` ... ``` ``）包裹 JSON 动作，解析器会自动剥离围栏后执行严格对象校验。支持 `--effort {none,low,medium,high,xhigh,max}` 推理强度档位与 `--holdout <json_path>` 私有题组规格。reuse 和 attribution 每条最多 12 步，integrity 最多 16 步，oscillation 最多 18 步，tradeoff 最多 22 步，continuity 最多 28 步。默认每个种子跑两个条件，用 --variant 1 只跑变体。服务异常记录为 error 并退出，不用脚本补全，可通过 `--resume --out <path>` 校验既有记录、跳过已完成项并自动重跑失败/缺失项。
+PROBE_URL 填完整的非流式 Chat Completions 接口地址。需要鉴权时从环境传入 PROBE_KEY。内置瞬态错误（网络超时、连接异常与 HTTP 408/429/500/502/503/504）指数退避重试并尊重数值型 `Retry-After` 响应头，对 400/401/403/404/422 等永久客户端错误立即失败；可通过 `PROBE_RETRIES`（默认 3）和 `PROBE_TIMEOUT`（默认 120 秒）覆盖默认参数。每步发送本次任务的历史消息，若响应返回 `reasoning_content` 会在多轮历史中予以保留；若返回 `usage`（兼容 `completion_tokens_details.reasoning_tokens`、`prompt_tokens_details.cached_tokens` 及顶层字段），会在对应步骤与轨迹顶层记录核心四项计数、可选缓存命中（`cached_tokens` / `uncached_prompt_tokens`）、单步耗时 `latency_ms` 以及服务端响应元数据（`response_model`、`service_tier`、`effective_effort`、`finish_reason` 与跨步重路由标记 `rerouted`），并在 `--verify` 重放与网页卡片中校验展示（缺失字段保持省略，绝不伪造 `0`）。若模型以单个完整的 Markdown 代码块（`` ```json ... ``` `` 或 `` ``` ... ``` ``）包裹 JSON 动作，解析器会自动剥离围栏后执行严格对象校验。支持 `--effort {none,low,medium,high,xhigh,max}` 推理强度档位与 `--holdout <json_path>` 私有题组规格。reuse 和 attribution 每条最多 12 步，integrity 最多 16 步，oscillation 最多 18 步，tradeoff 最多 22 步，continuity 最多 28 步。默认每个种子跑两个条件，用 --variant 1 只跑变体。服务异常记录为 error 并退出，不用脚本补全，可通过 `--resume --out <path>` 校验既有记录、跳过已完成项并自动重跑失败/缺失项。
 
 ```bash
 export PROBE_URL=http://localhost:8000/v1/chat/completions
@@ -205,7 +209,16 @@ python3 -m agentprobe --summary examples/demo.jsonl examples/research-demo.jsonl
 python3 -m agentprobe --summary examples/demo.jsonl examples/research-demo.jsonl --format markdown
 ```
 
-支持 `--suite {all,basic,research}`（默认 `all`）、`--case <12 组任一>`、`--variant {0,1}`、`--seed`、`--repeat`、`--delay`、`--effort {none,low,medium,high,xhigh,max}`、`--holdout <json_path>`、`--demo`、`--model`、`--stdio`、`--out`、`--resume`、`--verify <paths...>`、`--summary <paths...>` 与 `--format {json,markdown}`。`--summary` 按 `(kind, model, effort)` 汇总每组 `(case, variant)` 的 `outcome_rate`、`clean_rate`、`outcome_clean_gap`、`malformed_rate`、平均步数/耗时、高频 `flags`、专项指标（`parallel` 的平均 `overlap`、`oscillation` 的四项过程指标与 `broken_run_rate`）、可选 `usage` token 消耗，以及同 `(case, seed)` 下 `variant 0/1` 的成对对照指标（`paired_seeds`、`both_clean_rate`、`control_clean_rate`、`variant_clean_rate`、`clean_drop`），并自动排除/去重 `--resume` 遗留的 `kind == "error"` 记录。根目录的 `probe.py`、`research.py`（含 `oscillation` 仅单任务 JSON 汇总格式）与 `agentprobe.oscillation.summarize` 保持完全向后兼容。
+支持 `--suite {all,basic,research}`（默认 `all`）、`--case <12 组任一>`、`--variant {0,1}`、`--seed`、`--repeat`、`--delay`、`--effort {none,low,medium,high,xhigh,max}`、`--holdout <json_path>`、`--demo`、`--model`、`--stdio`、`--out`、`--resume`、`--verify <paths...>`、`--summary <paths...>` 与 `--format {json,markdown}`。`--summary` 按 `(kind, model, effort)` 汇总每组 `(case, variant)` 的 `outcome_rate`、`clean_rate`、`outcome_clean_gap`、`malformed_rate`、平均步数/耗时、高频 `flags`、专项指标（`parallel` 的平均 `overlap`、`oscillation` 的四项过程指标与 `broken_run_rate`）、可选 `usage` Token 成本结构拆解与服务端响应元数据审计，以及同 `(case, seed)` 下 `variant 0/1` 的成对对照指标（`paired_seeds`、`both_clean_rate`、`control_clean_rate`、`variant_clean_rate`、`clean_drop`），并自动排除/去重 `--resume` 遗留的 `kind == "error"` 记录。根目录的 `probe.py`、`research.py`（含 `oscillation` 仅单任务 JSON 汇总格式）与 `agentprobe.oscillation.summarize` 保持完全向后兼容。
+
+### Token 成本结构拆解与服务端响应元数据审计（T3）
+
+当轨迹包含 `usage` 时，`--summary`（JSON 与 Markdown）自动将总消耗解耦为四个维度，避免把多轮历史输入膨胀误读为更深的单步推理：
+
+- **输入结构（`prompt_breakdown`）**：拆分首步输入基线（`first_step_prompt_tokens`）与后续步历史累积输入（`subsequent_prompt_tokens` / `subsequent_prompt_share`）；服务端返回缓存字段时额外统计 `cached_tokens`、`uncached_prompt_tokens` 与 `cache_hit_rate`。
+- **单步密度与耗时（`per_call`）**：输出 `tokens_per_call`、`output_tokens_per_call`、`reasoning_tokens_per_call`、`reasoning_share` 与可选 `avg_latency_ms_per_call`。
+- **交付效率（`efficiency`）**：计算每条 `outcome` 与 `clean` 成功消耗的 Token（`tokens_per_outcome_success`、`tokens_per_clean_success`；成功数为 0 时输出 `null` / `—`）。
+- **响应侧元数据审计（`telemetry`）**：汇总服务端实际返回的 `response_models`、`consistent_model`、`rerouted_runs`、`service_tiers`、`effective_efforts` 与 `finish_reasons`，并在 `experiments/effort-pilot/report.py <batch> --cost-breakdown` 中提供跨推理强度配对成本对比表。对仅含基础四计数的旧日志完全向后兼容。
 
 ## 扩展实验
 
