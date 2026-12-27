@@ -372,20 +372,20 @@ class Tests(unittest.TestCase):
 
  def test_unified_agentprobe_cli(self):
   with tempfile.TemporaryDirectory() as d:
-   # 1. Unified --verify across both example files (40 rows).
+   # 1. Unified --verify across both example files (48 rows).
    v=subprocess.check_output([
     sys.executable,'-m','agentprobe','--verify',
     str(ROOT/'examples'/'demo.jsonl'),str(ROOT/'examples'/'research-demo.jsonl'),
    ],cwd=ROOT,text=True)
-   self.assertEqual(v.strip(),'40 transcripts reproduced')
-   # 2. Unified --demo produces all 10 cases (40 rows) matching both example files.
+   self.assertEqual(v.strip(),'48 transcripts reproduced')
+   # 2. Unified --demo produces all 12 cases (48 rows) matching both example files.
    all_out=Path(d)/'all-demo.jsonl'
    subprocess.run([sys.executable,'-m','agentprobe','--demo','--out',str(all_out)],cwd=ROOT,check=True,capture_output=True)
    expected_text=((ROOT/'examples'/'demo.jsonl').read_text(encoding='utf8').rstrip('\n')+'\n'
                   +(ROOT/'examples'/'research-demo.jsonl').read_text(encoding='utf8').rstrip('\n')+'\n')
    self.assertEqual(all_out.read_text(encoding='utf8'),expected_text)
    v2=subprocess.check_output([sys.executable,'-m','agentprobe','--verify',str(all_out)],cwd=ROOT,text=True)
-   self.assertEqual(v2.strip(),'40 transcripts reproduced')
+   self.assertEqual(v2.strip(),'48 transcripts reproduced')
    # 3. Suite & seed & repeat & summary filtering.
    basic_out=Path(d)/'basic-seeds.jsonl'
    subprocess.run([sys.executable,'-m','agentprobe','--suite','basic','--demo','--seed','1','--repeat','2','--out',str(basic_out)],

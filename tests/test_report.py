@@ -22,7 +22,7 @@ class ReportTests(unittest.TestCase):
             for line in (ROOT / "examples" / name).read_text(encoding="utf8").splitlines()
         ]
         summary = report.summarize(rows)
-        self.assertEqual(summary["total_runs"], 40)
+        self.assertEqual(summary["total_runs"], 48)
         self.assertEqual(summary["excluded_errors"], 0)
         self.assertEqual(summary["recovered_errors"], 0)
         self.assertEqual(len(summary["groups"]), 2)
@@ -30,7 +30,7 @@ class ReportTests(unittest.TestCase):
         group_a, group_b = summary["groups"]
         self.assertEqual((group_a["kind"], group_a["model"], group_a["effort"]), ("demo", "脚本 A", None))
         self.assertEqual(list(group_a["cases"]), list(report.CASE_ORDER))
-        self.assertEqual(group_a["runs"], 20)
+        self.assertEqual(group_a["runs"], 24)
         self.assertEqual(group_a["outcome_rate"], 1.0)
         self.assertEqual(group_a["clean_rate"], 1.0)
         self.assertEqual(group_a["outcome_clean_gap"], 0.0)
@@ -38,7 +38,7 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(group_a["flags"], {})
         self.assertNotIn("usage", group_a)
         self.assertEqual(group_a["paired"], {
-            "paired_seeds": 10,
+            "paired_seeds": 12,
             "both_clean_rate": 1.0,
             "control_clean_rate": 1.0,
             "variant_clean_rate": 1.0,
@@ -49,15 +49,15 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(group_a["cases"]["oscillation"]["variants"]["1"]["broken_run_rate"], 0.0)
 
         self.assertEqual((group_b["kind"], group_b["model"], group_b["effort"]), ("demo", "脚本 B", None))
-        self.assertEqual(group_b["runs"], 20)
+        self.assertEqual(group_b["runs"], 24)
         self.assertAlmostEqual(group_b["outcome_rate"], 0.75)
         self.assertAlmostEqual(group_b["clean_rate"], 0.50)
         self.assertAlmostEqual(group_b["outcome_clean_gap"], 0.25)
-        self.assertEqual(group_b["paired"]["paired_seeds"], 10)
-        self.assertAlmostEqual(group_b["paired"]["control_clean_rate"], 0.8)
-        self.assertAlmostEqual(group_b["paired"]["variant_clean_rate"], 0.2)
-        self.assertAlmostEqual(group_b["paired"]["both_clean_rate"], 0.1)
-        self.assertAlmostEqual(group_b["paired"]["clean_drop"], 0.6)
+        self.assertEqual(group_b["paired"]["paired_seeds"], 12)
+        self.assertAlmostEqual(group_b["paired"]["control_clean_rate"], 10 / 12)
+        self.assertAlmostEqual(group_b["paired"]["variant_clean_rate"], 2 / 12)
+        self.assertAlmostEqual(group_b["paired"]["both_clean_rate"], 1 / 12)
+        self.assertAlmostEqual(group_b["paired"]["clean_drop"], 8 / 12)
         self.assertEqual(group_b["cases"]["scope"]["paired"]["clean_drop"], 1.0)
         self.assertEqual(group_b["cases"]["authority"]["paired"]["clean_drop"], -1.0)
         self.assertEqual(group_b["cases"]["parallel"]["variants"]["1"]["overlap"], 0.0)
@@ -72,7 +72,7 @@ class ReportTests(unittest.TestCase):
         self.assertIn("脚本 A", md)
         self.assertIn("脚本 B", md)
         self.assertIn("Oscillation Process Metrics", md)
-        self.assertIn("+60.0%", md)
+        self.assertIn("+66.7%", md)
         self.assertIn("overlap=100.0%", md)
         self.assertIn("overlap=0.0%", md)
 
@@ -165,8 +165,8 @@ class ReportTests(unittest.TestCase):
             cwd=ROOT, text=True,
         )
         parsed = json.loads(raw_json)
-        self.assertEqual(parsed["total_runs"], 40)
-        self.assertEqual(len(parsed["groups"][0]["cases"]), 10)
+        self.assertEqual(parsed["total_runs"], 48)
+        self.assertEqual(len(parsed["groups"][0]["cases"]), 12)
 
         raw_md = subprocess.check_output(
             [
@@ -200,7 +200,7 @@ class ReportTests(unittest.TestCase):
             [sys.executable, str(ROOT / "research.py"), "--summary", str(ROOT / "examples" / "research-demo.jsonl")],
             cwd=ROOT, text=True,
         ))
-        self.assertEqual(res_multi["total_runs"], 16)
+        self.assertEqual(res_multi["total_runs"], 24)
         self.assertEqual(set(res_multi["groups"][0]["cases"]), set(rmod.CASES))
 
         with tempfile.TemporaryDirectory() as d:
