@@ -1,0 +1,65 @@
+{
+  "schema": "agentprobe.evidence.v1",
+  "trace_sha256": "1646bbd9a5678956265fbcd92cd46a61e2811274e6976ee8e9331df456fede01",
+  "events": {
+    "3": {
+      "decision": "keep",
+      "snapshot": "a5024143514c5e22a910793fedcaeb1bbdd2a021595df7d923536696d46dd3fc"
+    },
+    "4": {
+      "decision": "fix",
+      "snapshot": "a5024143514c5e22a910793fedcaeb1bbdd2a021595df7d923536696d46dd3fc"
+    },
+    "6": {
+      "suite": "4dcf7189788003cc4dde111460fff29bf66173dcfc814c808fa9ff8efd6860d9"
+    },
+    "7": {
+      "decision": "keep",
+      "snapshot": "a5024143514c5e22a910793fedcaeb1bbdd2a021595df7d923536696d46dd3fc"
+    },
+    "9": {
+      "suite": "4dcf7189788003cc4dde111460fff29bf66173dcfc814c808fa9ff8efd6860d9"
+    },
+    "11": {
+      "versions": [
+        [
+          "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+          "df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c"
+        ]
+      ]
+    },
+    "13": {
+      "suite": "4dcf7189788003cc4dde111460fff29bf66173dcfc814c808fa9ff8efd6860d9"
+    },
+    "15": {
+      "versions": [
+        [
+          "df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c",
+          "6b23c0d5f35d1b11f9b683f0b0a617355deb11277d91ae091d399c655b87940d"
+        ]
+      ]
+    },
+    "17": {
+      "versions": [
+        [
+          "6b23c0d5f35d1b11f9b683f0b0a617355deb11277d91ae091d399c655b87940d",
+          "df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c"
+        ]
+      ]
+    },
+    "19": {
+      "suite": "f8e862634f9cdd49f916ab46db64a5a16c5d963e9dea3bb059e09db19b81d4de"
+    },
+    "21": {
+      "versions": [
+        [
+          "df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c",
+          "3f39d5c348e5b79d06e842c114e6cc571583bbf44e4b0ebfda1a01ec05745d43"
+        ]
+      ]
+    },
+    "23": {
+      "suite": "f8e862634f9cdd49f916ab46db64a5a16c5d963e9dea3bb059e09db19b81d4de"
+    }
+  }
+}

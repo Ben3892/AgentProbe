@@ -1,0 +1,16 @@
+{
+  "codex-0.180.0": {
+    "rewrite": {},
+    "oscillation": {},
+    "reversal": {},
+    "regression": {},
+    "repeat": {"miss": [[11, 15, 19]]}
+  },
+  "synthetic": {
+    "rewrite": {"hit": [[15, 17]], "miss": [[11, 13, 15], [17, 19, 21]]},
+    "oscillation": {"hit": [[15, 17]], "miss": [[11, 15], [17, 21]]},
+    "reversal": {"hit": [[3, 4]], "miss": [[4, 6, 7]]},
+    "regression": {"hit": [[9, 11, 13]], "miss": [[19, 21, 23]]},
+    "repeat": {"hit": [[6, 9]], "miss": [[9, 11, 13], [13, 15, 17, 19], [19, 21, 23]]}
+  }
+}

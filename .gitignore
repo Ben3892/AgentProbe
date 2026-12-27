@@ -9,3 +9,5 @@ dist/
 *.jsonl
 !/examples/demo.jsonl
 !/examples/research-demo.jsonl
+!/examples/trace/codex-0.180.0.jsonl
+!/examples/trace/synthetic.jsonl
