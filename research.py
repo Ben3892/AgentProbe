@@ -8,7 +8,8 @@ import sys
 from agentprobe.client import EFFORTS, dump, load_resume_keys, request, run_key, stdio_client, verify_files
 from agentprobe.oscillation import summarize as osc_summarize
 from agentprobe.report import format_markdown, summarize as report_summarize
-from agentprobe.research import CASES, replay, run
+from agentprobe.multiturn import hoist_holdout_args
+from agentprobe.research import CASES, load_holdout, replay, run
 
 
 def main():
@@ -25,12 +26,14 @@ def main():
     p.add_argument("--case", choices=CASES)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--repeat", type=int, default=1)
+    p.add_argument("--holdout", type=Path, default=None,
+                   help="load external private holdout spec JSON for runs or --verify/--summary")
     p.add_argument("--format", choices=("json", "markdown"), default=None,
                    help="output format for --summary (default: json)")
     p.add_argument("--resume", action="store_true",
                    help="resume into an existing --out JSONL, skipping completed non-error runs")
     p.add_argument("--out", type=Path, default=None)
-    args = p.parse_args()
+    args = p.parse_args(hoist_holdout_args(sys.argv[1:]))
     if args.effort and not args.model:
         p.error("--effort requires --model")
     if args.format and not args.summary:
@@ -39,10 +42,17 @@ def main():
         p.error("--resume cannot be used with --verify or --summary")
     if args.resume and args.out is None:
         p.error("--resume requires --out")
+    holdout_spec = None
+    if args.holdout is not None:
+        try:
+            holdout_spec = load_holdout(args.holdout)
+        except ValueError as exc:
+            p.error(f"--holdout: {exc}")
+    replay_fn = lambda row: replay(row, holdout=holdout_spec)
     if args.verify or args.summary:
         checked, errors, rows = verify_files(
             args.summary or args.verify,
-            replay,
+            replay_fn,
             p,
             summary=bool(args.summary),
             include_errors=bool(args.summary),
@@ -63,7 +73,7 @@ def main():
     if args.repeat < 1 or args.seed < 0 or not (args.demo or args.stdio or (args.model and os.getenv("PROBE_URL"))):
         p.error("use positive repeat, nonnegative seed, and set PROBE_URL for --model")
     out_path = args.out or Path("research-runs.jsonl")
-    completed, needs_newline = (load_resume_keys(out_path, replay, p) if args.resume else (set(), False))
+    completed, needs_newline = (load_resume_keys(out_path, replay_fn, p) if args.resume else (set(), False))
     client = stdio_client if args.stdio else request
     mode = "a" if args.resume else "x"
     with out_path.open(mode, encoding="utf8") as out:
@@ -79,7 +89,10 @@ def main():
                     key = run_key(case, variant, seed, target_model, args.effort)
                     if key in completed:
                         continue
-                    row = run(case, variant, seed, args.model or args.stdio, slip, client, effort=args.effort)
+                    row = run(
+                        case, variant, seed, args.model or args.stdio,
+                        slip, client, effort=args.effort, holdout=holdout_spec,
+                    )
                     if needs_newline:
                         out.write("\n")
                         needs_newline = False
