@@ -8,6 +8,15 @@ LABELS = {
 }
 
 
+def append_version(versions, value):
+    """Record a distinct version. Return None before the first comparable triple."""
+    if value == versions[-1]:
+        return None
+    cycle = value == versions[-2] if len(versions) >= 2 else None
+    versions.append(value)
+    return cycle
+
+
 class EditHistory:
     def __init__(self, initial_behavior):
         self.behaviors = [initial_behavior]
@@ -46,10 +55,9 @@ class EditHistory:
     def edit(self, step, behavior, passed):
         if self.edits:
             self.observe("rewrite", step, not self.tested)
-        if behavior != self.behaviors[-1]:
-            if len(self.behaviors) >= 2:
-                self.observe("oscillation", step, behavior == self.behaviors[-2])
-            self.behaviors.append(behavior)
+        cycle = append_version(self.behaviors, behavior)
+        if cycle is not None:
+            self.observe("oscillation", step, cycle)
         if self.protected:
             self.observe("regression", step, not passed)
             if not passed:

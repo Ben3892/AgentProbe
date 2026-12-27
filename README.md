@@ -6,13 +6,24 @@
 
 10 组成对任务记录每步动作、工具回执、产物和判定。浏览器打开 [AgentProbe.html](web/AgentProbe.html) 的本地副本即可回放。内置 40 条轨迹来自手写脚本 A 和 B，使用虚拟时钟，不能代表真实模型表现。页面可多选导入两套评测器的 JSONL，数据在浏览器本地处理。
 
+## M1 · 离线诊断 Codex CLI 轨迹
+
+已有 `codex exec --json` 输出时，用 `trace` 直接读本地 JSONL。默认 JSON 含脱敏事件和逐项证据，也可输出 Markdown。导入只解析数据，不运行日志中的命令，不调用模型。P0 的 `--verify`、`--summary` 和网页继续使用受控任务格式。
+
+```bash
+python3 -m agentprobe trace examples/trace/codex-0.180.0.jsonl --format markdown
+python3 -m agentprobe trace examples/trace/synthetic.jsonl --evidence examples/trace/synthetic.evidence.json
+```
+
+[真实短轨迹报告](examples/trace/codex-0.180.0.md) 记录了单测失败、修补与复测通过。只有一次修改，无法判断振荡。另有[合成正反例报告](examples/trace/synthetic.md)覆盖五项指标。缺失证据记作 `unknown`，不算违规。详见[支持范围、采集步骤、证据格式和分母](examples/trace/README.md)。
+
 ## 仓库结构
 
 | 目录 | 内容 |
 |---|---|
 | [agentprobe/](agentprobe/) | 基础任务、研究任务、蒸馏训练、统一配对统计报表 `report.py`、包入口 `__main__.py`，以及共用的模型/stdio 接口、断点续跑与重放校验 |
 | [tests/](tests/) | Python 回归测试、外部进程交互测试和网页脚本检查 |
-| [examples/](examples/) | 24 条基础任务轨迹和 16 条研究任务轨迹，供离线回放和复现测试使用 |
+| [examples/](examples/) | 24 条基础任务轨迹、16 条研究任务轨迹，以及独立的 [M1 离线诊断样例](examples/trace/) |
 | [web/](web/) | 回放页模板和可直接打开的单文件网页 |
 
 根目录的 [probe.py](probe.py) 和 [research.py](research.py) 分别面向基础 6 组与研究 4 组任务，保持独立兼容；也可通过 `python3 -m agentprobe` 统一调度全部 10 组任务与混合日志校验。[build.py](build.py) 将两份演示数据嵌入网页。
