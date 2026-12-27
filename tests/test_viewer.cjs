@@ -101,10 +101,38 @@ async function check() {
   negSeed.seed = -1;
   await load(JSON.stringify(negSeed));
   assert.match(n.msg.textContent,/导入失败/);
+  for (const eff of ['none','low','medium','high','xhigh','max']) {
+    const withEff = JSON.parse(JSON.stringify(basicSeedA));
+    withEff.effort = eff;
+    await load(JSON.stringify(withEff));
+    assert.match(n.cards.innerHTML, new RegExp('effort ' + eff));
+  }
   const badEffort = JSON.parse(JSON.stringify(basicSeedA));
-  badEffort.effort = 'low';
+  badEffort.effort = 'extreme';
   await load(JSON.stringify(badEffort));
   assert.match(n.msg.textContent,/导入失败/);
+  const withUsage = JSON.parse(JSON.stringify(basicSeedA));
+  withUsage.usage = {calls:2,prompt_tokens:120,completion_tokens:45,reasoning_tokens:15,total_tokens:165};
+  withUsage.events[0].usage = {prompt_tokens:50,completion_tokens:20,reasoning_tokens:5,total_tokens:70};
+  withUsage.events[1].usage = {prompt_tokens:70,completion_tokens:25,reasoning_tokens:10,total_tokens:95};
+  await load(JSON.stringify(withUsage));
+  assert.match(n.cards.innerHTML,/<b>165<\/b><small>Tokens · 输入 120 \/ 输出 45 · 推理 15<\/small>/);
+  assert.match(n.cards.innerHTML,/70 tok \(推理 5\)/);
+  assert.match(n.cards.innerHTML,/95 tok \(推理 10\)/);
+  for (const mutateUsage of [
+    r => { r.usage.calls = 0; },
+    r => { r.usage.total_tokens = -1; },
+    r => { r.usage.prompt_tokens = true; },
+    r => { r.usage.extra = 1; },
+    r => { delete r.usage.reasoning_tokens; },
+    r => { r.events[0].usage = {prompt_tokens:1,completion_tokens:1,reasoning_tokens:0}; },
+    r => { r.events[0].usage = {prompt_tokens:1,completion_tokens:1,reasoning_tokens:0,total_tokens:2,calls:1}; },
+  ]) {
+    const badU = JSON.parse(JSON.stringify(withUsage));
+    mutateUsage(badU);
+    await load(JSON.stringify(badU));
+    assert.match(n.msg.textContent,/导入失败/);
+  }
   await load('invalid');
   assert.match(n.msg.textContent,/导入失败/);
   n.reset.onclick();

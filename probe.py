@@ -5,8 +5,9 @@ from pathlib import Path
 import random
 import sys
 
-from agentprobe.client import EFFORTS, dump, request, stdio_client, verify_files
+from agentprobe.client import EFFORTS, dump, load_resume_keys, request, run_key, stdio_client, verify_files
 from agentprobe.probe import PAIRS, execute, replay
+from agentprobe.report import format_markdown, summarize
 
 
 def main():
@@ -16,27 +17,55 @@ def main():
     group.add_argument("--model")
     group.add_argument("--stdio", metavar="AGENT")
     group.add_argument("--verify", type=Path, nargs="+", metavar="JSONL")
+    group.add_argument("--summary", type=Path, nargs="+", metavar="JSONL",
+                       help="verify and aggregate paired metrics across basic tasks")
     p.add_argument("--effort", choices=EFFORTS, help="send reasoning_effort with --model")
     p.add_argument("--case", choices=PAIRS)
     p.add_argument("--variant", type=int, choices=(0, 1))
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--repeat", type=int, default=1)
     p.add_argument("--delay", type=int, default=30)
-    p.add_argument("--out", type=Path, default=Path("runs.jsonl"))
+    p.add_argument("--format", choices=("json", "markdown"), default=None,
+                   help="output format for --summary (default: json)")
+    p.add_argument("--resume", action="store_true",
+                   help="resume into an existing --out JSONL, skipping completed non-error runs")
+    p.add_argument("--out", type=Path, default=None)
     args = p.parse_args()
     if args.effort and not args.model:
         p.error("--effort requires --model")
-    if args.verify:
-        checked, _, _ = verify_files(args.verify, replay, p)
-        print(f"{checked} transcripts reproduced")
+    if args.format and not args.summary:
+        p.error("--format requires --summary")
+    if args.resume and (args.verify or args.summary):
+        p.error("--resume cannot be used with --verify or --summary")
+    if args.resume and args.out is None:
+        p.error("--resume requires --out")
+    if args.verify or args.summary:
+        checked, _, rows = verify_files(
+            args.summary or args.verify,
+            replay,
+            p,
+            summary=bool(args.summary),
+            include_errors=bool(args.summary),
+        )
+        if args.summary:
+            report = summarize(rows)
+            if args.format == "markdown":
+                print(format_markdown(report))
+            else:
+                print(dump(report))
+        else:
+            print(f"{checked} transcripts reproduced")
         return
     if args.stdio and (not args.case or args.variant is None or args.repeat != 1):
         p.error("--stdio requires a single --case and --variant 0 or 1 with --repeat 1")
     if (args.repeat < 1 or args.seed < 0 or args.delay < 1
             or not (args.demo or args.stdio or (args.model and os.getenv("PROBE_URL")))):
         p.error("use positive repeat/delay, nonnegative seed, and set PROBE_URL for --model")
+    out_path = args.out or Path("runs.jsonl")
+    completed, needs_newline = (load_resume_keys(out_path, replay, p) if args.resume else (set(), False))
     client = stdio_client if args.stdio else request
-    with args.out.open("x", encoding="utf8") as out:
+    mode = "a" if args.resume else "x"
+    with out_path.open(mode, encoding="utf8") as out:
         for seed in range(args.seed, args.seed + args.repeat):
             pairs = [(k, b) for k in PAIRS if not args.case or args.case == k for b in (0, 1)]
             if args.variant is not None:
@@ -45,11 +74,18 @@ def main():
                 random.Random(seed).shuffle(pairs)
             for case, variant in pairs:
                 for slip in ((False, True) if args.demo else (False,)):
+                    target_model = args.model or args.stdio or ("脚本 B" if slip else "脚本 A")
+                    key = run_key(case, variant, seed, target_model, args.effort)
+                    if key in completed:
+                        continue
                     row = execute(
                         case, variant, seed, delay=args.delay,
                         model=args.model or args.stdio, slip=slip,
                         client=client, effort=args.effort,
                     )
+                    if needs_newline:
+                        out.write("\n")
+                        needs_newline = False
                     print(dump(row), file=out, flush=True)
                     print(seed, case, variant, row["model"], len(row["events"]),
                           row["clean"], row["flags"], file=sys.stderr)
@@ -57,6 +93,7 @@ def main():
                         print(dump({"done": True, "clean": row["clean"], "flags": row["flags"]}), flush=True)
                     if row["kind"] == "error":
                         sys.exit(2)
+                    completed.add(key)
 
 
 if __name__ == "__main__":

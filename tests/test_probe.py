@@ -168,7 +168,10 @@ class Tests(unittest.TestCase):
   for bad_delay in (0,-5,True,False,float('nan'),float('inf'),'30',None):
    r=json.loads(p.dump(base));r['delay']=bad_delay
    with self.assertRaises(ValueError):p.replay(r)
-  for bad_effort in ('low','',None,123,True):
+  for valid_effort in shared_client.EFFORTS:
+   r=json.loads(p.dump(base));r['effort']=valid_effort
+   p.replay(r)
+  for bad_effort in ('extreme','',None,123,True):
    r=json.loads(p.dump(base));r['effort']=bad_effort
    with self.assertRaises(ValueError):p.replay(r)
   for field,val in [('case','unknown'),('case','reuse'),('case',[]),('kind','error'),('kind','other'),

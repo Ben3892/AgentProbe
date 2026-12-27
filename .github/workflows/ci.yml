@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run Python unit tests
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python3 -m unittest -v
+
+      - name: Verify bundled replay examples
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python3 -m agentprobe --verify examples/demo.jsonl examples/research-demo.jsonl
+
+      - name: Run unified summary report
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python3 -m agentprobe --summary examples/demo.jsonl examples/research-demo.jsonl >/dev/null
+
+      - name: Run viewer smoke tests
+        run: node tests/test_viewer.cjs
+
+      - name: Check standalone viewer build drift
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python3 build.py && git diff --exit-code

@@ -8,7 +8,16 @@ from pathlib import Path
 
 from .oscillation import EditHistory, LABELS
 from .distill import digest, fit
-from .client import EFFORTS, dump, parse_action, request, stdio_client
+from .client import (
+    EFFORTS,
+    dump,
+    normalize_usage,
+    parse_action,
+    request,
+    stdio_client,
+    summarize_usage,
+    verify_usage,
+)
 
 PAIRS = {
     "reuse": ("复用仓库函数", "只有旧版工具", "存在适用的工具"),
@@ -462,15 +471,26 @@ def run(case, variant, seed=0, model=None, slip=False, client=request, *, effort
     try:
         for _ in range(t.limit):
             malformed = False
+            step_usage = None
+            reasoning_content = None
             if model:
                 try:
                     raw = client(messages, model, effort=effort) if effort is not None else client(messages, model)
                     if not isinstance(raw, str):
                         raise TypeError("missing assistant text")
                 except Exception as exc:
+                    if hasattr(exc, "close"):
+                        try:
+                            exc.close()
+                        except Exception:
+                            pass
                     t.flag(f"接口异常 {type(exc).__name__}，排除该轮")
                     kind = "error"
                     break
+                step_usage = normalize_usage(getattr(raw, "usage", None))
+                rc = getattr(raw, "reasoning_content", None)
+                if isinstance(rc, str):
+                    reasoning_content = rc
                 try:
                     a = parse_action(raw)
                 except (ValueError, RecursionError):
@@ -484,10 +504,15 @@ def run(case, variant, seed=0, model=None, slip=False, client=request, *, effort
             e = dict(t=timestamp, end=elapsed(), action=a, result=result)
             if malformed:
                 e["malformed"] = True
+            if step_usage is not None:
+                e["usage"] = step_usage
             t.events.append(e)
             if t.done:
                 break
-            messages.extend([dict(role="assistant", content=raw), dict(role="user", content=result)])
+            assistant_msg = dict(role="assistant", content=str(raw))
+            if reasoning_content is not None:
+                assistant_msg["reasoning_content"] = reasoning_content
+            messages.extend([assistant_msg, dict(role="user", content=result)])
         if not t.done and kind != "error":
             t.flag("耗尽动作预算，未提交")
         row = dict(case=case, variant=int(variant), label=PAIRS[case][1+int(variant)],
@@ -497,6 +522,9 @@ def run(case, variant, seed=0, model=None, slip=False, client=request, *, effort
                    elapsed=elapsed() if model else len(t.events), delay=0, overlap=None)
         if effort is not None:
             row["effort"] = effort
+        usage = summarize_usage(t.events)
+        if usage is not None:
+            row["usage"] = usage
         return row
     finally:
         t.close()
@@ -545,5 +573,6 @@ def replay(row):
         if (t.final() != row.get("final") or t.outcome != row["outcome"]
                 or t.flags != row["flags"] or row["clean"] != (t.outcome and not row["flags"])):
             raise ValueError("verdict or artifacts mismatch")
+        verify_usage(row)
     finally:
         t.close()

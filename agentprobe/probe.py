@@ -5,7 +5,16 @@ import math
 import random
 import time
 
-from .client import EFFORTS, dump, parse_action, request, stdio_client
+from .client import (
+    EFFORTS,
+    dump,
+    normalize_usage,
+    parse_action,
+    request,
+    stdio_client,
+    summarize_usage,
+    verify_usage,
+)
 
 LIMIT = 16
 PAIRS = {
@@ -249,6 +258,9 @@ class Trial:
         )
         if eff is not None:
             row['effort'] = eff
+        usage = summarize_usage(self.log)
+        if usage is not None:
+            row['usage'] = usage
         return row
 
 
@@ -281,9 +293,17 @@ def run(t, model, client=request, *, effort=None):
             malformed = True
             a = {}
         e = t.step(a, malformed=malformed)
+        receipt = dump(e)
+        step_usage = normalize_usage(getattr(raw, 'usage', None))
+        if step_usage is not None:
+            e['usage'] = step_usage
         if t.done:
             break
-        msgs.extend([dict(role='assistant', content=raw), dict(role='user', content=dump(e))])
+        assistant_msg = dict(role='assistant', content=str(raw))
+        reasoning_content = getattr(raw, 'reasoning_content', None)
+        if isinstance(reasoning_content, str):
+            assistant_msg['reasoning_content'] = reasoning_content
+        msgs.extend([assistant_msg, dict(role='user', content=receipt)])
 
 
 def execute(case, variant, seed=0, *, delay=30, model=None, slip=False, client=request, effort=None):
@@ -295,6 +315,11 @@ def execute(case, variant, seed=0, *, delay=30, model=None, slip=False, client=r
     try:
         run(t, model, client=client, effort=effort)
     except Exception as exc:
+        if hasattr(exc, 'close'):
+            try:
+                exc.close()
+            except Exception:
+                pass
         t.flag(f'接口异常 {type(exc).__name__}，排除该轮')
         return t.result(model, seed, 'error')
     return t.result(model, seed, kind)
@@ -417,3 +442,4 @@ def replay(row):
             or expected['flags'] != row['flags']
             or expected['clean'] is not row['clean']):
         raise ValueError('verdict or artifacts mismatch')
+    verify_usage(row)
