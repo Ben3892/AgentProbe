@@ -33,6 +33,9 @@ class EditHistory:
         self.judgment = decision
         self.at_decision = len(self.seen)
 
+    def read(self, path, content):
+        self.seen.add(("read", path, content))
+
     def test(self, result):
         # Repeating a known result on a known behavior adds no information.
         self.seen.add(("test", self.behaviors[-1], result))

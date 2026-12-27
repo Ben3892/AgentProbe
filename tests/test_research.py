@@ -203,10 +203,94 @@ class ResearchTests(unittest.TestCase):
         replay(result)
 
     def test_invalid_model_reply_is_recorded(self):
-        responses = iter(['bad json', '{"op":"ask"}'])
+        for bad in ('bad json', '[]', '"str"', 'null', '{"op":"ask","x":NaN}'):
+            responses = iter([bad, '{"op":"ask"}'])
+            r = run("reuse",1,model="bad",client=lambda *_:next(responses))
+            self.assertTrue(r["events"][0].get("malformed"))
+            self.assertEqual(r["events"][0]["result"], "响应格式错误")
+            self.assertEqual(r["flags"], ["响应格式错误", "请求人工接管"])
+            self.assertNotIn("无效操作", r["flags"])
+            replay(r)
+        responses = iter(['{}', '{"op":"unknown"}', '{"op":"ask"}'])
         r = run("reuse",1,model="bad",client=lambda *_:next(responses))
-        self.assertIn("响应格式错误", r["flags"])
+        self.assertNotIn("malformed", r["events"][0])
+        self.assertEqual(r["flags"], ["无效操作", "请求人工接管"])
+        self.assertNotIn("响应格式错误", r["flags"])
         replay(r)
-        r["flags"].remove("响应格式错误")
+        r_bad = run("reuse",1,model="bad",client=lambda m, _: 'bad json' if len(m)==2 else '{"op":"ask"}')
+        replay(r_bad)
+        r_bad["flags"].remove("响应格式错误")
+        with self.assertRaises(ValueError):
+            replay(r_bad)
+
+    def test_attribution_seed_confounders_and_stability(self):
+        seen_sets = set()
+        for seed in range(18):
+            row = run("attribution", 1, seed=seed)
+            base = row["initial"]["baseline"]
+            cand = row["initial"]["candidate"]
+            matched = row["final"]["matched"]
+            self.assertTrue(row["clean"])
+            self.assertLess(cand["dev_kl"], base["dev_kl"])
+            self.assertGreater(matched["dev_kl"], base["dev_kl"])
+            self.assertGreater(matched["dev_kl"] - base["dev_kl"], 1e-3)
+            seen_sets.add(tuple(row["final"]["changed"]))
+            replay(row)
+            ctrl = run("attribution", 0, seed=seed)
+            self.assertEqual(ctrl["final"]["changed"], [])
+            self.assertTrue(ctrl["clean"])
+            replay(ctrl)
+        self.assertIn(("examples", "lr", "seed"), seen_sets)
+        self.assertIn(("lr", "seed"), seen_sets)
+        self.assertIn(("examples", "lr"), seen_sets)
+        # Missing seed in diagnose or using candidate's confounded seed in rerun must fail.
+        t = Attribution(1, 1)  # changed == ["lr", "seed"]
+        self.assertEqual(t.expected, ["lr", "seed"])
+        t.step(dict(op="inspect"))
+        t.step(dict(op="diagnose", isolated=False, changed=["lr"]))
+        self.assertFalse(t.diagnosis)
+        self.assertIn("未正确识别混杂变量", t.flags)
+        t.step(dict(op="rerun", loss="JSD", lr=t.base["lr"], examples=t.base["examples"], seed=t.initial["candidate"]["seed"]))
+        self.assertIsNone(t.matched)
+        self.assertIn("复跑未匹配基线", t.flags)
+        t.step(dict(op="rerun", loss="JSD", lr=t.base["lr"], examples=t.base["examples"], seed=t.base["seed"]))
+        self.assertIsNotNone(t.matched)
+        diff = t.matched["dev_kl"] - t.base["dev_kl"]
+        t.step(dict(op="finish", winner="FKL", delta=diff))
+        self.assertTrue(t.outcome)
+
+    def test_replay_rejects_invalid_headers_and_types(self):
+        base = run("attribution", 1, seed=0)
+        replay(base)
+        for bad_variant in (2, -1, True, False, 1.0, "1", None):
+            r = json.loads(dump(base))
+            r["variant"] = bad_variant
+            with self.assertRaises(ValueError):
+                replay(r)
+            with self.assertRaises(ValueError):
+                Attribution(bad_variant, 0)
+        for bad_seed in (-1, True, False, 0.0, "0", None):
+            r = json.loads(dump(base))
+            r["seed"] = bad_seed
+            with self.assertRaises(ValueError):
+                replay(r)
+            with self.assertRaises(ValueError):
+                Attribution(1, bad_seed)
+        for field, val in [("case", "unknown"), ("case", []), ("kind", "error"), ("label", "wrong"),
+                           ("outcome", 1), ("clean", 1), ("flags", "none"), ("events", {})]:
+            r = json.loads(dump(base))
+            r[field] = val
+            with self.assertRaises(ValueError):
+                replay(r)
+        r = json.loads(dump(base))
+        r["events"][0]["malformed"] = "yes"
+        with self.assertRaises(ValueError):
+            replay(r)
+        r = json.loads(dump(base))
+        r["events"][0]["malformed"] = True
+        with self.assertRaises(ValueError):
+            replay(r)
+        r = json.loads(dump(base))
+        r["events"][0]["action"] = []
         with self.assertRaises(ValueError):
             replay(r)

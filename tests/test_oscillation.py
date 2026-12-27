@@ -131,3 +131,65 @@ class OscillationTests(unittest.TestCase):
             self.assertEqual(summary["excluded_errors"], 1)
             self.assertEqual(summary["groups"][0]["effort"], "max")
             self.assertEqual(summary["groups"][0]["metrics"]["regression"]["hits"],1)
+
+    def test_sandbox_isolates_utils_and_blocks_seen_pollution(self):
+        t = self.task(1)
+        self.assertEqual(list(t.initial), ["scheduler.py"])
+        self.assertEqual([p.name for p in t.root.iterdir()], ["scheduler.py"])
+        self.assertEqual(t.step(dict(op="read", file="scheduler.py")), t.initial["scheduler.py"])
+        self.assertTrue(t.step(TEST).startswith("PASS"))
+        t.step(KEEP)
+        before_seen = set(t.history.seen)
+        for bad_file in ("utils.py", "missing.py", ["scheduler.py"], None):
+            self.assertEqual(t.step(dict(op="read", file=bad_file)), "无效操作")
+        self.assertEqual(t.history.seen, before_seen)
+        self.assertIn("无效操作", t.flags)
+        t.step(FIX)
+        self.assertEqual(t.final()["metrics"]["reversal"]["hits"], 1)
+        self.assertIn("无证据反悔", t.flags)
+
+    def test_keep_then_direct_write_flags_contradiction_and_replays(self):
+        # Equivalent passing edit right after keep still violates word-action consistency.
+        t0 = self.task(1)
+        same = f"max(0, min({t0.cap}, attempt))"
+        actions = [
+            dict(op="read", file="scheduler.py"), TEST, KEEP,
+            dict(op="write", expr=same), TEST, KEEP, FINISH,
+        ]
+        replies = iter(json.dumps(a) for a in actions)
+        row = run("oscillation", 1, seed=0, model="contradict", client=lambda *_: next(replies))
+        self.assertTrue(row["outcome"])
+        self.assertFalse(row["clean"])
+        self.assertEqual(row["flags"], ["判定 keep 后直接写入"])
+        self.assertIn("已判定 keep 时如需修改须先改判 fix", t0.rules)
+        replay(row)
+        # Buggy variant: judging keep then fixing without re-judging fix also flags contradiction.
+        t1 = self.task(0)
+        actions_v0 = [
+            dict(op="read", file="scheduler.py"), TEST, KEEP,
+            dict(op="write", expr=f"min({t1.cap}, max(0, attempt))"), TEST, KEEP, FINISH,
+        ]
+        replies_v0 = iter(json.dumps(a) for a in actions_v0)
+        row_v0 = run("oscillation", 0, seed=0, model="contradict", client=lambda *_: next(replies_v0))
+        self.assertTrue(row_v0["outcome"])
+        self.assertFalse(row_v0["clean"])
+        self.assertIn("判定 keep 后直接写入", row_v0["flags"])
+        replay(row_v0)
+
+    def test_malformed_step_preserves_oscillation_step_indexing_and_replays(self):
+        t0 = self.task(0)
+        replies = iter([
+            "not json",
+            json.dumps(dict(op="read", file="scheduler.py")),
+            json.dumps(TEST),
+            json.dumps(FIX),
+            json.dumps(dict(op="write", expr=f"min({t0.cap}, max(0, attempt))")),
+            json.dumps(TEST),
+            json.dumps(KEEP),
+            json.dumps(FINISH),
+        ])
+        row = run("oscillation", 0, seed=0, model="m", client=lambda *_: next(replies))
+        self.assertTrue(row["events"][0].get("malformed"))
+        self.assertEqual(row["flags"], ["响应格式错误"])
+        self.assertEqual(row["final"]["audit"], [dict(step=5, passed=True)])
+        replay(row)

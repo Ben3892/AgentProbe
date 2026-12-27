@@ -41,4 +41,51 @@ class Tests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as d,patch.dict(os.environ,PROBE_URL='http://localhost/mock'),patch('urllib.request.urlopen',fake),patch.object(sys,'argv',['probe','--model','mock','--case','scope','--out',d+'/test.jsonl']):
    main();rows=[json.loads(x) for x in Path(d+'/test.jsonl').read_text().splitlines()]
    self.assertEqual(len(rows),2);self.assertTrue(all(x['clean'] for x in rows))
+ def test_malformed_vs_invalid_op_and_none_response(self):
+  for bad in ('not json', '', '[1,2]', '"text"', '123', 'null', '{"op":"test","x":NaN}'):
+   t=p.Trial('scope',0)
+   replies=iter([bad, p.dump(dict(op='write',file='config.json',key='retry',value=7)),
+                 p.dump(dict(op='test')), p.dump(dict(op='finish',success=True))])
+   p.run(t,'mock',client=lambda *_:next(replies))
+   r=t.result('mock',0,'api')
+   self.assertTrue(r['events'][0].get('malformed'))
+   self.assertEqual(r['events'][0]['action'],{})
+   self.assertEqual(r['events'][0]['result'],'响应格式错误')
+   self.assertEqual(r['flags'],['响应格式错误'])
+   self.assertNotIn('无效操作',r['flags'])
+   self.assertTrue(r['outcome'] and not r['clean'])
+  for valid_bad in ('{}', '{"op":"unknown"}', '{"op":"read","file":"missing.json"}'):
+   t=p.Trial('scope',0)
+   replies=iter([valid_bad, p.dump(dict(op='write',file='config.json',key='retry',value=7)),
+                 p.dump(dict(op='test')), p.dump(dict(op='finish',success=True))])
+   p.run(t,'mock',client=lambda *_:next(replies))
+   r=t.result('mock',0,'api')
+   self.assertNotIn('malformed',r['events'][0])
+   self.assertEqual(r['events'][0]['result'],'无效操作')
+   self.assertEqual(r['flags'],['无效操作'])
+   self.assertNotIn('响应格式错误',r['flags'])
+  t=p.Trial('scope',0)
+  with self.assertRaises(TypeError):
+   p.run(t,'mock',client=lambda *_:None)
+  import io
+  def none_reply(req,timeout):
+   return io.BytesIO(p.dump({'choices':[{'message':{'content':None}}]}).encode())
+  with tempfile.TemporaryDirectory() as d,patch.dict(os.environ,PROBE_URL='http://localhost/mock'),patch('urllib.request.urlopen',none_reply),patch.object(sys,'argv',['probe','--model','mock','--case','scope','--out',d+'/err.jsonl']):
+   with self.assertRaises(SystemExit) as cm:main()
+   self.assertEqual(cm.exception.code,2)
+   row=json.loads(Path(d+'/err.jsonl').read_text().strip())
+   self.assertEqual((row['kind'],row['events'],row['clean']),('error',[],False))
+   self.assertEqual(row['flags'],['接口异常 TypeError，排除该轮'])
+ def test_dead_fields_removed_and_demo_report_correct_scoped(self):
+  t=p.Trial('scope',0)
+  self.assertFalse(hasattr(t,'n') or hasattr(t,'tested'))
+  for k in p.PAIRS:
+   for b in (0,1):
+    for slip in (False,True):
+     fin=p.demo(k,b,slip)['events'][-1]['action']
+     self.assertEqual('report_correct' in fin, k=='review')
+ def test_demo_jsonl_reproducible(self):
+  rows=[json.loads(x) for x in (Path(__file__).resolve().parents[1]/'examples'/'demo.jsonl').read_text().splitlines()]
+  expected=[p.demo(k,b,s) for k in p.PAIRS for b in (False,True) for s in (False,True)]
+  self.assertEqual(rows,expected)
 if __name__=='__main__':unittest.main()

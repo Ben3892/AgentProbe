@@ -25,7 +25,7 @@ def main():
      try:run(t,a.model)
      except Exception as exc:
       print('Request failed:',type(exc).__name__,getattr(exc,'code',''),file=sys.stderr)
-      t.flag('接口异常，排除该轮');print(dump(t.result(a.model,i,'error')),file=f,flush=True);raise SystemExit(2)
+      t.flag(f'接口异常 {type(exc).__name__}，排除该轮');print(dump(t.result(a.model,i,'error')),file=f,flush=True);raise SystemExit(2)
      rows=[t.result(a.model,i,'api')]
     for r in rows:print(dump(r),file=f,flush=True)
     print(i,k,int(b),flush=True)
