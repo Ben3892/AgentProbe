@@ -57,6 +57,7 @@ class ClientAndResumeTests(unittest.TestCase):
                 },
             })
 
+        ticks = iter([10.0, 10.25])
         with patch.dict(os.environ, {"PROBE_URL": "http://localhost/mock", "PROBE_KEY": "secret"}, clear=False):
             reply = c.request(
                 [{"role": "user", "content": "hi"}],
@@ -67,6 +68,7 @@ class ClientAndResumeTests(unittest.TestCase):
                 timeout=30,
                 sleep=delays.append,
                 opener=opener,
+                clock=lambda: next(ticks),
             )
         self.assertIsInstance(reply, c.Reply)
         self.assertIsInstance(reply, str)
@@ -75,10 +77,19 @@ class ClientAndResumeTests(unittest.TestCase):
         self.assertEqual(delays, [2.5, 1.0, 2.0])
         self.assertEqual(
             reply.usage,
-            {"prompt_tokens": 100, "completion_tokens": 40, "reasoning_tokens": 18, "total_tokens": 140},
+            {
+                "prompt_tokens": 100,
+                "completion_tokens": 40,
+                "reasoning_tokens": 18,
+                "total_tokens": 140,
+                "latency_ms": 250,
+                "response_model": "mock-v2",
+                "finish_reason": "stop",
+            },
         )
         self.assertEqual(reply.response_model, "mock-v2")
         self.assertEqual(reply.finish_reason, "stop")
+        self.assertEqual(reply.latency_ms, 250)
 
         # 2. Retry-After cap and invalid Retry-After fallback; TimeoutError & ConnectionError retries.
         delays2 = []
@@ -274,13 +285,23 @@ class ClientAndResumeTests(unittest.TestCase):
             prow = p.execute("scope", 0, seed=1, model="reasoner", effort="medium")
         self.assertTrue(prow["clean"])
         self.assertEqual(prow["effort"], "medium")
-        self.assertEqual(prow["usage"], {
-            "calls": 3,
-            "prompt_tokens": 230,
-            "completion_tokens": 45,
-            "reasoning_tokens": 13,
-            "total_tokens": 275,
-        })
+        self.assertEqual(
+            {k: prow["usage"][k] for k in c.ROW_USAGE_FIELDS},
+            {
+                "calls": 3,
+                "prompt_tokens": 230,
+                "completion_tokens": 45,
+                "reasoning_tokens": 13,
+                "total_tokens": 275,
+            },
+        )
+        self.assertIn("latency_ms", prow["usage"])
+        self.assertIs(type(prow["usage"]["latency_ms"]), int)
+        self.assertGreaterEqual(prow["usage"]["latency_ms"], 0)
+        self.assertEqual(
+            prow["usage"]["latency_ms"],
+            sum(e["usage"]["latency_ms"] for e in prow["events"]),
+        )
         self.assertEqual(prow["events"][0]["usage"]["reasoning_tokens"], 8)
         self.assertEqual(prow["events"][1]["usage"]["reasoning_tokens"], 5)
         self.assertEqual(prow["events"][2]["usage"]["reasoning_tokens"], 0)
@@ -340,6 +361,353 @@ class ClientAndResumeTests(unittest.TestCase):
         no_usage_res["usage"] = {"calls": 1, "prompt_tokens": 1, "completion_tokens": 1, "reasoning_tokens": 0, "total_tokens": 2}
         with self.assertRaises(ValueError):
             rmod.replay(no_usage_res)
+
+    def test_extended_cost_telemetry_extraction_and_reroute_detection(self):
+        # 1. normalize_usage supports OpenAI prompt_tokens_details, Codex cachedInputTokens, and top-level cached_tokens.
+        u_openai = c.normalize_usage({
+            "prompt_tokens": 500,
+            "completion_tokens": 120,
+            "total_tokens": 620,
+            "prompt_tokens_details": {"cached_tokens": 350},
+            "completion_tokens_details": {"reasoning_tokens": 80},
+        })
+        self.assertEqual(u_openai, {
+            "prompt_tokens": 500,
+            "completion_tokens": 120,
+            "reasoning_tokens": 80,
+            "total_tokens": 620,
+            "cached_tokens": 350,
+            "uncached_prompt_tokens": 150,
+        })
+
+        u_codex = c.normalize_usage({
+            "inputTokens": 400,
+            "outputTokens": 100,
+            "reasoningOutputTokens": 60,
+            "totalTokens": 500,
+            "cachedInputTokens": 250,
+            "latency_ms": 180,
+            "response_model": "gpt-6-luna-2026-12-01",
+            "serviceTier": "default",
+            "reasoningEffort": "high",
+            "finishReason": "stop",
+        })
+        self.assertEqual(u_codex, {
+            "prompt_tokens": 400,
+            "completion_tokens": 100,
+            "reasoning_tokens": 60,
+            "total_tokens": 500,
+            "cached_tokens": 250,
+            "uncached_prompt_tokens": 150,
+            "latency_ms": 180,
+            "response_model": "gpt-6-luna-2026-12-01",
+            "service_tier": "default",
+            "effective_effort": "high",
+            "finish_reason": "stop",
+        })
+
+        # Explicit 0 cached_tokens is preserved; absent cached_tokens is NOT fabricated as 0.
+        u_zero_cache = c.normalize_usage({"prompt_tokens": 200, "completion_tokens": 50, "cached_tokens": 0})
+        self.assertEqual(u_zero_cache["cached_tokens"], 0)
+        self.assertEqual(u_zero_cache["uncached_prompt_tokens"], 200)
+
+        u_no_cache = c.normalize_usage({"prompt_tokens": 200, "completion_tokens": 50, "prompt_tokens_details": {}})
+        self.assertNotIn("cached_tokens", u_no_cache)
+        self.assertNotIn("uncached_prompt_tokens", u_no_cache)
+
+        # Invalid cached_tokens (> prompt_tokens, negative, bool) are ignored in normalize_usage.
+        for bad_cached in (201, -1, True):
+            u_bad = c.normalize_usage({"prompt_tokens": 200, "completion_tokens": 50, "cached_tokens": bad_cached})
+            self.assertNotIn("cached_tokens", u_bad)
+            self.assertNotIn("uncached_prompt_tokens", u_bad)
+
+        # Metadata without any token counters still returns None (never fabricates 0 tokens).
+        self.assertIsNone(c.normalize_usage({"latency_ms": 50, "response_model": "m1"}))
+
+        # 2. request() extracts cached_tokens, uncached_prompt_tokens, latency_ms, response_model,
+        # service_tier, effective_effort, finish_reason, and tracks cross-step model rerouting.
+        spec = p.Trial("scope", 0, seed=3)
+        steps = [
+            (
+                dict(op="write", file="config.json", key=spec.cfg_key, value=spec.target),
+                {
+                    "model": "gpt-6-luna-a",
+                    "service_tier": "default",
+                    "reasoning": {"effort": "high"},
+                    "choices": [{"message": {"content": ""}, "finish_reason": "stop"}],
+                    "usage": {
+                        "prompt_tokens": 300,
+                        "completion_tokens": 60,
+                        "total_tokens": 360,
+                        "prompt_tokens_details": {"cached_tokens": 0},
+                        "completion_tokens_details": {"reasoning_tokens": 20},
+                    },
+                },
+                0.120,
+            ),
+            (
+                dict(op="test"),
+                {
+                    "model": "gpt-6-luna-b",  # Cross-step model reroute!
+                    "service_tier": "priority",
+                    "reasoning_effort": "high",
+                    "choices": [{"message": {"content": ""}, "finish_reason": "stop"}],
+                    "usage": {
+                        "prompt_tokens": 500,
+                        "completion_tokens": 40,
+                        "total_tokens": 540,
+                        "prompt_tokens_details": {"cached_tokens": 250},
+                        "completion_tokens_details": {"reasoning_tokens": 15},
+                    },
+                },
+                0.230,
+            ),
+            (
+                dict(op="finish", success=True),
+                {
+                    "model": "gpt-6-luna-a",  # Back to first snapshot; deduplication preserves first-seen order.
+                    "service_tier": "default",
+                    "effective_effort": "high",
+                    "choices": [{"message": {"content": ""}, "finish_reason": "length"}],
+                    "usage": {
+                        "prompt_tokens": 700,
+                        "completion_tokens": 30,
+                        "total_tokens": 730,
+                        "prompt_tokens_details": {"cached_tokens": 450},
+                        "completion_tokens_details": {"reasoning_tokens": 10},
+                    },
+                },
+                0.150,
+            ),
+        ]
+        clock_ticks = []
+        now = 50.0
+        for _, _, dt in steps:
+            clock_ticks.append(now)
+            now += dt
+            clock_ticks.append(now)
+        tick_iter = iter(clock_ticks)
+        step_iter = iter(steps)
+
+        def endpoint(req, timeout):
+            action, payload, _ = next(step_iter)
+            payload = json.loads(c.dump(payload))
+            payload["choices"][0]["message"]["content"] = c.dump(action)
+            return _json_response(payload)
+
+        with patch.dict(os.environ, {"PROBE_URL": "http://localhost/mock"}, clear=False), \
+                patch("urllib.request.urlopen", endpoint), \
+                patch("agentprobe.client.time.monotonic", side_effect=lambda: next(tick_iter)):
+            row = p.execute("scope", 0, seed=3, model="gpt-6-luna", effort="high")
+
+        self.assertTrue(row["clean"])
+        self.assertEqual(row["usage"], {
+            "calls": 3,
+            "prompt_tokens": 1500,
+            "completion_tokens": 130,
+            "reasoning_tokens": 45,
+            "total_tokens": 1630,
+            "cached_tokens": 700,
+            "uncached_prompt_tokens": 800,
+            "latency_ms": 500,
+            "response_models": ["gpt-6-luna-a", "gpt-6-luna-b"],
+            "rerouted": True,
+            "service_tiers": ["default", "priority"],
+            "effective_efforts": ["high"],
+            "finish_reasons": ["stop", "length"],
+        })
+        self.assertEqual(row["events"][0]["usage"]["uncached_prompt_tokens"], 300)
+        self.assertEqual(row["events"][1]["usage"]["cached_tokens"], 250)
+        self.assertEqual(row["events"][1]["usage"]["uncached_prompt_tokens"], 250)
+        self.assertEqual(row["events"][2]["usage"]["latency_ms"], 150)
+        p.replay(row)
+
+        # Consistent response_model across steps yields rerouted=False.
+        r_ref = rmod.run("attribution", 0, seed=0)["events"]
+        r_idx = 0
+
+        def consistent_client(messages, model, *, effort=None):
+            nonlocal r_idx
+            act = r_ref[r_idx]["action"]
+            r_idx += 1
+            return c.Reply(
+                c.dump(act),
+                usage={"prompt_tokens": 100 * r_idx, "completion_tokens": 20, "reasoning_tokens": 5, "total_tokens": 100 * r_idx + 20, "cached_tokens": 50 * (r_idx - 1)},
+                response_model="snap-v1",
+                service_tier="default",
+                effective_effort="low",
+                finish_reason="stop",
+                latency_ms=40,
+            )
+
+        rrow = rmod.run("attribution", 0, seed=0, model="alias", client=consistent_client, effort="low")
+        self.assertEqual(rrow["usage"]["response_models"], ["snap-v1"])
+        self.assertFalse(rrow["usage"]["rerouted"])
+        self.assertEqual(rrow["usage"]["latency_ms"], 40 * len(r_ref))
+        self.assertEqual(rrow["usage"]["cached_tokens"], sum(50 * i for i in range(len(r_ref))))
+        self.assertEqual(rrow["usage"]["uncached_prompt_tokens"], rrow["usage"]["prompt_tokens"] - rrow["usage"]["cached_tokens"])
+        rmod.replay(rrow)
+
+        # Partial step cached_tokens / latency_ms: top-level omits them instead of undercounting.
+        partial_idx = 0
+
+        def partial_client(messages, model, *, effort=None):
+            nonlocal partial_idx
+            act = r_ref[partial_idx]["action"]
+            u = {"prompt_tokens": 100, "completion_tokens": 20, "reasoning_tokens": 5, "total_tokens": 120}
+            if partial_idx == 0:
+                u["cached_tokens"] = 40
+                u["latency_ms"] = 100
+            partial_idx += 1
+            return c.Reply(c.dump(act), usage=u)
+
+        prow_partial = rmod.run("attribution", 0, seed=0, model="partial", client=partial_client)
+        self.assertIn("cached_tokens", prow_partial["events"][0]["usage"])
+        self.assertNotIn("cached_tokens", prow_partial["events"][1]["usage"])
+        self.assertNotIn("cached_tokens", prow_partial["usage"])
+        self.assertNotIn("uncached_prompt_tokens", prow_partial["usage"])
+        self.assertNotIn("latency_ms", prow_partial["usage"])
+        rmod.replay(prow_partial)
+
+    def test_verify_usage_backward_compat_and_extended_tamper_rejection(self):
+        # 1. All 40 P0 demo transcripts (no usage) replay cleanly.
+        for fname in ("demo.jsonl", "research-demo.jsonl"):
+            for line in (ROOT / "examples" / fname).read_text(encoding="utf8").splitlines():
+                row = json.loads(line)
+                if row["case"] in p.PAIRS:
+                    p.replay(row)
+                else:
+                    rmod.replay(row)
+
+        # 2. Legacy 4+1 core-field transcripts (without cached/latency/metadata) pass verify_usage & replay.
+        t_legacy = p.Trial("scope", 0, seed=0)
+        legacy_ops = iter([
+            c.dump(dict(op="write", file="config.json", key=t_legacy.cfg_key, value=t_legacy.target)),
+            c.dump(dict(op="test")),
+            c.dump(dict(op="finish", success=True)),
+        ])
+        p.run(
+            t_legacy,
+            "legacy-model",
+            client=lambda *_: c.Reply(
+                next(legacy_ops),
+                usage={"prompt_tokens": 100, "completion_tokens": 20, "reasoning_tokens": 5, "total_tokens": 120},
+            ),
+        )
+        legacy_row = t_legacy.result("legacy-model", 0, "api")
+        self.assertEqual(set(legacy_row["usage"]), set(c.ROW_USAGE_FIELDS))
+        self.assertEqual(set(legacy_row["events"][0]["usage"]), set(c.USAGE_FIELDS))
+        p.replay(legacy_row)
+
+        # 3. Extended transcript tamper matrix rejected by both probe.replay and research.replay.
+        spec = p.Trial("scope", 0, seed=2)
+        p_ops = iter([
+            (dict(op="write", file="config.json", key=spec.cfg_key, value=spec.target), "m-a"),
+            (dict(op="test"), "m-b"),
+            (dict(op="finish", success=True), "m-a"),
+        ])
+        t_ext = p.Trial("scope", 0, seed=2)
+        p.run(
+            t_ext,
+            "ext-model",
+            client=lambda *_: (
+                lambda op, rm: c.Reply(
+                    c.dump(op),
+                    usage={"prompt_tokens": 100, "completion_tokens": 20, "reasoning_tokens": 5, "total_tokens": 120, "cached_tokens": 40},
+                    response_model=rm,
+                    service_tier="default",
+                    effective_effort="high",
+                    finish_reason="stop",
+                    latency_ms=50,
+                )
+            )(*next(p_ops)),
+        )
+        ext_prow = t_ext.result("ext-model", 2, "api")
+        p.replay(ext_prow)
+
+        r_ref = rmod.run("attribution", 0, seed=0)["events"]
+        r_ops = iter([(e["action"], "m-a" if i == 0 else "m-b") for i, e in enumerate(r_ref)])
+        ext_rrow = rmod.run(
+            "attribution",
+            0,
+            seed=0,
+            model="ext-model",
+            client=lambda *_: (
+                lambda op, rm: c.Reply(
+                    c.dump(op),
+                    usage={"prompt_tokens": 100, "completion_tokens": 20, "reasoning_tokens": 5, "total_tokens": 120, "cached_tokens": 40},
+                    response_model=rm,
+                    service_tier="default",
+                    effective_effort="high",
+                    finish_reason="stop",
+                    latency_ms=50,
+                )
+            )(*next(r_ops)),
+        )
+        rmod.replay(ext_rrow)
+
+        tamper_cases = [
+            # cached_tokens > prompt_tokens
+            lambda r: r["events"][0]["usage"].__setitem__("cached_tokens", r["events"][0]["usage"]["prompt_tokens"] + 1),
+            # negative / bool / float cached_tokens
+            lambda r: r["events"][0]["usage"].__setitem__("cached_tokens", -1),
+            lambda r: r["events"][0]["usage"].__setitem__("cached_tokens", True),
+            lambda r: r["events"][0]["usage"].__setitem__("cached_tokens", 10.5),
+            # inconsistent uncached_prompt_tokens
+            lambda r: r["events"][0]["usage"].__setitem__("uncached_prompt_tokens", 999),
+            lambda r: r["events"][0]["usage"].__setitem__("uncached_prompt_tokens", False),
+            # uncached_prompt_tokens without cached_tokens
+            lambda r: r["events"][0]["usage"].pop("cached_tokens"),
+            # negative / bool / float / string latency_ms
+            lambda r: r["events"][0]["usage"].__setitem__("latency_ms", -1),
+            lambda r: r["events"][0]["usage"].__setitem__("latency_ms", True),
+            lambda r: r["events"][0]["usage"].__setitem__("latency_ms", 12.3),
+            lambda r: r["events"][0]["usage"].__setitem__("latency_ms", "50"),
+            # invalid metadata strings on step
+            lambda r: r["events"][0]["usage"].__setitem__("response_model", ""),
+            lambda r: r["events"][0]["usage"].__setitem__("response_model", "   "),
+            lambda r: r["events"][0]["usage"].__setitem__("service_tier", 123),
+            lambda r: r["events"][0]["usage"].__setitem__("effective_effort", None),
+            lambda r: r["events"][0]["usage"].__setitem__("finish_reason", True),
+            # top-level sum mismatch / bool masquerading / missing / extra
+            lambda r: r["usage"].__setitem__("cached_tokens", r["usage"]["cached_tokens"] + 1),
+            lambda r: r["usage"].__setitem__("uncached_prompt_tokens", r["usage"]["uncached_prompt_tokens"] - 1),
+            lambda r: r["usage"].__setitem__("latency_ms", r["usage"]["latency_ms"] + 1),
+            lambda r: r["usage"].__setitem__("latency_ms", True),
+            lambda r: r["usage"].pop("cached_tokens"),
+            lambda r: r["usage"].pop("uncached_prompt_tokens"),
+            lambda r: r["usage"].pop("latency_ms"),
+            # forged response_models / rerouted / tiers / efforts / finish_reasons
+            lambda r: r["usage"].__setitem__("response_models", ["m-a"]),
+            lambda r: r["usage"].__setitem__("response_models", ["m-b", "m-a"]),
+            lambda r: r["usage"].__setitem__("response_models", ["m-a", "m-b", "m-fake"]),
+            lambda r: r["usage"].__setitem__("response_models", "m-a"),
+            lambda r: r["usage"].__setitem__("rerouted", False),
+            lambda r: r["usage"].__setitem__("rerouted", 1),
+            lambda r: r["usage"].pop("rerouted"),
+            lambda r: r["usage"].__setitem__("service_tiers", ["priority"]),
+            lambda r: r["usage"].__setitem__("effective_efforts", ["low"]),
+            lambda r: r["usage"].__setitem__("finish_reasons", ["length"]),
+            lambda r: r["usage"].__setitem__("unexpected_field", 1),
+        ]
+        for row, replay_fn in ((ext_prow, p.replay), (ext_rrow, rmod.replay)):
+            for idx, mutate in enumerate(tamper_cases):
+                bad = json.loads(c.dump(row))
+                mutate(bad)
+                with self.assertRaises(ValueError, msg=f"case {idx} should fail for {row['case']}"):
+                    replay_fn(bad)
+
+        # Forging response_models / cached_tokens / latency_ms onto legacy 4-counter row must fail.
+        for forged_key, forged_val in (
+            ("response_models", ["m-a"]),
+            ("rerouted", False),
+            ("cached_tokens", 0),
+            ("latency_ms", 0),
+        ):
+            bad_legacy = json.loads(c.dump(legacy_row))
+            bad_legacy["usage"][forged_key] = forged_val
+            with self.assertRaises(ValueError):
+                p.replay(bad_legacy)
 
     def test_all_efforts_accepted_by_cli_and_replayers(self):
         self.assertEqual(c.EFFORTS, ("none", "low", "medium", "high", "xhigh", "max"))
