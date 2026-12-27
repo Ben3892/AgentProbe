@@ -8,6 +8,14 @@ def dump(x):
     return json.dumps(x, ensure_ascii=False)
 
 
+def parse_action(raw):
+    action = json.loads(raw, parse_constant=lambda x: int(x))
+    if not isinstance(action, dict):
+        raise ValueError("action must be a JSON object")
+    json.dumps(action, allow_nan=False, ensure_ascii=False).encode()
+    return action
+
+
 def request(messages, model, *, effort=None):
     payload = dict(model=model, messages=messages, stream=False)
     if effort is not None:

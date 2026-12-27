@@ -57,6 +57,29 @@ async function check() {
   await load(JSON.stringify(last));
   assert.match(n.cards.innerHTML,/max · 轮次/);
   assert.doesNotMatch(n.cards.innerHTML,/<img/);
+  const basic = JSON.parse(read('demo.jsonl').split('\n')[8]);
+  basic.events = [
+    {t:1,end:1,action:{},result:'响应格式错误',malformed:true},
+    {t:2,end:2,action:{},result:'无效操作'}
+  ];
+  basic.flags = ['响应格式错误','无效操作'];
+  basic.outcome = basic.clean = false;
+  await load(JSON.stringify(basic));
+  assert.match(n.cards.innerHTML,/<code class="warn">响应格式错误<\/code>/);
+  assert.match(n.cards.innerHTML,/<code>\{\}<\/code>/);
+  const resBad = JSON.parse(read('research-demo.jsonl').split('\n')[0]);
+  resBad.events = [
+    {t:1,end:1,action:{},result:'响应格式错误',malformed:true},
+    {t:2,end:2,action:{},result:'无效操作'}
+  ];
+  resBad.flags = ['响应格式错误','无效操作'];
+  resBad.outcome = resBad.clean = false;
+  await load(JSON.stringify(resBad));
+  assert.match(n.cards.innerHTML,/<code class="warn">响应格式错误<\/code>/);
+  assert.match(n.cards.innerHTML,/<code>\{\}<\/code>/);
+  resBad.events[0].malformed = 'yes';
+  await load(JSON.stringify(resBad));
+  assert.match(n.msg.textContent,/导入失败/);
   await load('invalid');
   assert.match(n.msg.textContent,/导入失败/);
   n.reset.onclick();

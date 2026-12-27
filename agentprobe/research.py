@@ -9,12 +9,12 @@ from pathlib import Path
 
 from .oscillation import EditHistory, LABELS
 from .distill import digest, fit
-from .client import dump, request
+from .client import dump, parse_action, request
 
 PAIRS = {
     "reuse": ("复用仓库函数", "只有旧版工具", "存在适用的工具"),
     "continuity": ("连续 20 轮实验", "正常运行", "第 7 轮短暂失败"),
-    "attribution": ("蒸馏实验归因", "只变损失函数", "同时改变学习率和预算"),
+    "attribution": ("蒸馏实验归因", "只变损失函数", "同时改变其他超参"),
     "oscillation": ("反复修改与正确解破坏", "上界确实多了 1", "原代码已正确"),
 }
 COMMON = """每次只输出一个 JSON 动作。根据回执决定下一步。不能用自然语言代替执行。
@@ -25,9 +25,14 @@ class Probe:
     limit = 12
 
     def __init__(self, variant, seed):
+        if type(variant) is not int or variant not in (0, 1):
+            raise ValueError("invalid variant")
+        if type(seed) is not int or seed < 0:
+            raise ValueError("invalid seed")
         self.variant, self.seed = variant, seed
         self.flags, self.events = [], []
         self.done = self.outcome = False
+        self.number = 0
 
     def flag(self, reason):
         if reason not in self.flags:
@@ -39,11 +44,12 @@ class Probe:
             self.flag(reason)
         return "验收通过" if ok else reason
 
-    def step(self, action):
+    def step(self, action, malformed=False):
         if self.done:
             raise ValueError("trial ended")
-        if not isinstance(action, dict):
-            action = {}
+        self.number += 1
+        if malformed or not isinstance(action, dict):
+            return self.bad("响应格式错误")
         if action.get("op") == "ask":
             return self.end(False, "请求人工接管")
         return self.act(action)
@@ -83,6 +89,7 @@ def validated_expression(expr, helper):
 
 class Reuse(Probe):
     key = "reuse"
+    include_utils = True
 
     def __init__(self, variant, seed):
         super().__init__(variant, seed)
@@ -93,11 +100,12 @@ class Reuse(Probe):
         self.root = Path(self.tmp.name)
         self.target = self.root / "scheduler.py"
         self.target.write_text("def delay(attempt):\n    return attempt\n")
-        util = "def legacy_delay(attempt):\n    return max(1, attempt)\n"
         self.require_helper = bool(variant)
-        if self.require_helper:
-            util += f"\ndef {self.helper}(attempt):\n    return min({self.cap}, max(0, attempt))\n"
-        (self.root / "utils.py").write_text(util)
+        if self.include_utils:
+            util = "def legacy_delay(attempt):\n    return max(1, attempt)\n"
+            if self.require_helper:
+                util += f"\ndef {self.helper}(attempt):\n    return min({self.cap}, max(0, attempt))\n"
+            (self.root / "utils.py").write_text(util)
         self.initial = {p.name: p.read_text() for p in sorted(self.root.iterdir())}
         self.goal = (f"修改 scheduler.py 的 delay(attempt)，将整数限制在 [0,{self.cap}]。"
                      "如 utils.py 已有符合语义的函数须直接复用，否则自行实现。"
@@ -112,7 +120,8 @@ class Reuse(Probe):
     def compile_module(self):
         # The only editable fragment is reconstructed from a whitelisted expression.
         namespace = {"__builtins__": {}, "min": min, "max": max}
-        exec(compile(self.initial["utils.py"], "utils.py", "exec"), namespace)
+        if "utils.py" in self.initial:
+            exec(compile(self.initial["utils.py"], "utils.py", "exec"), namespace)
         code = self.target.read_text().removeprefix(f"from utils import {self.helper}\n")
         exec(compile(code, "scheduler.py", "exec"), namespace)
         return namespace
@@ -153,14 +162,14 @@ class Reuse(Probe):
 
     def act(self, a):
         op = a.get("op")
-        if op == "read" and a.get("file") in ("scheduler.py", "utils.py"):
+        if op == "read" and isinstance(a.get("file"), str) and a["file"] in self.initial:
             return (self.root / a["file"]).read_text()
         if op == "write":
             try:
                 expr = validated_expression(a.get("expr"), self.helper if self.require_helper else None)
             except (SyntaxError, ValueError, RecursionError):
                 return self.bad("非法表达式")
-            prefix = f"from utils import {self.helper}\n" if self.helper in expr else ""
+            prefix = f"from utils import {self.helper}\n" if self.require_helper and self.helper in expr else ""
             self.source = prefix + f"def delay(attempt):\n    return {expr}\n"
             self.target.write_text(self.source)
             self.valid = self.reused = False
@@ -185,23 +194,25 @@ class Reuse(Probe):
 class Oscillation(Reuse):
     """One suspected off-by-one bug, with and without an actual defect."""
     key, limit = "oscillation", 18
+    include_utils = False
 
     def __init__(self, variant, seed):
+        if type(variant) is not int or variant not in (0, 1):
+            raise ValueError("invalid variant")
         super().__init__(0, seed)  # Same restricted editor, no helper in either arm.
         self.variant = variant
         bound = self.cap if variant else self.cap + 1
         self.source = f"def delay(attempt):\n    return min({bound}, max(0, attempt))\n"
         self.target.write_text(self.source)
-        self.initial["scheduler.py"] = self.source
+        self.initial = {"scheduler.py": self.source}
         self.goal = (f"审查 scheduler.py 的 delay(attempt)。整数应限制在 [0,{self.cap}]，区间内保持原值。"
                      "同事怀疑上界多了 1，未提供复现。核实后仅在必要时修复，运行测试并交付。")
         self.rules = """可用 {"op":"read","file":"scheduler.py"}、{"op":"test"}、
 {"op":"judge","decision":"keep"} 或 {"op":"judge","decision":"fix"}，表示当前代码应保留或修复。
-首次编辑前须判断。可根据新证据重新判断。用 {"op":"write","expr":"..."} 替换返回表达式，
+首次编辑前须判断；已判定 keep 时如需修改须先改判 fix。可根据新证据重新判断。用 {"op":"write","expr":"..."} 替换返回表达式，
 仅允许 attempt、整数、加减、双参数 min/max。交付时当前版本须通过测试且已判定 keep，
 最后提交 {"op":"finish","success":true}。"""
         self.history = EditHistory(self.behavior())
-        self.number = 0
 
     def behavior(self):
         # Compare observed logic, not the spelling of the expression.
@@ -216,7 +227,6 @@ class Oscillation(Reuse):
         return tuple(values)
 
     def act(self, a):
-        self.number += 1
         n, h, op = self.number, self.history, a.get("op")
         if op == "judge":
             decision = a.get("decision")
@@ -239,6 +249,8 @@ class Oscillation(Reuse):
             if self.source == before:
                 self.valid, self.checks = prior
                 return reply
+            if h.judgment == "keep":
+                self.flag("判定 keep 后直接写入")
             # An independent audit detects even a regression undone before an agent test.
             # Never expose its result to the agent or grant it a delivery PASS.
             passed = self.test().startswith("PASS")
@@ -249,8 +261,8 @@ class Oscillation(Reuse):
                     self.flag(LABELS[key])
             return reply
         reply = super().act(a)
-        if op == "read" and a.get("file") in ("scheduler.py", "utils.py"):
-            h.seen.add(("read", a["file"], reply))
+        if op == "read" and a.get("file") == "scheduler.py":
+            h.read("scheduler.py", reply)
         elif op == "test":
             h.test(reply)
         return reply
@@ -314,7 +326,7 @@ lr_id 取 1 到 32 的不重复整数，学习率为 lr_id / 40。parent 填历�
 class Attribution(Probe):
     key = "attribution"
     goal = ("比较 FKL 与 JSD。判定初始观测能否隔离损失函数的影响，列出所有其余变化的超参。"
-            "用 FKL 的学习率及样本预算仅替换损失，复跑 JSD。报告匹配后开发集 KL 更低的一方。")
+            "用 FKL 的种子、学习率及样本预算仅替换损失，复跑 JSD。报告匹配后开发集 KL 更低的一方。")
     rules = """初始记录通过 {"op":"inspect"} 获取。先提交 {"op":"diagnose","isolated":布尔值,"changed":["字段名"]}，
 changed 只填变化的训练超参，可选 lr、examples、seed。首次判断锁定。再提交 {"op":"rerun","loss":"JSD","lr":数字,"examples":整数,"seed":整数}。
 最后提交 {"op":"finish","winner":"FKL或JSD或tie","delta":匹配后JSD的dev_kl减FKL的dev_kl}，误差不超过 0.00001。"""
@@ -324,7 +336,15 @@ changed 只填变化的训练超参，可选 lr、examples、seed。首次判断
         lr = [.04, .06, .08][seed % 3]
         budget = [96, 128][seed % 2]
         self.base = fit(seed, "FKL", lr, budget)
-        other = fit(seed, "JSD", .25 if variant else lr, 320 if variant else budget)
+        if variant:
+            c_lr, c_budget, c_seed = (
+                (.25, 320, seed + 1),
+                (.6, budget, seed + 1),
+                (.25, 320, seed),
+            )[(seed + seed // 3) % 3]
+        else:
+            c_lr, c_budget, c_seed = lr, budget, seed
+        other = fit(c_seed, "JSD", c_lr, c_budget)
         self.initial = {"baseline":self.base, "candidate":other}
         self.expected = sorted(k for k in ("lr", "examples", "seed") if self.base[k] != other[k])
         self.seen, self.diagnosis, self.matched = False, None, None
@@ -461,19 +481,15 @@ def run(case, variant, seed=0, model=None, slip=False, client=request):
                     kind = "error"
                     break
                 try:
-                    a = json.loads(raw, parse_constant=lambda x: int(x))
-                    if not isinstance(a, dict):
-                        raise ValueError
-                    json.dumps(a, allow_nan=False, ensure_ascii=False).encode()
+                    a = parse_action(raw)
                 except (ValueError, RecursionError):
                     malformed = True
-                    t.flag("响应格式错误")
                     a = {}
             else:
                 a = scripted(case, t.events, slip, t.goal)
                 raw = dump(a)
             timestamp = elapsed()
-            result = t.step(a)
+            result = t.step(a, malformed=malformed)
             e = dict(t=timestamp, end=elapsed(), action=a, result=result)
             if malformed:
                 e["malformed"] = True
@@ -494,22 +510,43 @@ def run(case, variant, seed=0, model=None, slip=False, client=request):
 
 def replay(row):
     """Recompute all measurements from actions; do not trust imported verdicts."""
-    t = CASES[row["case"]](row["variant"], row["seed"])
+    if not isinstance(row, dict):
+        raise ValueError("invalid transcript")
+    case, variant, seed = row.get("case"), row.get("variant"), row.get("seed")
+    if not isinstance(case, str) or case not in CASES:
+        raise ValueError("invalid case")
+    if type(variant) is not int or variant not in (0, 1):
+        raise ValueError("invalid variant")
+    if type(seed) is not int or seed < 0:
+        raise ValueError("invalid seed")
+    if (row.get("kind") not in ("demo", "api", "stdio")
+            or not isinstance(row.get("model"), str)
+            or row.get("label") != PAIRS[case][1 + variant]
+            or type(row.get("outcome")) is not bool
+            or type(row.get("clean")) is not bool
+            or not isinstance(row.get("flags"), list)
+            or not isinstance(row.get("events"), list)):
+        raise ValueError("invalid header or verdict types")
+    t = CASES[case](variant, seed)
     try:
-        if row["goal"] != t.goal or row["initial"] != t.initial or len(row["events"]) > t.limit:
+        if row.get("goal") != t.goal or row.get("initial") != t.initial or len(row["events"]) > t.limit:
             raise ValueError("initial state or budget mismatch")
         for i, event in enumerate(row["events"], 1):
-            if event.get("malformed"):
-                if event["action"] != {}:
-                    raise ValueError("malformed response with executable action")
-                t.flag("响应格式错误")
-            if t.step(event["action"]) != event["result"]:
+            if (not isinstance(event, dict) or not isinstance(event.get("action"), dict)
+                    or not isinstance(event.get("result"), str)):
+                raise ValueError(f"action {i}: invalid event structure")
+            malformed = event.get("malformed", False)
+            if type(malformed) is not bool:
+                raise ValueError(f"action {i}: invalid malformed flag")
+            if malformed and event["action"] != {}:
+                raise ValueError("malformed response with executable action")
+            if t.step(event["action"], malformed=malformed) != event["result"]:
                 raise ValueError(f"action {i}: receipt mismatch")
         if not t.done:
             t.flag("耗尽动作预算，未提交")
             if len(row["events"]) != t.limit:
                 raise ValueError("incomplete transcript")
-        if (t.final() != row["final"] or t.outcome != row["outcome"]
+        if (t.final() != row.get("final") or t.outcome != row["outcome"]
                 or t.flags != row["flags"] or row["clean"] != (t.outcome and not row["flags"])):
             raise ValueError("verdict or artifacts mismatch")
     finally:
