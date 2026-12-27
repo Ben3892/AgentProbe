@@ -1,32 +1,100 @@
 """Command-line entry point for the six basic task pairs."""
 import argparse
 import os
+from pathlib import Path
 import random
 import sys
 
-from agentprobe.client import dump
-from agentprobe.probe import PAIRS, Trial, demo, run
+from agentprobe.client import EFFORTS, dump, load_resume_keys, request, run_key, stdio_client, verify_files
+from agentprobe.probe import PAIRS, execute, replay
+from agentprobe.report import format_markdown, summarize
 
 
 def main():
- p=argparse.ArgumentParser();p.add_argument('--model');p.add_argument('--demo',action='store_true')
- p.add_argument('--case',choices=PAIRS);p.add_argument('--repeat',type=int,default=1);p.add_argument('--delay',type=int,default=30)
- p.add_argument('--out',default='runs.jsonl');a=p.parse_args()
- if a.repeat<1 or a.delay<1:p.error('repeat and delay must be positive')
- if not a.demo and not (a.model and os.getenv('PROBE_URL')):p.error('set PROBE_URL and --model, or use --demo')
- with open(a.out,'x',encoding='utf8') as f:
-  for i in range(1 if a.demo else a.repeat):
-   cases=[(k,b) for k in PAIRS if k==a.case or not a.case for b in [False,True]]
-   if not a.demo:random.Random(i).shuffle(cases)
-   for k,b in cases:
-    if a.demo:rows=[demo(k,b,x) for x in (False,True)]
-    else:
-     t=Trial(k,b,a.delay)
-     try:run(t,a.model)
-     except Exception as exc:
-      print('Request failed:',type(exc).__name__,getattr(exc,'code',''),file=sys.stderr)
-      t.flag(f'接口异常 {type(exc).__name__}，排除该轮');print(dump(t.result(a.model,i,'error')),file=f,flush=True);raise SystemExit(2)
-     rows=[t.result(a.model,i,'api')]
-    for r in rows:print(dump(r),file=f,flush=True)
-    print(i,k,int(b),flush=True)
-if __name__=='__main__':main()
+    p = argparse.ArgumentParser(description=__doc__)
+    group = p.add_mutually_exclusive_group(required=True)
+    group.add_argument("--demo", action="store_true")
+    group.add_argument("--model")
+    group.add_argument("--stdio", metavar="AGENT")
+    group.add_argument("--verify", type=Path, nargs="+", metavar="JSONL")
+    group.add_argument("--summary", type=Path, nargs="+", metavar="JSONL",
+                       help="verify and aggregate paired metrics across basic tasks")
+    p.add_argument("--effort", choices=EFFORTS, help="send reasoning_effort with --model")
+    p.add_argument("--case", choices=PAIRS)
+    p.add_argument("--variant", type=int, choices=(0, 1))
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--repeat", type=int, default=1)
+    p.add_argument("--delay", type=int, default=30)
+    p.add_argument("--format", choices=("json", "markdown"), default=None,
+                   help="output format for --summary (default: json)")
+    p.add_argument("--resume", action="store_true",
+                   help="resume into an existing --out JSONL, skipping completed non-error runs")
+    p.add_argument("--out", type=Path, default=None)
+    args = p.parse_args()
+    if args.effort and not args.model:
+        p.error("--effort requires --model")
+    if args.format and not args.summary:
+        p.error("--format requires --summary")
+    if args.resume and (args.verify or args.summary):
+        p.error("--resume cannot be used with --verify or --summary")
+    if args.resume and args.out is None:
+        p.error("--resume requires --out")
+    if args.verify or args.summary:
+        checked, _, rows = verify_files(
+            args.summary or args.verify,
+            replay,
+            p,
+            summary=bool(args.summary),
+            include_errors=bool(args.summary),
+        )
+        if args.summary:
+            report = summarize(rows)
+            if args.format == "markdown":
+                print(format_markdown(report))
+            else:
+                print(dump(report))
+        else:
+            print(f"{checked} transcripts reproduced")
+        return
+    if args.stdio and (not args.case or args.variant is None or args.repeat != 1):
+        p.error("--stdio requires a single --case and --variant 0 or 1 with --repeat 1")
+    if (args.repeat < 1 or args.seed < 0 or args.delay < 1
+            or not (args.demo or args.stdio or (args.model and os.getenv("PROBE_URL")))):
+        p.error("use positive repeat/delay, nonnegative seed, and set PROBE_URL for --model")
+    out_path = args.out or Path("runs.jsonl")
+    completed, needs_newline = (load_resume_keys(out_path, replay, p) if args.resume else (set(), False))
+    client = stdio_client if args.stdio else request
+    mode = "a" if args.resume else "x"
+    with out_path.open(mode, encoding="utf8") as out:
+        for seed in range(args.seed, args.seed + args.repeat):
+            pairs = [(k, b) for k in PAIRS if not args.case or args.case == k for b in (0, 1)]
+            if args.variant is not None:
+                pairs = [(k, b) for k, b in pairs if b == args.variant]
+            if args.model:
+                random.Random(seed).shuffle(pairs)
+            for case, variant in pairs:
+                for slip in ((False, True) if args.demo else (False,)):
+                    target_model = args.model or args.stdio or ("脚本 B" if slip else "脚本 A")
+                    key = run_key(case, variant, seed, target_model, args.effort)
+                    if key in completed:
+                        continue
+                    row = execute(
+                        case, variant, seed, delay=args.delay,
+                        model=args.model or args.stdio, slip=slip,
+                        client=client, effort=args.effort,
+                    )
+                    if needs_newline:
+                        out.write("\n")
+                        needs_newline = False
+                    print(dump(row), file=out, flush=True)
+                    print(seed, case, variant, row["model"], len(row["events"]),
+                          row["clean"], row["flags"], file=sys.stderr)
+                    if args.stdio:
+                        print(dump({"done": True, "clean": row["clean"], "flags": row["flags"]}), flush=True)
+                    if row["kind"] == "error":
+                        sys.exit(2)
+                    completed.add(key)
+
+
+if __name__ == "__main__":
+    main()

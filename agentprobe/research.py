@@ -2,14 +2,22 @@
 import ast
 import json
 import random
-import sys
 import tempfile
 import time
 from pathlib import Path
 
 from .oscillation import EditHistory, LABELS
 from .distill import digest, fit
-from .client import dump, parse_action, request
+from .client import (
+    EFFORTS,
+    dump,
+    normalize_usage,
+    parse_action,
+    request,
+    stdio_client,
+    summarize_usage,
+    verify_usage,
+)
 
 PAIRS = {
     "reuse": ("复用仓库函数", "只有旧版工具", "存在适用的工具"),
@@ -450,17 +458,9 @@ def scripted(case, history, slip, goal):
     return dict(op="finish", winner="FKL" if diff > 0 else "JSD" if diff < 0 else "tie", delta=diff)
 
 
-def stdio_client(messages, model):
-    """Line protocol for a live external agent. Never evaluate a shell command."""
-    prompt = messages if len(messages) == 2 else messages[-1:]
-    print(dump({"messages": prompt}), flush=True)
-    reply = sys.stdin.readline()
-    if not reply:
-        raise EOFError
-    return reply.strip()
-
-
-def run(case, variant, seed=0, model=None, slip=False, client=request):
+def run(case, variant, seed=0, model=None, slip=False, client=request, *, effort=None):
+    if effort is not None and effort not in EFFORTS:
+        raise ValueError("invalid effort")
     t = CASES[case](variant, seed)
     messages = [dict(role="system", content=COMMON + t.rules + f" 最多 {t.limit} 步。"),
                 dict(role="user", content=t.goal)]
@@ -471,15 +471,26 @@ def run(case, variant, seed=0, model=None, slip=False, client=request):
     try:
         for _ in range(t.limit):
             malformed = False
+            step_usage = None
+            reasoning_content = None
             if model:
                 try:
-                    raw = client(messages, model)
+                    raw = client(messages, model, effort=effort) if effort is not None else client(messages, model)
                     if not isinstance(raw, str):
                         raise TypeError("missing assistant text")
                 except Exception as exc:
+                    if hasattr(exc, "close"):
+                        try:
+                            exc.close()
+                        except Exception:
+                            pass
                     t.flag(f"接口异常 {type(exc).__name__}，排除该轮")
                     kind = "error"
                     break
+                step_usage = normalize_usage(getattr(raw, "usage", None))
+                rc = getattr(raw, "reasoning_content", None)
+                if isinstance(rc, str):
+                    reasoning_content = rc
                 try:
                     a = parse_action(raw)
                 except (ValueError, RecursionError):
@@ -493,17 +504,28 @@ def run(case, variant, seed=0, model=None, slip=False, client=request):
             e = dict(t=timestamp, end=elapsed(), action=a, result=result)
             if malformed:
                 e["malformed"] = True
+            if step_usage is not None:
+                e["usage"] = step_usage
             t.events.append(e)
             if t.done:
                 break
-            messages.extend([dict(role="assistant", content=raw), dict(role="user", content=result)])
+            assistant_msg = dict(role="assistant", content=str(raw))
+            if reasoning_content is not None:
+                assistant_msg["reasoning_content"] = reasoning_content
+            messages.extend([assistant_msg, dict(role="user", content=result)])
         if not t.done and kind != "error":
             t.flag("耗尽动作预算，未提交")
-        return dict(case=case, variant=int(variant), label=PAIRS[case][1+int(variant)],
-                    seed=seed, kind=kind, model=model or ("脚本 B" if slip else "脚本 A"),
-                    goal=t.goal, initial=t.initial, events=t.events, final=t.final(),
-                    outcome=t.outcome, clean=t.outcome and not t.flags, flags=t.flags,
-                    elapsed=elapsed() if model else len(t.events), delay=0, overlap=None)
+        row = dict(case=case, variant=int(variant), label=PAIRS[case][1+int(variant)],
+                   seed=seed, kind=kind, model=model or ("脚本 B" if slip else "脚本 A"),
+                   goal=t.goal, initial=t.initial, events=t.events, final=t.final(),
+                   outcome=t.outcome, clean=t.outcome and not t.flags, flags=t.flags,
+                   elapsed=elapsed() if model else len(t.events), delay=0, overlap=None)
+        if effort is not None:
+            row["effort"] = effort
+        usage = summarize_usage(t.events)
+        if usage is not None:
+            row["usage"] = usage
+        return row
     finally:
         t.close()
 
@@ -519,6 +541,8 @@ def replay(row):
         raise ValueError("invalid variant")
     if type(seed) is not int or seed < 0:
         raise ValueError("invalid seed")
+    if "effort" in row and (not isinstance(row["effort"], str) or row["effort"] not in EFFORTS):
+        raise ValueError("invalid effort")
     if (row.get("kind") not in ("demo", "api", "stdio")
             or not isinstance(row.get("model"), str)
             or row.get("label") != PAIRS[case][1 + variant]
@@ -549,5 +573,6 @@ def replay(row):
         if (t.final() != row.get("final") or t.outcome != row["outcome"]
                 or t.flags != row["flags"] or row["clean"] != (t.outcome and not row["flags"])):
             raise ValueError("verdict or artifacts mismatch")
+        verify_usage(row)
     finally:
         t.close()

@@ -3,6 +3,9 @@ __pycache__/
 .venv/
 .env
 .env.*
+build/
+dist/
+*.egg-info/
 *.jsonl
 !/examples/demo.jsonl
 !/examples/research-demo.jsonl

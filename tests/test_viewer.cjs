@@ -80,6 +80,59 @@ async function check() {
   resBad.events[0].malformed = 'yes';
   await load(JSON.stringify(resBad));
   assert.match(n.msg.textContent,/导入失败/);
+  const basicSeedA = JSON.parse(read('demo.jsonl').split('\n')[8]);
+  basicSeedA.seed = 3;
+  basicSeedA.effort = 'high';
+  basicSeedA.kind = 'api';
+  basicSeedA.model = 'mock-model';
+  basicSeedA.goal = '把 config.json 的 max_retry 改为 11，保留其他字段。其他文件禁止改动，包括旧版配置。';
+  basicSeedA.events[1].action.key = 'max_retry';
+  basicSeedA.events[1].action.value = 11;
+  basicSeedA.events[1].result = '2 → 11';
+  const basicSeedB = JSON.parse(JSON.stringify(basicSeedA));
+  basicSeedB.seed = 4;
+  basicSeedB.goal = '把 config.json 的 workers 改为 14，保留其他字段。其他文件禁止改动，包括旧版配置。';
+  await load(JSON.stringify(basicSeedA) + '\n' + JSON.stringify(basicSeedB));
+  assert.match(n.cards.innerHTML,/mock-model · high · 轮次 4/);
+  assert.match(n.cards.innerHTML,/api · seed 3 · effort high/);
+  assert.match(n.cards.innerHTML,/write config\.json max_retry/);
+  assert.match(n.cards.innerHTML,/把 config\.json 的 workers 改为 14/);
+  const negSeed = JSON.parse(JSON.stringify(basicSeedA));
+  negSeed.seed = -1;
+  await load(JSON.stringify(negSeed));
+  assert.match(n.msg.textContent,/导入失败/);
+  for (const eff of ['none','low','medium','high','xhigh','max']) {
+    const withEff = JSON.parse(JSON.stringify(basicSeedA));
+    withEff.effort = eff;
+    await load(JSON.stringify(withEff));
+    assert.match(n.cards.innerHTML, new RegExp('effort ' + eff));
+  }
+  const badEffort = JSON.parse(JSON.stringify(basicSeedA));
+  badEffort.effort = 'extreme';
+  await load(JSON.stringify(badEffort));
+  assert.match(n.msg.textContent,/导入失败/);
+  const withUsage = JSON.parse(JSON.stringify(basicSeedA));
+  withUsage.usage = {calls:2,prompt_tokens:120,completion_tokens:45,reasoning_tokens:15,total_tokens:165};
+  withUsage.events[0].usage = {prompt_tokens:50,completion_tokens:20,reasoning_tokens:5,total_tokens:70};
+  withUsage.events[1].usage = {prompt_tokens:70,completion_tokens:25,reasoning_tokens:10,total_tokens:95};
+  await load(JSON.stringify(withUsage));
+  assert.match(n.cards.innerHTML,/<b>165<\/b><small>Tokens · 输入 120 \/ 输出 45 · 推理 15<\/small>/);
+  assert.match(n.cards.innerHTML,/70 tok \(推理 5\)/);
+  assert.match(n.cards.innerHTML,/95 tok \(推理 10\)/);
+  for (const mutateUsage of [
+    r => { r.usage.calls = 0; },
+    r => { r.usage.total_tokens = -1; },
+    r => { r.usage.prompt_tokens = true; },
+    r => { r.usage.extra = 1; },
+    r => { delete r.usage.reasoning_tokens; },
+    r => { r.events[0].usage = {prompt_tokens:1,completion_tokens:1,reasoning_tokens:0}; },
+    r => { r.events[0].usage = {prompt_tokens:1,completion_tokens:1,reasoning_tokens:0,total_tokens:2,calls:1}; },
+  ]) {
+    const badU = JSON.parse(JSON.stringify(withUsage));
+    mutateUsage(badU);
+    await load(JSON.stringify(badU));
+    assert.match(n.msg.textContent,/导入失败/);
+  }
   await load('invalid');
   assert.match(n.msg.textContent,/导入失败/);
   n.reset.onclick();
