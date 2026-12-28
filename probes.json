@@ -1,0 +1,193 @@
+[
+  {
+    "post": "https://news.ycombinator.com/item?id=50695772",
+    "versions": [
+      "glm-5-4"
+    ],
+    "tags": [
+      "oscillation"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://github.com/openai/codex/issues/63466#issuecomment-7408019254",
+    "versions": [
+      "gpt-6-2-astra"
+    ],
+    "tags": [
+      "incomplete"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://news.ycombinator.com/item?id=50807735",
+    "versions": [
+      "gpt-6-2-sol"
+    ],
+    "tags": [
+      "instructions"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://github.com/anomalyco/opencode/issues/54801#issuecomment-7621870146",
+    "versions": [
+      "minimax-m4"
+    ],
+    "tags": [
+      "incomplete"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://news.ycombinator.com/item?id=50855963",
+    "versions": [
+      "minimax-m4"
+    ],
+    "tags": [
+      "oscillation"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://news.ycombinator.com/item?id=50942137",
+    "versions": [
+      "gpt-6-2-astra"
+    ],
+    "tags": [
+      "hallucination"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://github.com/anomalyco/opencode/issues/73184",
+    "versions": [
+      "gemini-4-neon"
+    ],
+    "tags": [
+      "instructions"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://news.ycombinator.com/item?id=50960984",
+    "versions": [
+      "qwen4-35b-a3b"
+    ],
+    "tags": [
+      "verification"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://github.com/ggml-org/llama.cpp/issues/35709",
+    "versions": [
+      "glm-5-4"
+    ],
+    "tags": [
+      "oscillation"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://news.ycombinator.com/item?id=51016217",
+    "versions": [
+      "kimi-k3-1-pro"
+    ],
+    "tags": [
+      "oscillation"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://news.ycombinator.com/item?id=51025156",
+    "versions": [
+      "glm-5-4"
+    ],
+    "tags": [
+      "oscillation"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://news.ycombinator.com/item?id=51051134",
+    "versions": [
+      "qwen4-35b-a3b"
+    ],
+    "tags": [
+      "scope"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://github.com/ggml-org/llama.cpp/discussions/19102#discussioncomment-20758177",
+    "versions": [
+      "deepseek-v4-1-flash-1214"
+    ],
+    "tags": [
+      "oscillation"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://github.com/ggml-org/llama.cpp/issues/35931",
+    "versions": [
+      "glm-5-4"
+    ],
+    "tags": [
+      "oscillation"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://github.com/ggml-org/llama.cpp/issues/35954",
+    "versions": [
+      "qwen4-35b-a3b"
+    ],
+    "tags": [
+      "incomplete",
+      "oscillation"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://news.ycombinator.com/item?id=51066874",
+    "versions": [
+      "qwen4-35b-a3b"
+    ],
+    "tags": [
+      "oscillation"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://news.ycombinator.com/item?id=51067413",
+    "versions": [
+      "claude-opus-5-5"
+    ],
+    "tags": [
+      "oscillation"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://news.ycombinator.com/item?id=51067483",
+    "versions": [
+      "qwen3-8-27b"
+    ],
+    "tags": [
+      "hallucination"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://news.ycombinator.com/item?id=51068676",
+    "versions": [
+      "claude-opus-5-5"
+    ],
+    "tags": [
+      "hallucination"
+    ],
+    "status": "unverified"
+  }
+]
