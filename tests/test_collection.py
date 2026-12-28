@@ -4,7 +4,7 @@ import unittest
 
 from reviews import sources
 from reviews.build import prepare, source
-from reviews.collect import ROOT, collect, read, report
+from reviews.collect import ROOT, collect, confirm_priority, read, report
 from reviews.intake import candidate, compile_names, group, mentions
 from reviews.triage import accept
 
@@ -77,6 +77,27 @@ class Collection(unittest.TestCase):
         self.assertIn(URL, inbox)
         for token in ("PRIVATE", "LocalTest", "keeps reading"):
             self.assertNotIn(token, json.dumps([c, a, inbox, weekly, probes]))
+
+    def test_crosscheck_before_reading_priority_candidates(self):
+        a = run([post()])
+        row = a["rows"][0]
+        original = dict(id=7, type="comment", by="LocalTest", time=1798243200, text=post()["body"])
+        for change, expected in [({}, "matched"), (dict(dead=True), "missing"), (dict(by="other"), "mismatch"),
+                                 (dict(text="edited"), "changed"), (dict(id=8), "mismatch")]:
+            result = sources.confirm_hn(row, lambda _: dict(original, **change))
+            self.assertEqual(result, expected)
+        a["checks"] = confirm_priority([row], lambda _: "matched")
+        self.assertEqual(a["checks"], {row["id"]: "matched"})
+        inbox = report(a, CATALOG, "")[0]
+        self.assertLess(inbox.index("## 优先审核"), inbox.index("## 第一人称体验"))
+        unknown = dict(row, sentiment="unknown")
+        self.assertEqual(confirm_priority([unknown], lambda _: "matched"), {})
+
+        def offline(_):
+            raise TimeoutError("no network")
+        many = [dict(row, id=str(i), account=str(i)) for i in range(60)]
+        self.assertEqual(len(confirm_priority(many, offline)), 3)
+        self.assertEqual(len(confirm_priority(many, lambda _: "matched")), 50)
 
     def test_approval_requires_human_and_unique_account(self):
         r = run([post()])["rows"][0]

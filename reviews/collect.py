@@ -98,6 +98,28 @@ def collect(today, previous, watch, catalog, ignored, connectors=None):
                 rows=list(unique.values()))
 
 
+def shortlist(groups):
+    return [b[0] for b in groups if b[0]["lane"] == "experience"
+            and b[0]["tasks"] and b[0]["sentiment"] in ("negative", "positive")]
+
+
+def confirm_priority(rows, check=sources.confirm_hn):
+    results = {}
+    failures = 0
+    for row in shortlist(group(rows)):
+        if row["source"] != "Hacker News":
+            continue
+        if len(results) >= 50 or failures >= 3:
+            break
+        try:
+            results[row["id"]] = check(row)
+            failures = 0
+        except (OSError, ValueError, TypeError, KeyError, OverflowError):
+            results[row["id"]] = "unavailable"
+            failures += 1
+    return results
+
+
 def report(state, catalog, run):
     rows = state["rows"]
     groups = group(rows)
@@ -117,7 +139,23 @@ def report(state, catalog, run):
                        f'{info["scanned"]} | {info["matched"]} | {info["capped"]} |')
     summary += ["", "读取和命中按去重前的帖子与回复统计。触及上限说明只读取了部分结果。"
                 "skipped 表示未配置，partial 或 failed 表示有请求失败。"]
+    priority = shortlist(groups)
+    checks = state.get("checks", {})
+    labels = {"matched": "一致", "changed": "正文有差异", "mismatch": "元数据不符",
+              "missing": "不可用", "unavailable": "请求失败", "unchecked": "未查"}
+    matched = sum(status == "matched" for status in checks.values())
+    summary += ["", f"有任务且有正负倾向的体验共 {len(priority)} 组。Hacker News 官方接口复查了 "
+                f"{len(checks)} 条，其中 {matched} 条作者、日期、编号与清洗后正文均一致。倾向仍需人工判断。"]
     lines = summary.copy()
+    if priority:
+        lines += ["", "## 优先审核", "", "按每组最新一条筛选，最多列出 50 组，已复查一致的排在前面。"
+                  "本表是下方体验组的子集。初筛会漏掉含蓄、讽刺或褒贬并存的评价。", "",
+                  "| 版本 | 任务 | 倾向初筛 | 官方接口复查 | 原帖 | 编号 |", "|---|---|---|---|---|---|"]
+        priority.sort(key=lambda r: checks.get(r["id"]) != "matched")
+        for row in priority[:50]:
+            status = labels[checks.get(row["id"], "unchecked")]
+            lines.append(f'| {row["models"][0]} | {", ".join(row["tasks"])} | {row["sentiment"]} | '
+                         f'{status} | [{row["source"]} · {row["day"]}]({row["url"]}) | {row["id"]} |')
     for lane, label in LANES.items():
         lines += ["", f"## {label} · {counts[lane]} 组"]
         if not counts[lane]:
@@ -167,6 +205,7 @@ def main():
     catalog = prepare(json.loads(read(ROOT / "catalog.json")))
     ignored = json.loads(read(ROOT / "ignored.json"))
     state = collect(datetime.now(timezone.utc).date(), previous, watch, catalog, ignored)
+    state["checks"] = confirm_priority(state["rows"])
     run = os.getenv("GITHUB_RUN_ID", "")
     url = f"https://github.com/Ben3892/AgentProbe/actions/runs/{run}" if run.isdigit() else ""
     inbox, weekly, probes, summary = report(state, catalog, url)

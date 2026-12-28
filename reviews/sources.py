@@ -7,7 +7,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-from .intake import mentions, plain
+from .intake import digest, identity, mentions, plain
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -208,3 +208,18 @@ def v2ex(watch, since, stats, token, patterns, fetch=request, pause=time.sleep):
                     break
             if count < topic["replies"]:
                 stats["capped"] += 1
+
+
+def confirm_hn(row, fetch=request):
+    """Check the indexed copy against the official HN record, without persisting its text."""
+    item_id = number(row["url"].split("?id=")[-1])
+    item = fetch(f"https://hacker-news.firebaseio.com/v0/item/{item_id}.json")
+    if not item or item.get("deleted") or item.get("dead"):
+        return "missing"
+    if (str(item["id"]) != item_id or item["type"] not in ("comment", "story")
+            or identity("Hacker News", item["by"]) != row["account"]
+            or datetime.fromtimestamp(item["time"], timezone.utc).date().isoformat() != row["day"]):
+        return "mismatch"
+    if digest(plain(item.get("text")).casefold()) != row["fingerprint"]:
+        return "changed"
+    return "matched"
