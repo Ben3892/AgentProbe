@@ -1,0 +1,97 @@
+{
+  "repositories": [
+    "openai/codex",
+    "anomalyco/opencode",
+    "anthropics/claude-code",
+    "google-gemini/gemini-cli",
+    "ggml-org/llama.cpp",
+    "QwenLM/qwen-code",
+    "MoonshotAI/kimi-cli"
+  ],
+  "discussion_repositories": [
+    "openai/codex",
+    "ggml-org/llama.cpp"
+  ],
+  "v2ex_nodes": [
+    "openai",
+    "programmer"
+  ],
+  "models": {
+    "kimi-k3-2-flash": [
+      "Kimi K3.2 Flash",
+      "K3.2 Flash",
+      "K3.2F"
+    ],
+    "qwen4-35b-a3b": [
+      "Qwen4-35B-A3B"
+    ],
+    "claude-opus-5-5": [
+      "Opus 5.5",
+      "Claude Opus 5.5"
+    ],
+    "gemini-4-neon": [
+      "Gemini 4 Neon",
+      "Gemini Neon"
+    ],
+    "gpt-6-3-astra": [
+      "gpt-6.3-astra",
+      "6.3 Astra",
+      "Astra 6.3"
+    ],
+    "deepseek-v4-1-flash-1214": [
+      "DeepSeek-V4.1-Flash-1214",
+      "DS 1214",
+      "DeepSeek 1214",
+      "V4.1 Flash 1214"
+    ],
+    "glm-5-4": [
+      "GLM-5.4"
+    ],
+    "minimax-m4": [
+      "MiniMax M4"
+    ],
+    "step-5": [
+      "Step-5",
+      "StepFun 5"
+    ],
+    "kimi-k3-1-pro": [
+      "Kimi K3.1 Pro",
+      "K3.1 Pro",
+      "K3.1P"
+    ],
+    "glm-5-3": [
+      "GLM-5.3"
+    ],
+    "deepseek-v4-1-flash-1017": [
+      "DeepSeek-V4.1-Flash-1017",
+      "DS 1017",
+      "DeepSeek 1017",
+      "V4.1 Flash 1017"
+    ],
+    "qwen3-8-27b": [
+      "Qwen3.8-27B"
+    ],
+    "gpt-6-2-sol": [
+      "gpt-6.2-sol",
+      "6.2 Sol",
+      "Sol 6.2"
+    ],
+    "gpt-6-2-astra": [
+      "gpt-6.2-astra",
+      "6.2 Astra",
+      "Astra 6.2"
+    ],
+    "gpt-6-1-sol": [
+      "gpt-6.1-sol",
+      "6.1 Sol",
+      "Sol 6.1"
+    ],
+    "gpt-6-astra": [
+      "gpt-6-astra",
+      "GPT 6 Astra"
+    ],
+    "grok-4-8": [
+      "Grok 4.8"
+    ]
+  }
+}

@@ -143,7 +143,7 @@ blockquote{font-size:16px}.top a{font-size:13px}.brand{font-size:17px}
 <div class="controls"><h3 id="reviewsHeading">社区评论</h3>
 <div class="who">
 <input type="search" id="query" placeholder="搜索任务、评论或作者" aria-label="搜索当前模型的评论">
-<select id="source" aria-label="评论来源"><option value="">全部来源</option><option>LINUX DO</option><option>Reddit</option></select>
+<select id="source" aria-label="评论来源"><option value="">全部来源</option><option>LINUX DO</option><option>Reddit</option><option>Hacker News</option><option>V2EX</option></select>
 <select id="period" aria-label="评论时间范围"><option value="all">全部时间</option><option value="recent">近 7 天</option></select>
 </div></div>
 <div id="filters" class="tags" role="group" aria-label="评论倾向"></div>
@@ -241,7 +241,7 @@ function comparisons(r) {
 function card(r) {
   const v = r.verdict;
   const glyph = icons[v] || icons.positive;
-  const platform = r.platform === "Reddit" ? "Reddit" : "LINUX DO #" + r.url.split("/").pop();
+  const platform = r.platform === "LINUX DO" ? "LINUX DO #" + r.url.split("/").pop() : r.platform;
   const excerpt = r.quote ? `<blockquote>「${esc(r.quote)}」</blockquote>` : "";
   return `<article><div class="head">
     <div class="vote ${v}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${glyph}"/></svg>${labels[v]}</div>
@@ -249,7 +249,7 @@ function card(r) {
     <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" aria-label="查看 ${esc(r.author)} 的原帖">原帖 ↗</a></div>
     <div class="body">${excerpt}<p>${esc(r.summary)}</p>
     <div class="meta"><b>${esc(r.author)}</b><span>${esc(platform)}</span><time>${r.date}</time>
-    <span>${r.quote ? "原文摘录 · " : ""}${r.platform==="Reddit"?"中文译述":"内容转述"}${["mixed","unverified"].includes(v)?" · 不计分":""}</span>
+    <span>${r.quote ? "原文摘录 · " : ""}${["Reddit","Hacker News"].includes(r.platform)?"中文译述":"内容转述"}${["mixed","unverified"].includes(v)?" · 不计分":""}</span>
     </div>${comparisons(r)}</div></article>`;
 }
 function renderFeed() {

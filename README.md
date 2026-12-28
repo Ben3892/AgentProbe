@@ -8,10 +8,14 @@
 
 ## 模型口碑 · 社区评论
 
+[每天采集](https://github.com/Ben3892/AgentProbe/actions/workflows/community-reviews.yml) · [候选池](https://github.com/Ben3892/AgentProbe/tree/review-inbox) · [滚动周报](https://github.com/Ben3892/AgentProbe/blob/review-inbox/weekly.md) · [审核与配置](reviews/collection.md)
+
+北京时间每天 06:17 计划运行。候选先核对原帖，工程故障和服务问题单列，自动标签不计票。
+
 <!-- reviews:start -->
 快照 2026-12-28 · 18 个版本 · 107 条记录 · [浏览评论与原帖](reviews/) · [在线筛选](https://ben3892.github.io/agentprobe/reviews/) · [离线页面](web/reviews.html)
 
-人工选取 LINUX DO 和 Reddit 的公开帖子，按作者对该次体验的态度标注。样本包含工具、服务渠道和订阅额度的影响，不能代表全站用户或模型能力排名。收录官方模型卡的版本附权重链接，使用许可请查阅原卡。未附链接的版本未作开放性判断。少于 30 条明确好评或差评的版本暂不定级。
+人工复核公开社区帖子，按作者对该次体验的态度标注。样本包含工具、服务渠道和订阅额度的影响，不能代表全站用户或模型能力排名。收录官方模型卡的版本附权重链接，使用许可请查阅原卡。未附链接的版本未作开放性判断。少于 30 条明确好评或差评的版本暂不定级。
 
 | 模型 | 记录 | 好评 / 差评 | 有褒有贬 | 版本待核 | 评级 | 官方权重 |
 |---|---:|---:|---:|---:|---|---|

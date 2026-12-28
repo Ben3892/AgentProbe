@@ -1,0 +1,187 @@
+"""Collect links for human review; always leave the published catalog untouched."""
+import argparse
+from collections import Counter
+from datetime import date, datetime, timedelta, timezone
+import json
+import os
+from pathlib import Path
+from urllib.error import HTTPError
+
+from . import sources
+from .build import md, prepare, summarize
+from .intake import candidate, compile_names, digest, group, identity
+
+ROOT = Path(__file__).resolve().parent
+LANES = {"experience": "第一人称体验待核", "engineering": "工程问题", "service": "服务与渠道",
+         "attribution": "版本或比较对象待核", "context": "其他讨论"}
+
+
+def read(path):
+    return path.read_text(encoding="utf8")
+
+
+def save(path, obj):
+    path.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
+
+
+def feeds(watch, patterns):
+    gh, v2 = os.getenv("GH_TOKEN"), os.getenv("V2EX_TOKEN")
+    return {
+        "GitHub Issues": lambda d, s: sources.issues(watch, d, s, gh),
+        "GitHub Discussions": (lambda d, s: sources.discussions(watch, d, s, gh)) if gh else None,
+        "Hacker News": lambda d, s: sources.hn(watch, d, s, patterns),
+        "V2EX": (lambda d, s: sources.v2ex(watch, d, s, v2, patterns)) if v2 else None,
+    }
+
+
+def collect(today, previous, watch, catalog, ignored, connectors=None):
+    """Keep 90 days in the current snapshot. Resume each successful feed independently."""
+    if previous and previous.get("schema") != 1:
+        raise ValueError("Unrecognized prior snapshot")
+    patterns = compile_names(watch)
+    if set(patterns) != {m["id"] for m in catalog["models"]}:
+        raise ValueError("Update watchlist.json and catalog.json together")
+    if connectors is None:
+        connectors = feeds(watch, patterns)
+    cutoff = (today - timedelta(days=89)).isoformat()
+    cursors = previous.get("cursors", {}).copy()
+    known = {r["url"] for m in catalog["models"] for r in m["reviews"]}
+    reviewed = {(r["platform"], identity(r["platform"], r["author"]), m["id"])
+                for m in catalog["models"] for r in m["reviews"]}
+    rows = {r["id"]: r for r in previous.get("rows", []) if r["day"] >= cutoff}
+    old = set(rows)
+    stats = {}
+    for name, feed in connectors.items():
+        start = (date.fromisoformat(cursors[name]) - timedelta(days=2) if name in cursors
+                 else today - timedelta(days=29))
+        since = max(cutoff, start.isoformat())
+        info = stats[name] = dict(since=since, queries=0, scanned=0, matched=0, capped=0,
+                                  errors=[], status="skipped")
+        if feed is None:
+            continue
+        try:
+            for post in feed(since, info):
+                info["scanned"] += 1
+                if not since <= post["day"] <= today.isoformat():
+                    continue
+                key = digest(post["source"], post["url"])
+                rows.pop(key, None)  # latest edit wins, even when the model name was removed
+                result = candidate(post, patterns)
+                if result:
+                    rows[key] = result
+                    info["matched"] += 1
+        except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
+            # Never include remote bodies, tokens or request payloads in logs/artifacts.
+            info["errors"].append(f"HTTP {exc.code}" if isinstance(exc, HTTPError) else type(exc).__name__)
+        if info["errors"]:
+            info["status"] = "partial" if info["queries"] else "failed"
+        else:
+            info["status"] = "ok"
+            cursors[name] = today.isoformat()
+
+    unique, fingerprints = {}, set()
+    excluded = duplicates = 0
+    for row in sorted(rows.values(), key=lambda r: (r["day"], r["url"])):
+        if (row["id"] in ignored or row["url"] in known
+                or (len(row["models"]) == 1 and (row["source"], row["account"], row["models"][0]) in reviewed)):
+            excluded += 1
+            continue
+        key = (row["source"], row["fingerprint"], tuple(row["models"]))
+        if key in fingerprints:
+            duplicates += 1
+            continue
+        fingerprints.add(key)
+        unique[row["id"]] = row
+
+    return dict(schema=1, day=today.isoformat(), sources=stats, cursors=cursors,
+                added=len(set(unique) - old), duplicates=duplicates, excluded=excluded,
+                rows=list(unique.values()))
+
+
+def report(state, catalog, run):
+    rows = state["rows"]
+    groups = group(rows)
+    counts = Counter(b[0]["lane"] for b in groups)
+    summary = ["# AgentProbe · 社区评论候选池", "",
+               f'{state["day"]} UTC · 新增 {state["added"]} 条 · 合并同文 {state["duplicates"]} 条 · '
+               f'已处理 {state["excluded"]} 条 · 当前 {len(rows)} 个链接，归为 {len(groups)} 组', "",
+               f'**{counts["experience"]} 组第一人称体验待核**。自动标签仅供查找，所有候选均未计票。', "",
+               "[审核说明](https://github.com/Ben3892/AgentProbe/blob/main/reviews/collection.md) · "
+               "[滚动周报](weekly.md) · [行为线索](probes.json) · [快照](state.json)" +
+               (f" · [运行记录]({run})" if run else ""), "",
+               "| 来源 | 从何日检索 | 状态 | 查询 | 读取 | 命中 | 触及上限 |",
+               "|---|---|---|---:|---:|---:|---:|"]
+    for name, info in state["sources"].items():
+        status = info["status"] + " " + " ".join(info["errors"])
+        summary.append(f'| {name} | {info["since"]} | {status} | {info["queries"]} | '
+                       f'{info["scanned"]} | {info["matched"]} | {info["capped"]} |')
+    summary += ["", "读取和命中按去重前的帖子与回复统计。触及上限说明只读取了部分结果。"
+                "skipped 表示未配置，partial 或 failed 表示有请求失败。"]
+    lines = summary.copy()
+    for lane, label in LANES.items():
+        lines += ["", f"## {label} · {counts[lane]} 组"]
+        if not counts[lane]:
+            continue
+        lines += ["", "| 日期 | 版本线索 | 任务与行为 | 倾向初筛 | 原帖与追评 | 编号 |",
+                  "|---|---|---|---|---|---|"]
+        for bucket in groups:
+            row = bucket[0]
+            if row["lane"] != lane:
+                continue
+            tags = ", ".join(row["tasks"] + row["tags"]) or "—"
+            links = " ".join(f'[{r["source"]}]({r["url"]})' for r in bucket)
+            lines.append(f'| {row["day"]} | {", ".join(row["models"])} | {tags} | '
+                         f'{row["sentiment"]} | {links} | {row["id"]} |')
+
+    end = date.fromisoformat(state["day"])
+    week, last, month = [(end - timedelta(days=n)).isoformat() for n in (6, 13, 29)]
+    weekly = [f'# 社区周报 · {week} 至 {state["day"]} UTC', "",
+              f'按原帖日期统计。正式选集截至 {catalog["as_of"]}。前两列是待核体验组数，其余列仅统计已审核记录。'
+              "同账号多条体验按最近一条归周，跨周移动会改变上周数。", "",
+              "| 版本 | 本周待核 | 上周待核 | 近 7 天好 / 差 | 近 30 天好 / 差 | 近 30 天评级 | 累计有效票 |",
+              "|---|---:|---:|---:|---:|---|---:|"]
+    for model in catalog["models"]:
+        days = [b[0]["day"] for b in groups if b[0]["lane"] == "experience" and b[0]["models"] == [model["id"]]]
+        current, prior = sum(d >= week for d in days), sum(last <= d < week for d in days)
+        short, long = [summarize(r for r in model["reviews"] if since <= r["date"] <= state["day"])
+                       for since in (week, month)]
+        rating = long["label"] + (f' {long["rate"]}%' if long["rate"] is not None else "")
+        weekly.append(f'| {md(model["name"])} | {current} | {prior} | {short["positive"]} / {short["negative"]} | '
+                      f'{long["positive"]} / {long["negative"]} | {rating} | {model["all"]["n"]} |')
+    for key, name in [("tasks", "任务"), ("tags", "行为")]:
+        tally = Counter(tag for b in groups if b[0]["day"] >= week for tag in b[0][key])
+        weekly += ["", f"## 本周所有候选组的{name}标签", "",
+                   " · ".join(f"{t} {n}" for t, n in tally.most_common()) or "暂无命中"]
+    probes = [dict(post=r["url"], versions=r["models"], tags=r["tags"], status="unverified")
+              for r in rows if r["tags"] and r["lane"] in ("experience", "engineering")]
+    return "\n".join(lines) + "\n", "\n".join(weekly) + "\n", probes, "\n".join(summary)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--previous", type=Path)
+    parser.add_argument("--out", type=Path, default=Path("build/inbox"))
+    args = parser.parse_args()
+    previous = json.loads(read(args.previous)) if args.previous else {}
+    watch = json.loads(read(ROOT / "watchlist.json"))
+    catalog = prepare(json.loads(read(ROOT / "catalog.json")))
+    ignored = json.loads(read(ROOT / "ignored.json"))
+    state = collect(datetime.now(timezone.utc).date(), previous, watch, catalog, ignored)
+    run = os.getenv("GITHUB_RUN_ID", "")
+    url = f"https://github.com/Ben3892/AgentProbe/actions/runs/{run}" if run.isdigit() else ""
+    inbox, weekly, probes, summary = report(state, catalog, url)
+    args.out.mkdir(exist_ok=True, parents=True)
+    save(args.out / "state.json", state)
+    save(args.out / "probes.json", probes)
+    (args.out / "README.md").write_text(inbox, encoding="utf8")
+    (args.out / "weekly.md").write_text(weekly, encoding="utf8")
+    print(summary)
+    if os.getenv("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8") as stream:
+            print(summary, file=stream)
+    if not any(i["status"] in ("ok", "partial") for i in state["sources"].values()):
+        raise SystemExit("No source succeeded, keeping the previous inbox")
+
+
+if __name__ == "__main__":
+    main()

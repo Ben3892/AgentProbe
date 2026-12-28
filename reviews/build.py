@@ -16,7 +16,7 @@ RULES = (
     "至少 100 条且达到 80% 或低于 20% 时分别为特别好评、特别差评。"
     "至少 500 条且达到 95% 或低于 5% 时分别为好评如潮、差评如潮。"
 )
-NOTE = ("人工选取 LINUX DO 和 Reddit 的公开帖子，按作者对该次体验的态度标注。"
+NOTE = ("人工复核公开社区帖子，按作者对该次体验的态度标注。"
         "样本包含工具、服务渠道和订阅额度的影响，不能代表全站用户或模型能力排名。"
         "收录官方模型卡的版本附权重链接，使用许可请查阅原卡。未附链接的版本未作开放性判断。")
 START, END = "<!-- reviews:start -->", "<!-- reviews:end -->"
@@ -52,6 +52,10 @@ def source(url):
         return "LINUX DO"
     if re.fullmatch(r"https://www\.reddit\.com/r/[\w-]+/comments/[a-z0-9]+/[\w-]+/(?:[a-z0-9]+/)?", url):
         return "Reddit"
+    if re.fullmatch(r"https://news\.ycombinator\.com/item\?id=[1-9]\d*", url):
+        return "Hacker News"
+    if re.fullmatch(r"https://www\.v2ex\.com/t/[1-9]\d*(?:#reply[1-9]\d*)?", url):
+        return "V2EX"
     raise ValueError(f"Expected a direct forum URL: {url}")
 
 
@@ -89,7 +93,7 @@ def prepare(data):
                 require_text(row, ("quote",))
             platform = source(row["url"])
             account = (platform, row["author"].casefold())
-            if account in accounts or (platform == "LINUX DO" and row["url"] in floors):
+            if account in accounts or (platform != "Reddit" and row["url"] in floors):
                 raise ValueError(f"Merge duplicate reviews for {key}: {row['url']}")
             accounts.add(account)
             floors.add(row["url"])
@@ -123,11 +127,12 @@ def summary_table(data):
 def markdown(data):
     blocks = ["# 模型口碑 · 社区评论", f"[交互筛选]({SITE}) · [原始数据](catalog.json) · "
               f"[返回 AgentProbe](../README.md) · 快照 {data['as_of']}",
+              "[每日采集与审核](collection.md) · [候选池](https://github.com/Ben3892/AgentProbe/tree/review-inbox) · [运行记录](https://github.com/Ben3892/AgentProbe/actions/workflows/community-reviews.yml)",
               NOTE, f"少于 {MIN_VOTES} 条明确好评或差评的版本只展示评论和条数。",
               summary_table(data), "## 怎么读这些评价", RULES,
               "这是 AgentProbe 的小样本分级。帖子标题和正文用于识别版本，未独立核验后端路由。"
               "论坛点赞、跑分和本站脚本回放不计入。引号内保留原文，其他内容是中文转述。"
-              "链接指向论坛楼层或 Reddit 讨论串，可按账号查找回复。",
+              "链接指向原帖、楼层或 Reddit 讨论串，可按账号查找回复。",
               "2026-12-28 扩充时以模型版本名搭配「使用」「体验」「编程」「项目」等检索公开帖子，"
               "保留任务、渠道和作者后续补充。早期样本也包含定向查找的失败案例。"
               "收录范围受搜索结果影响，未遍历全部楼层。跨模型比较按涉及的版本分别记录，网页可展开同帖对照。"]

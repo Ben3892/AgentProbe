@@ -1,0 +1,148 @@
+from datetime import date
+import json
+import unittest
+
+from reviews import sources
+from reviews.build import prepare, source
+from reviews.collect import ROOT, collect, read, report
+from reviews.intake import candidate, compile_names, group, mentions
+from reviews.triage import accept
+
+
+WATCH = json.loads(read(ROOT / "watchlist.json"))
+PATTERNS = compile_names(WATCH)
+RAW = json.loads(read(ROOT / "catalog.json"))
+CATALOG = prepare(RAW)
+DAY = date(2026, 12, 28)
+URL = "https://news.ycombinator.com/item?id=7"
+
+
+def post(**changes):
+    return dict(dict(body="I tried Kimi K3.2 Flash for coding. Great but it keeps reading the file.",
+                     url=URL, author="LocalTest", source="Hacker News", day="2026-12-26"), **changes)
+
+
+def run(posts, previous=None, ignored=(), catalog=CATALOG, **extra):
+    def fetch(since, stats):
+        stats["queries"] += 1
+        return iter(posts)
+    return collect(DAY, previous or {}, WATCH, catalog, ignored, {"test": fetch, **extra})
+
+
+class Collection(unittest.TestCase):
+    def test_aliases(self):
+        self.assertEqual(set(PATTERNS), {m["id"] for m in RAW["models"]})
+        for model in RAW["models"]:
+            for name in [model["name"], *WATCH["models"][model["id"]]]:
+                self.assertEqual(mentions(name, PATTERNS), [model["id"]])
+        for text in ("K3.2", "DeepSeek V4.1 Flash", "Step 5: build", "GLM-5.4.1",
+                     "GPT 6.2", "Grok 4.80", "GLM-5.4-Flash", "MiniMax M4 Preview"):
+            self.assertEqual(mentions(text, PATTERNS), [])
+
+    def test_boundaries(self):
+        for change in [dict(bot=True), dict(author="x[bot]"), dict(author=""),
+                       dict(body="> Kimi K3.2 Flash is great\nNothing to add"),
+                       dict(body="I saw this <blockquote>GLM-5.3 was great</blockquote> elsewhere"),
+                       dict(body="I saw this\n~~~\nI recommend GLM-5.3\n~~~\nNothing to add"),
+                       dict(body="Kimi K3.2 Flash 邀请码注册即可")]:
+            self.assertIsNone(candidate(post(**change), PATTERNS))
+        for lane, change in [("experience", {}), ("engineering", dict(source="GitHub")),
+                             ("service", dict(body="My Kimi K3.2 Flash quota is gone")),
+                             ("attribution", dict(context="Comparing MiniMax M4")),
+                             ("attribution", dict(body="I tried both GLM-5.3 and GLM-5.4")),
+                             ("attribution", dict(context="K3.2 Flash", body="I got good results.")),
+                             ("context", dict(body="GLM-5.4 was released today"))]:
+            self.assertEqual(candidate(post(**change), PATTERNS)["lane"], lane)
+        row = candidate(post(body="我用过 Kimi K3.2 Flash，不推荐"), PATTERNS)
+        self.assertEqual(row["sentiment"], "negative")
+
+    def test_incremental_edits_outage_and_privacy(self):
+        a = run([post(), post(url=URL+"1"), post(url=URL+"2", body="I use K3.2 Flash for code review")])
+        self.assertEqual((a["added"], a["duplicates"], len(group(a["rows"]))), (2, 1, 1))
+        b = run([post()], a, optional=None)
+        self.assertEqual((b["added"], b["rows"]), (0, a["rows"]))
+        self.assertEqual(b["sources"]["test"]["since"], "2026-12-26")
+        self.assertEqual(b["sources"]["optional"]["status"], "skipped")
+
+        def broken(since, stats):
+            raise TimeoutError("PRIVATE")
+        c = run([post(body="edited without a version")], b, broken=broken)
+        self.assertEqual(len(c["rows"]), 1)
+        self.assertNotIn("broken", c["cursors"])
+        self.assertEqual(c["sources"]["broken"]["status"], "failed")
+        self.assertFalse(run([], c, [c["rows"][0]["id"]])["rows"])
+        inbox, weekly, probes, _ = report(a, CATALOG, "")
+        self.assertEqual(probes[0]["tags"], ["oscillation"])
+        self.assertIn("近 30 天", weekly)
+        self.assertIn(URL, inbox)
+        for token in ("PRIVATE", "LocalTest", "keeps reading"):
+            self.assertNotIn(token, json.dumps([c, a, inbox, weekly, probes]))
+
+    def test_approval_requires_human_and_unique_account(self):
+        r = run([post()])["rows"][0]
+        def apply(raw, row):
+            return accept(raw, row, "LocalTest", "coding", "mixed", "Reviewed locally")
+        updated = apply(RAW, r)
+        self.assertFalse(run([post()], catalog=prepare(updated))["rows"])
+        self.assertEqual(CATALOG["models"][0]["all"]["n"], prepare(updated)["models"][0]["all"]["n"])
+        with self.assertRaises(ValueError):
+            apply(updated, r)
+        for invalid in (dict(lane="attribution"), dict(service=True), dict(account="other"),
+                        dict(source="GitHub"), dict(url=URL + "&unsafe=1")):
+            with self.assertRaises(ValueError):
+                apply(RAW, dict(r, **invalid))
+        self.assertEqual(source("https://www.v2ex.com/t/11#reply9"), "V2EX")
+        with self.assertRaises(ValueError):
+            source("https://news.ycombinator.com.example/item?id=7")
+
+
+class Connectors(unittest.TestCase):
+    def setUp(self):
+        self.stats = dict(queries=0, capped=0, errors=[])
+        self.watch = dict(WATCH, models={"glm-5-4": ["GLM-5.4"]},
+                          discussion_repositories=["openai/codex"], v2ex_nodes=["openai"])
+
+    def test_hn_nested_replies(self):
+        def fetch(url, params=None):
+            common = dict(author="tester", created_at="2026-12-26T10:00:00Z")
+            if params:
+                return dict(nbHits=2, hits=[dict(common, objectID="10", title="GLM-5.4", _tags=["story"])])
+            return dict(children=[dict(common, id=11, text="I found this useful",
+                                       children=[dict(common, id=12, text="I recommend GLM-5.4")])])
+        posts = list(sources.hn(self.watch, "2026-12-01", self.stats, PATTERNS, fetch))
+        self.assertEqual(self.stats["capped"], 1)
+        self.assertEqual([candidate(p, PATTERNS)["lane"] for p in posts[1:]], ["attribution", "experience"])
+
+    def test_issue_and_reply_whitelist(self):
+        def fetch(url, params, token):
+            obj = dict(user=dict(login="abc"), created_at="2026-12-25", body="I tried GLM-5.4")
+            if "search" in url:
+                item = dict(obj, number=12, title="GLM-5.4", comments=1,
+                            repository_url="https://api.github.com/repos/openai/codex")
+                return dict(items=[item, dict(item, repository_url="https://example.org")], total_count=2)
+            self.assertEqual(url, "https://api.github.com/repos/openai/codex/issues/12/comments")
+            return [dict(obj, id=543)]
+        posts = list(sources.issues(self.watch, "2026-12-26", self.stats, None, fetch))
+        self.assertEqual(len(posts), 2)
+        self.assertTrue(posts[1]["url"].endswith("#issuecomment-543"))
+
+    def test_graphql_replies(self):
+        def fetch(*args, **kwargs):
+            page = dict(pageInfo=dict(hasPreviousPage=False))
+            reply = dict(databaseId=89, createdAt="2026-12-25", body="I tried GLM-5.4", author=dict(login="abc"))
+            comment = dict(reply, databaseId=88, replies=dict(page, nodes=[reply]))
+            thread = dict(reply, updatedAt="2026-12-26", number=6, title="GLM-5.4",
+                          comments=dict(page, nodes=[comment]))
+            discussions = dict(nodes=[thread], pageInfo=dict(hasNextPage=False))
+            return dict(data=dict(repository=dict(discussions=discussions)))
+        posts = list(sources.discussions(self.watch, "2026-12-24", self.stats, "token", fetch))
+        self.assertEqual(len(posts), 3)
+        self.assertTrue(posts[2]["url"].endswith("#discussioncomment-89"))
+
+    def test_v2ex_optional_replies(self):
+        def fetch(url, params, token):
+            self.assertTrue(url.startswith("https://www.v2ex.com/api/v2/"))
+            return dict(success=True, result=[dict(id=3, created=1798000000, content="我用了 GLM-5.4",
+                                                  member=dict(username="abc"), title="GLM-5.4", replies=1)])
+        posts = list(sources.v2ex(self.watch, "2026-12-01", self.stats, "token", PATTERNS, fetch, lambda _: None))
+        self.assertEqual(posts[1]["url"], "https://www.v2ex.com/t/3#reply3")
