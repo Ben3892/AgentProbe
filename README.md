@@ -9,17 +9,30 @@
 ## 模型口碑 · 社区评论
 
 <!-- reviews:start -->
-快照 2026-12-28 · [浏览评论与原帖](reviews/) · [在线筛选](https://ben3892.github.io/agentprobe/reviews/) · [离线页面](web/reviews.html)
+快照 2026-12-28 · 18 个版本 · 107 条记录 · [浏览评论与原帖](reviews/) · [在线筛选](https://ben3892.github.io/agentprobe/reviews/) · [离线页面](web/reviews.html)
 
-人工选取 LINUX DO 和 Reddit 的公开帖子，按作者对该次体验的态度标注。样本包含工具、服务渠道和订阅额度的影响，不能代表全站用户或模型能力排名。
+人工选取 LINUX DO 和 Reddit 的公开帖子，按作者对该次体验的态度标注。样本包含工具、服务渠道和订阅额度的影响，不能代表全站用户或模型能力排名。收录官方模型卡的版本附权重链接，使用许可请查阅原卡。未附链接的版本未作开放性判断。少于 30 条明确好评或差评的版本暂不定级。
 
-| 模型 | 总体评价 | 好评率 | 好评 / 差评 | 未计分 | 近 7 天评价 |
-|---|---|---:|---:|---:|---|
-| [Kimi K3.2 Flash](https://ben3892.github.io/agentprobe/reviews/#kimi-k3-2-flash) | **特别好评** | 90% | 9 / 1 | 2 | 特别好评 |
-| [Grok 4.8](https://ben3892.github.io/agentprobe/reviews/#grok-4-8) | **评价不足** | — | 0 / 0 | 3 | 评价不足 |
-| [DeepSeek V4.1 Flash 1214](https://ben3892.github.io/agentprobe/reviews/#deepseek-v4-1-flash-1214) | **褒贬不一** | 42% | 3 / 4 | 4 | 评价不足 |
-| [GPT-6.3 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-3-astra) | **褒贬不一** | 66% | 4 / 2 | 3 | 评价不足 |
-| [MiniMax M4](https://ben3892.github.io/agentprobe/reviews/#minimax-m4) | **多半差评** | 33% | 2 / 4 | 3 | 评价不足 |
+| 模型 | 记录 | 好评 / 差评 | 有褒有贬 | 版本待核 | 评级 | 官方权重 |
+|---|---:|---:|---:|---:|---|---|
+| [Kimi K3.2 Flash](https://ben3892.github.io/agentprobe/reviews/#kimi-k3-2-flash) | 12 | 9 / 1 | 1 | 1 | 暂不定级 | — |
+| [Qwen4-35B-A3B](https://ben3892.github.io/agentprobe/reviews/#qwen4-35b-a3b) | 4 | 1 / 1 | 2 | 0 | 暂不定级 | [模型卡](https://huggingface.co/Qwen/Qwen4-35B-A3B) |
+| [Claude Opus 5.5](https://ben3892.github.io/agentprobe/reviews/#claude-opus-5-5) | 6 | 2 / 3 | 1 | 0 | 暂不定级 | — |
+| [Gemini 4 Neon](https://ben3892.github.io/agentprobe/reviews/#gemini-4-neon) | 5 | 2 / 2 | 1 | 0 | 暂不定级 | — |
+| [GPT-6.3 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-3-astra) | 11 | 5 / 3 | 3 | 0 | 暂不定级 | — |
+| [DeepSeek V4.1 Flash 1214](https://ben3892.github.io/agentprobe/reviews/#deepseek-v4-1-flash-1214) | 11 | 3 / 4 | 4 | 0 | 暂不定级 | [模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) |
+| [GLM-5.4](https://ben3892.github.io/agentprobe/reviews/#glm-5-4) | 5 | 2 / 1 | 2 | 0 | 暂不定级 | [模型卡](https://huggingface.co/zai-org/GLM-5.4) |
+| [MiniMax M4](https://ben3892.github.io/agentprobe/reviews/#minimax-m4) | 9 | 2 / 4 | 3 | 0 | 暂不定级 | — |
+| [Step-5](https://ben3892.github.io/agentprobe/reviews/#step-5) | 4 | 2 / 0 | 2 | 0 | 暂不定级 | — |
+| [Kimi K3.1 Pro](https://ben3892.github.io/agentprobe/reviews/#kimi-k3-1-pro) | 4 | 2 / 1 | 1 | 0 | 暂不定级 | [模型卡](https://huggingface.co/moonshotai/Kimi-K3.1-Pro) |
+| [GLM-5.3](https://ben3892.github.io/agentprobe/reviews/#glm-5-3) | 6 | 3 / 1 | 1 | 1 | 暂不定级 | [模型卡](https://huggingface.co/zai-org/GLM-5.3) |
+| [DeepSeek V4.1 Flash 1017](https://ben3892.github.io/agentprobe/reviews/#deepseek-v4-1-flash-1017) | 4 | 0 / 1 | 3 | 0 | 暂不定级 | [模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017) |
+| [Qwen3.8-27B](https://ben3892.github.io/agentprobe/reviews/#qwen3-8-27b) | 4 | 2 / 1 | 1 | 0 | 暂不定级 | [模型卡](https://huggingface.co/Qwen/Qwen3.8-27B) |
+| [GPT-6.2 Sol](https://ben3892.github.io/agentprobe/reviews/#gpt-6-2-sol) | 5 | 1 / 3 | 1 | 0 | 暂不定级 | — |
+| [GPT-6.2 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-2-astra) | 5 | 1 / 2 | 2 | 0 | 暂不定级 | — |
+| [GPT-6.1 Sol](https://ben3892.github.io/agentprobe/reviews/#gpt-6-1-sol) | 4 | 3 / 1 | 0 | 0 | 暂不定级 | — |
+| [GPT-6 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-astra) | 5 | 2 / 0 | 3 | 0 | 暂不定级 | — |
+| [Grok 4.8](https://ben3892.github.io/agentprobe/reviews/#grok-4-8) | 3 | 0 / 0 | 0 | 3 | 暂不定级 | — |
 <!-- reviews:end -->
 
 ## M1 / M1.5 · Codex CLI 离线诊断与旁路证据采集

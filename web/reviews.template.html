@@ -25,10 +25,33 @@ header{background:#0d151fe6;border-bottom:1px solid var(--line)}
 h1{font-size:clamp(26px,3vw,34px);line-height:1.45}.intro p{color:var(--muted);margin-top:3px;font-size:14px}
 .stamp{color:#c0d5e4;font-size:13px;text-align:right}
 .layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;align-items:start}
-aside{position:sticky;top:18px}
+aside{position:sticky;top:18px;max-height:calc(100vh - 36px);display:flex;flex-direction:column}
+aside details[open]{overflow:auto;min-height:155px}
+#modelSearch{width:100%;margin-bottom:7px}
+#weightFilter{font-size:13px;display:flex;gap:6px;align-items:center;color:#c7dceb;cursor:pointer;margin-bottom:12px}
+#weightOnly{accent-color:var(--blue);margin:0}
+#matches{margin-left:auto;color:var(--muted)}
 .eyebrow{font-size:12px;font-weight:600;letter-spacing:.12em;color:var(--muted);padding:0 0 11px}
-#nav{display:grid;gap:7px}
-.model{display:block;text-align:left;background:var(--panel);padding:14px 16px 15px;border:1px solid #273b4c;border-left:3px solid transparent;transition:background .15s}
+#nav{position:relative;display:grid;grid-auto-rows:max-content;gap:6px;overflow-y:auto;scrollbar-color:#446478 transparent;scrollbar-width:thin;padding-right:4px}
+#nav:empty{display:none}
+.weight{font-size:13px;border:1px solid #527287;padding:3px 9px;border-radius:4px;white-space:nowrap;color:#c3e8ff}
+#titleRow{flex-wrap:wrap;gap:8px}
+#titleRow a[hidden]{display:none}
+.model small{font-size:12px}
+.model .tally{font-size:13px}
+.compare{margin-top:12px}
+.compare summary{color:var(--blue)}
+.compare a{font-weight:600}
+.compare span{display:block;color:#c1d5e4;padding:2px 0 4px}
+.stats .tally{display:flex;gap:14px;font-size:16px;margin:3px 0}
+.stats .tally b{font-size:23px}
+.samples{display:flex;flex-wrap:wrap;gap:4px;margin:7px 0}
+.samples i{display:block;width:12px;height:7px;background:currentColor;border-radius:2px}
+.samples .mixed{background:transparent;border:1px solid currentColor}
+.samples .unverified{background:transparent;border:1px dashed currentColor}
+.stats .quiet{font-size:16px;color:var(--muted);padding:7px 0}
+.model .badge{color:#8ee0cc;margin-left:8px;font-size:12px}
+.model{display:block;text-align:left;background:var(--panel);padding:10px 12px;border:1px solid #273b4c;border-left:3px solid transparent;transition:background .15s}
 .model:hover{background:#243f53;text-decoration:none}
 .model[aria-current]{background:linear-gradient(105deg,#24516d,#1d374a);border-color:#41617a;border-left-color:var(--blue)}
 .model b{display:block;color:var(--ink);font-size:15px;line-height:1.4;margin-bottom:5px}
@@ -74,7 +97,7 @@ footer{margin:24px 0;padding:18px 0;border-top:1px solid var(--line);color:var(-
 .model{padding:12px}.stats strong,.stats .rate{font-size:20px}
 }
 @media(max-width:800px){
-.layout{display:block}aside{position:static;margin-bottom:14px}
+.layout{display:block}aside{position:static;margin-bottom:14px;max-height:none}aside details[open]{min-height:0}
 #nav,aside .eyebrow{display:none}#picker{display:block;width:100%;font-size:16px;min-height:44px}
 details{margin-top:8px}.top{min-height:54px}.intro{margin:20px 0 16px}
 .stamp{font-size:12px}.controls .who{flex:1;justify-content:flex-end}
@@ -104,13 +127,15 @@ blockquote{font-size:16px}.top a{font-size:13px}.brand{font-size:17px}
 <div class="layout">
 <aside>
 <div class="eyebrow">选择模型</div>
+<input type="search" id="modelSearch" placeholder="查找模型或版本" aria-label="查找模型或版本">
+<label id="weightFilter"><input id="weightOnly" type="checkbox">仅看附官方权重的版本 <span id="matches" role="status"></span></label>
 <nav id="nav" aria-label="模型列表"></nav>
 <select id="picker" aria-label="选择模型"></select>
 <details><summary>好评率怎么算？</summary><p id="note"></p><p id="rules"></p></details>
 </aside>
 <div>
 <section class="hero" aria-labelledby="name">
-<h2 id="name"></h2><p id="brief"></p>
+<div class="row" id="titleRow"><h2 id="name"></h2><a class="weight" id="weights" hidden target="_blank" rel="noopener noreferrer">官方权重 ↗</a></div><p id="brief"></p>
 <div class="stats" id="stats"></div>
 <div id="footnote"></div>
 </section>
@@ -135,7 +160,7 @@ const $ = id => document.getElementById(id);
 const esc = text => String(text).replaceAll("&","&amp;").replaceAll("<","&lt;")
   .replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
 const percent = s => s.rate === null ? "—" : s.rate + "%";
-const tone = s => s.n < 5 ? "unverified" : s.rate >= 70 ? "positive" : s.rate >= 40 ? "mixed" : "negative";
+const tone = s => s.rate === null ? "unverified" : s.rate >= 70 ? "positive" : s.rate >= 40 ? "mixed" : "negative";
 const bar = s => `<div aria-hidden="true" class="bar">${s.positive ? '<i class="yes" style="flex:'+s.positive+'"></i>' : ""}
   ${s.negative ? '<i class="no" style="flex:'+s.negative+'"></i>' : ""}</div>`;
 const icons = {
@@ -144,22 +169,67 @@ const icons = {
   unverified:"M10 17h4v4h-4zm0-2v-1c0-4 5-4 5-7a3 3 0 0 0-6 0H5a7 6 0 1 1 14 0c0 5-5 5-5 8z"
 };
 const labels = {all:"全部", ...data.labels};
-let model, filter = "all";
+let model = data.models[0], filter = "all";
 $("stamp").textContent = `${data.models.length} 款模型 · ${data.models.reduce((n,m)=>n+m.reviews.length,0)} 条记录 · ${data.as_of} 快照`;
 $("note").textContent = data.note;
-$("rules").textContent = "AgentProbe 小样本分级。" + data.rules;
-$("picker").innerHTML = data.models.map(m =>
-  `<option value="${m.id}">${esc(m.name)} · ${m.all.label} ${percent(m.all)}</option>`).join("");
-$("nav").innerHTML = data.models.map(m =>
-  `<a href="#${m.id}" class="model" id="link-${m.id}"><b>${esc(m.name)}</b>
-  <div class="row"><span class="${tone(m.all)}">${m.all.label}</span>
-  <small>${percent(m.all)} · ${m.all.n} 条计分</small></div>${bar(m.all)}</a>`).join("");
+$("rules").textContent = "色块各代表一条记录。蓝色为好评，橙色为差评，黄色描边表示有褒有贬，灰色虚线表示版本待核。" + data.rules;
 
+const normalize = value => value.toLowerCase().replace(/[.\s-]/g, "");
+const tally = s => `<span class="tally"><span class="positive">好评 <b>${s.positive}</b></span>
+  <span class="negative">差评 <b>${s.negative}</b></span></span>`;
+function renderNav() {
+  const q = $("modelSearch").value.trim().toLowerCase();
+  const needle = normalize(q);
+  const choices = data.models.filter(m =>
+    (!$("weightOnly").checked || m.weights) &&
+    (!q || (needle ? normalize(m.name).includes(needle) : m.name.toLowerCase().includes(q))));
+  $("matches").textContent = choices.length ? choices.length+" / "+data.models.length : "没有匹配版本";
+  const current = choices.includes(model);
+  $("picker").disabled = !choices.length;
+  $("picker").innerHTML = (current ? "" : '<option value="" disabled selected>请选择模型</option>') +
+    choices.map(m => `<option value="${m.id}">${esc(m.name)} · ${m.reviews.length} 条</option>`).join("");
+  $("picker").value = current ? model.id : "";
+  $("nav").innerHTML = choices.map(m => {
+    const s=m.all;
+    const score = s.rate===null ? (s.n ? tally(s) : (s.unverified ? "版本待核" : "暂无明确倾向")) :
+      `<span class="${tone(s)}">${s.label} ${percent(s)}</span>`;
+    return `<a href="#${m.id}" class="model" id="link-${m.id}" ${m===model?'aria-current="page"':""}>
+      <b>${esc(m.name)}${m.weights?'<span class="badge">权重</span>':""}</b>
+      <div class="row">${score}<small>${m.reviews.length} 条</small></div></a>`;
+  }).join("");
+}
+$("modelSearch").oninput = $("weightOnly").onchange = renderNav;
+$("modelSearch").onkeydown = e => {
+  if (e.key === "Enter" && $("nav").firstElementChild) $("nav").firstElementChild.click();
+};
+function samples(s) {
+  return '<div class="samples" aria-hidden="true">' + Object.keys(data.labels).map(v =>
+    ('<i class="'+v+'"></i>').repeat(s[v])).join("") + "</div>";
+}
 function summary(s, title, range) {
-  return `<section><div class="row period">${title}<small>${range}</small></div>
+  const header = `<div class="row period">${title}<small>${range}</small></div>`;
+  if (s.rate === null) {
+    const total = s.n + s.mixed + s.unverified;
+    const body = s.n ? tally(s) : `<div class="quiet">${total ? "暂无明确好评或差评" : "暂无新增评论"}</div>`;
+    return `<section>${header}${body}${total && total < data.minVotes ? samples(s) : ""}<small>${total ? s.label + " · 暂不定级" : "按原帖日期统计"}</small></section>`;
+  }
+  return `<section>${header}
     <div class="row ${tone(s)}"><strong>${s.label}</strong>
     <span class="rate"><small>好评率</small>${percent(s)}</span></div>${bar(s)}
     <small>好评 ${s.positive} · 差评 ${s.negative} · 共 ${s.n} 条计分</small></section>`;
+}
+
+// Only link the same author's post. Unrelated Reddit replies may share a thread URL.
+function comparisons(r) {
+  const related = [];
+  for (const m of data.models) {
+    if (m === model) continue;
+    const other = m.reviews.find(t => t.url === r.url && t.author === r.author);
+    if (other) related.push(`<p><a href="#${m.id}">${esc(m.name)} →</a>
+      <span>${esc(other.task)}</span>${esc(other.summary)}</p>`);
+  }
+  if (!related.length) return "";
+  return `<details class="compare"><summary>同帖对照 · 另 ${related.length} 个版本</summary>${related.join("")}</details>`;
 }
 function card(r) {
   const v = r.verdict;
@@ -173,7 +243,7 @@ function card(r) {
     <div class="body">${excerpt}<p>${esc(r.summary)}</p>
     <div class="meta"><b>${esc(r.author)}</b><span>${esc(platform)}</span><time>${r.date}</time>
     <span>${r.quote ? "原文摘录 · " : ""}${r.platform==="Reddit"?"中文译述":"内容转述"}${["mixed","unverified"].includes(v)?" · 不计分":""}</span>
-    </div></div></article>`;
+    </div>${comparisons(r)}</div></article>`;
 }
 function renderFeed() {
   const q = $("query").value.trim().toLowerCase();
@@ -202,19 +272,35 @@ function reset() {
 }
 function selectModel() {
   model = data.models.find(m=>m.id===location.hash.slice(1)) || data.models[0];
+  const link=$("link-"+model.id);
+  if (!link) {
+    $("modelSearch").value="";
+    $("weightOnly").checked=false;
+    renderNav();
+  }
   for (const m of data.models) {
-    const link = $("link-"+m.id);
-    if (m===model) link.setAttribute("aria-current","page");
-    else link.removeAttribute("aria-current");
+    const item = $("link-"+m.id);
+    if (!item) continue;
+    if (m===model) item.setAttribute("aria-current","page");
+    else item.removeAttribute("aria-current");
   }
   $("picker").value=model.id;
+  $("weights").hidden=!model.weights;
+  if (model.weights) $("weights").href="https://huggingface.co/"+model.weights;
+  else $("weights").removeAttribute("href");
+  const active=$("link-"+model.id);
+  const nav=$("nav");
+  if (active.offsetTop < nav.scrollTop || active.offsetTop+active.offsetHeight > nav.scrollTop+nav.clientHeight)
+    nav.scrollTop = active.offsetTop - nav.clientHeight/2;
   document.title=model.name+" · 模型口碑 · AgentProbe";
   $("name").textContent=model.name;
   $("brief").textContent=model.brief;
   $("stats").innerHTML=summary(model.all,"全部评价",model.reviews.length+" 条记录")+
     summary(model.recent,"近 7 天",data.start.slice(5)+" 至 "+data.as_of.slice(5));
-  $("footnote").textContent=`人工选样 · 有褒有贬 ${model.all.mixed} 条、版本待核 ${model.all.unverified} 条未计分。仅反映所选帖子的体验。`;
+  $("footnote").textContent=`人工选样 · 有褒有贬 ${model.all.mixed} 条、版本待核 ${model.all.unverified} 条未计分。好评与差评合计满 ${data.minVotes} 条才显示好评率。`;
   reset();
+  if (window.scrollY && $("name").getBoundingClientRect().top < 0)
+    $("name").scrollIntoView({block:"start"});
 }
 for (const key of Object.keys(labels)) {
   const btn=document.createElement("button");
@@ -225,6 +311,7 @@ for (const key of Object.keys(labels)) {
 $("picker").onchange=()=>{location.hash=$("picker").value;};
 $("source").onchange=$("period").onchange=$("query").oninput=renderFeed;
 window.addEventListener("hashchange",selectModel);
+renderNav();
 selectModel();
 </script>
 </body>

@@ -23,16 +23,19 @@ def catalog(*rows):
 class Reviews(unittest.TestCase):
     def test_thresholds(self):
         for n, yes, label in [
-            (0, 0, "评价不足"), (4, 4, "评价不足"), (5, 4, "好评"),
-            (10, 8, "特别好评"), (10, 7, "多半好评"), (10, 4, "褒贬不一"),
-            (10, 2, "多半差评"), (5, 0, "差评"), (10, 1, "特别差评"),
-            (49, 49, "特别好评"), (50, 48, "好评如潮"), (100, 95, "好评如潮"),
-            (100, 94, "特别好评"), (50, 2, "差评如潮"), (100, 5, "特别差评"),
+            (0, 0, "评价不足"), (6, 4, "评价不足"), (29, 29, "评价不足"),
+            (30, 24, "初步 · 好评"), (30, 21, "初步 · 多半好评"),
+            (30, 12, "初步 · 褒贬不一"), (30, 6, "初步 · 多半差评"),
+            (30, 5, "初步 · 差评"), (99, 99, "初步 · 好评"),
+            (100, 80, "特别好评"), (100, 70, "多半好评"), (100, 40, "褒贬不一"),
+            (100, 20, "多半差评"), (100, 19, "特别差评"),
+            (499, 499, "特别好评"), (500, 475, "好评如潮"), (500, 474, "特别好评"),
+            (500, 24, "差评如潮"), (500, 25, "特别差评"),
         ]:
             with self.subTest(n=n, yes=yes):
                 stats = summarize([entry()] * yes + [entry(verdict="negative")] * (n-yes))
                 self.assertEqual(stats["label"], label)
-                self.assertEqual(stats["rate"], 100 * yes // n if n else None)
+                self.assertEqual(stats["rate"], 100 * yes // n if n >= 30 else None)
 
     def test_no_vote_and_window(self):
         extras = [entry(verdict="mixed"), entry(verdict="unverified")]
@@ -41,9 +44,19 @@ class Reviews(unittest.TestCase):
         model = prepare(catalog(entry(), entry(author="Bob", date="2026-12-21",
                                               url="https://linux.do/t/topic/123/2",
                                               verdict="negative")))["models"][0]
-        self.assertEqual(model["all"]["rate"], 50)
+        self.assertIsNone(model["all"]["rate"])
+        self.assertEqual(model["all"]["n"], 2)
         self.assertEqual(model["recent"]["n"], 1)
         self.assertTrue(model["reviews"][0]["recent"])
+
+    def test_official_weights_link_validation(self):
+        data = catalog(entry())
+        for invalid in ["../file", "org/../file", "org/x?ref=1", "https://untrusted.org", "a/.", ""]:
+            data["models"][0]["weights"] = invalid
+            with self.assertRaises(ValueError):
+                prepare(data)
+        data["models"][0]["weights"] = "Qwen/Qwen4-35B-A3B"
+        self.assertEqual(prepare(data)["models"][0]["weights"], "Qwen/Qwen4-35B-A3B")
 
     def test_bad_data_and_duplicates_fail_closed(self):
         for row in [entry(author=" "), entry(task=""), entry(date="2026-12-29"),

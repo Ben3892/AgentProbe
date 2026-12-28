@@ -5,7 +5,12 @@ const assert = require("node:assert/strict");
 const html = fs.readFileSync(__dirname + "/../web/reviews.html", "utf8");
 const elements = new Map();
 class Element {
+  value = "";
+  checked = false;
   set innerHTML(value) {
+    for (const match of (this.content || "").matchAll(/\bid="([^"]+)"/g)) {
+      elements.delete(match[1]);
+    }
     this.content = value;
     for (const match of value.matchAll(/\bid="([^"]+)"/g)) {
       elements.set(match[1], new Element());
@@ -21,7 +26,7 @@ const get = id => {
   assert.ok(elements.has(id), "missing element " + id);
   return elements.get(id);
 };
-const document = {getElementById:get, createElement:()=>new Element()};
+const document = {getElementById:id=>elements.get(id) || null, createElement:()=>new Element()};
 const location = {hash:"#unknown"};
 const window = {addEventListener(event, handler) { this[event] = handler; }};
 const ctx = vm.createContext({document, location, window});
@@ -33,9 +38,12 @@ for (const m of models) {
   location.hash = "#" + m.id;
   window.hashchange();
   assert.equal(get("picker").value, m.id);
+  assert.equal(get("weights").hidden, !m.weights);
+  if (m.weights) assert.equal(get("weights").href, "https://huggingface.co/" + m.weights);
+  else assert.equal(get("weights").href, undefined);
   assert.equal(count(), m.reviews.length);
   assert.ok(get("stats").innerHTML.includes(m.all.label));
-  if (!m.all.n && !m.recent.n) assert.doesNotMatch(get("stats").innerHTML, /\d%/);
+  if (m.all.n < 30) assert.doesNotMatch(get("stats").innerHTML, /\d%/);
   for (const r of m.reviews) assert.ok(get("feed").innerHTML.includes(r.url));
   for (const verdict of ["positive","negative","mixed","unverified"]) {
     get("btn-"+verdict).onclick();
@@ -58,4 +66,25 @@ for (const m of models) {
     assert.ok(count() > 0);
   }
 }
+get("modelSearch").value = "qwen4 35B";
+get("modelSearch").oninput();
+assert.match(get("nav").innerHTML, /Qwen4-35B-A3B/);
+assert.doesNotMatch(get("picker").innerHTML, /Opus/);
+get("modelSearch").value = "nothing-does-match";
+get("modelSearch").oninput();
+assert.equal(get("picker").disabled, true);
+get("modelSearch").value = "";
+get("weightOnly").checked = true;
+get("weightOnly").onchange();
+assert.equal((get("nav").innerHTML.match(/class="model"/g) || []).length, models.filter(m=>m.weights).length);
+location.hash = "#gpt-6-3-astra";
+window.hashchange();
+assert.equal(get("weightOnly").checked, false);
+assert.equal(get("picker").value, "gpt-6-3-astra");
+location.hash = "#glm-5-4";
+window.hashchange();
+assert.match(get("feed").innerHTML, /同帖对照 · 另 2 个版本/);
+assert.match(get("feed").innerHTML, /Kimi K3.1 Pro/);
+assert.match(get("feed").innerHTML, /DeepSeek V4.1 Flash 1017/);
+assert.doesNotMatch(get("feed").innerHTML, /DeepSeek V4.1 Flash 1214/);
 assert.equal(vm.runInContext('esc("<>&")',ctx),"&lt;&gt;&amp;");

@@ -113,35 +113,261 @@
       ]
     },
     {
-      "id": "grok-4-8",
-      "name": "Grok 4.8",
-      "brief": "目前收录的帖子都没能确认实际使用的是 4.8。先保留讨论，等有明确版本的使用反馈再计分。",
+      "id": "qwen4-35b-a3b",
+      "name": "Qwen4-35B-A3B",
+      "brief": "本地运行有人已经做出了能玩的小游戏。看速度时，别漏了量化方式、上下文和开工前读了多少文件。",
+      "weights": "Qwen/Qwen4-35B-A3B",
+      "reviews": [
+        {
+          "date": "2026-12-17",
+          "author": "ls2024",
+          "verdict": "negative",
+          "task": "云端 Q4 · 地图工具",
+          "url": "https://linux.do/t/topic/3380508/1",
+          "summary": "在多个绘图任务里发现模型反复翻阅同一份说明，有时要等到上下文很长才开始写代码。作者测试的是量化版本。",
+          "quote": "读过的还要读"
+        },
+        {
+          "date": "2026-12-11",
+          "author": "beibeizi",
+          "verdict": "mixed",
+          "task": "本地 IQ3 · 工程修改",
+          "url": "https://linux.do/t/topic/3340215/1",
+          "summary": "在 3080 上修改工程和做绘图任务，作者认可产物质量，虽然每秒生成约 70 至 80 个 token，单个问题经常仍要等二十多分钟。",
+          "quote": "但效率有点低"
+        },
+        {
+          "date": "2026-12-06",
+          "author": "uyf8",
+          "verdict": "mixed",
+          "task": "本地部署 · 前端游戏",
+          "url": "https://linux.do/t/topic/3309968/1",
+          "summary": "在 RTX 5080 上尝试五子棋和大富翁，前者界面尚可但对手偏弱，后者很快耗尽 32K 上下文。",
+          "quote": "本地模型已经能够干点活了"
+        },
+        {
+          "date": "2026-12-04",
+          "author": "iwyxdxl",
+          "verdict": "positive",
+          "task": "OpenCode · 笔记本 Q4",
+          "url": "https://linux.do/t/topic/3304211/1",
+          "summary": "在 RTX 4060 笔记本上做网页赛车，第一版地面闪烁、左右键反了，指出问题后第二轮修好。作者对本地跑出的效果满意。",
+          "quote": "提示后第二轮修好"
+        }
+      ]
+    },
+    {
+      "id": "claude-opus-5-5",
+      "name": "Claude Opus 5.5",
+      "brief": "个人网站翻新和创作是用户喜欢的场景。代码审查和自行切换工具也引发了争议。",
+      "reviews": [
+        {
+          "date": "2026-11-03",
+          "author": "unlinearity",
+          "verdict": "positive",
+          "task": "Claude Pro · 连续使用",
+          "url": "https://linux.do/t/topic/3116999/1",
+          "summary": "连续使用三周后，作者满意当时订阅的可用额度，每周都用到上限。",
+          "quote": "每周都蹬满"
+        },
+        {
+          "date": "2026-10-23",
+          "author": "ano",
+          "verdict": "negative",
+          "task": "分析与修改 · 交叉检查",
+          "url": "https://linux.do/t/topic/3063844/1",
+          "summary": "用官方订阅比较一个月，作者发现让 6.1 Sol Max 复核时，仍会指出多处分析或改动的问题。",
+          "quote": "挑出一大堆毛病"
+        },
+        {
+          "date": "2026-10-23",
+          "author": "mahaonan",
+          "verdict": "mixed",
+          "task": "视觉设计与后端",
+          "url": "https://linux.do/t/topic/3063844/4",
+          "summary": "更喜欢它提出的设计，对后端逻辑则更信任 GPT。"
+        },
+        {
+          "date": "2026-10-23",
+          "author": "Zulove",
+          "verdict": "negative",
+          "task": "编程 · 多模型复查",
+          "url": "https://linux.do/t/topic/3063844/6",
+          "summary": "同时订阅两家服务，作者表示经常得用 GPT 收拾 Opus 的实现。"
+        },
+        {
+          "date": "2026-10-22",
+          "author": "nelia",
+          "verdict": "negative",
+          "task": "工具选择与预算",
+          "url": "https://linux.do/t/topic/3061506/1",
+          "summary": "要求通过网页版协作，作者称模型遇到操作困难后自行改用 Codex，打乱了原本的额度安排。",
+          "quote": "擅自决定不用网页端了"
+        },
+        {
+          "date": "2026-09-28",
+          "author": "zgccrui",
+          "verdict": "positive",
+          "task": "个人网站 · 前端重做",
+          "url": "https://linux.do/t/topic/2963886/1",
+          "summary": "作者原有的个人网站是 Unity 导出的 WebGL 项目。使用 Opus 5.5 翻新后，贴出了新旧两版供对照。",
+          "quote": "前端性能又上了一个台阶"
+        }
+      ]
+    },
+    {
+      "id": "gemini-4-neon",
+      "name": "Gemini 4 Neon",
+      "brief": "有用户靠它发现了拖慢并发的锁，也有人遇到缓存问题时把排查转交给了别的模型。",
+      "reviews": [
+        {
+          "date": "2026-12-08",
+          "author": "user1006",
+          "verdict": "negative",
+          "task": "后端缓存 · 文档检查",
+          "url": "https://linux.do/t/topic/3320296/1",
+          "summary": "匹配问题耗时约五十分钟仍未解决，换到 6.2 Sol 后解决。文档也需要多次复查，作者后来换了主力。",
+          "quote": "50 分钟没解决"
+        },
+        {
+          "date": "2026-12-03",
+          "author": "Bug_Maker",
+          "verdict": "negative",
+          "task": "代码实现与提示词",
+          "url": "https://linux.do/t/topic/3295427/6",
+          "summary": "在讨论 Gemini 4 Neon 和 Carbon 的帖子里，这位用户觉得 Neon 直接写代码不够稳定，倾向让它写提示词，再交给 GPT 实现。",
+          "quote": "太不稳定了"
+        },
+        {
+          "date": "2026-11-27",
+          "author": "xsmingerfan",
+          "verdict": "positive",
+          "task": "多线程 · 性能排查",
+          "url": "https://linux.do/t/topic/3257286/1",
+          "summary": "作者说模型找出了限制多线程性能的锁，改完后项目加速约十倍。帖子没有提供可复现实验。",
+          "quote": "在某一个地方用到了锁"
+        },
+        {
+          "date": "2026-11-27",
+          "author": "ingram66",
+          "verdict": "positive",
+          "task": "Antigravity · 协作排错",
+          "url": "https://linux.do/t/topic/3259298/1",
+          "summary": "日常主力用 Neon，偶尔遇到它无法定位的问题，就交给 Codex 中的 Astra 继续排查。",
+          "quote": "平时用着很爽"
+        },
+        {
+          "date": "2026-11-19",
+          "author": "lindaniel",
+          "verdict": "mixed",
+          "task": "文字动效 · Extra",
+          "url": "https://linux.do/t/topic/3201498/1",
+          "summary": "在不含导出渲染的情况下约 16 分钟完成一段动画。作者认为用时比 Carbon 少，效果相近。",
+          "quote": "称不上惊艳但是还行"
+        }
+      ]
+    },
+    {
+      "id": "gpt-6-3-astra",
+      "name": "GPT-6.3 Astra",
+      "brief": "有人愿意把代码审查交给它，另一些人却在追问，改了一晚上究竟修好了什么。",
       "reviews": [
         {
           "date": "2026-12-27",
-          "author": "bill32026",
-          "verdict": "unverified",
-          "task": "上线讨论",
-          "url": "https://linux.do/t/topic/3436844/1",
-          "summary": "发帖询问本周是否会推出 4.8，没有提供使用记录。",
-          "quote": "今天是最后一天了吧？"
+          "author": "JLeeee",
+          "verdict": "positive",
+          "task": "Blender · 视频制作",
+          "url": "https://linux.do/t/topic/3440026/1",
+          "summary": "平时主要用编程代理，这次借助 Astra 和 Blender 完成了家庭纪念视频，对最终渲染效果很满意。",
+          "quote": "这种感觉真不一样"
         },
         {
-          "date": "2026-12-13",
-          "author": "alex3",
-          "verdict": "unverified",
-          "task": "DSH · 绘图",
-          "url": "https://linux.do/t/topic/3354018/1",
-          "summary": "通过 DeepSeek Harness 测 Grok Heavy 时，作者感觉这次画风变了，对结果评价一般，猜测可能碰到灰度更新。",
-          "quote": "这是grok-4.8开始灰度了？"
+          "date": "2026-12-15",
+          "author": "jaysherlock",
+          "verdict": "negative",
+          "task": "修复与验证",
+          "url": "https://linux.do/t/topic/3368514/1",
+          "summary": "开始时一个晚上能修多个紧急问题。后来修测一晚，追问修复证据时，作者觉得它只能明确证明版本号改对了。",
+          "quote": "只能证明他把版本号改对了"
         },
         {
-          "date": "2026-12-13",
-          "author": "ktlee",
-          "verdict": "unverified",
-          "task": "Grok Bot",
-          "url": "https://linux.do/t/topic/3354018/12",
-          "summary": "怀疑账号进入了灰度测试，自述与 4.6、4.7 相比体验差别不大。帖子没有给出明确的版本标识。"
+          "date": "2026-12-15",
+          "author": "weiweiwei",
+          "verdict": "mixed",
+          "task": "后端与 SQL",
+          "url": "https://linux.do/t/topic/3366778/1",
+          "summary": "认为模型考虑了并发、宕机和网络异常，但分支和 SQL 子查询太多，自己读起来很吃力，决定让它负责审查。",
+          "quote": "还是neon开发，astra审查适合我"
+        },
+        {
+          "date": "2026-12-15",
+          "author": "zsjl",
+          "verdict": "mixed",
+          "task": "通用知识与 3D",
+          "url": "https://linux.do/t/topic/3368141/1",
+          "summary": "常识要求高的任务改了七八轮也没完成，不过作者同时肯定了它做 3D 的能力。"
+        },
+        {
+          "date": "2026-12-14",
+          "author": "Sausik",
+          "verdict": "negative",
+          "task": "报告与网站发布",
+          "url": "https://linux.do/t/topic/3358789/1",
+          "summary": "读完项目和提交记录后，结题报告仍漏了不少功能。按作者叙述，纠正网站版本时又把未完成的改动发了出去。",
+          "quote": "一大堆功能漏了没写"
+        },
+        {
+          "date": "2026-12-14",
+          "author": "0all",
+          "verdict": "negative",
+          "task": "指令遵循 · 独立验收",
+          "url": "https://linux.do/t/topic/3358789/12",
+          "summary": "作者说项目规则未能阻止同类错误重现，增加不继承上下文的独立子代理做验收后略有改善，仍不满意。",
+          "quote": "才稍微好一点"
+        },
+        {
+          "date": "2026-12-12",
+          "author": "Silversun",
+          "verdict": "positive",
+          "task": "代码审查",
+          "url": "https://linux.do/t/topic/3350065/2",
+          "summary": "拿之前交给 6.2 Astra Max 的同类代码审查任务试了 6.3，感觉速度和准确性都不错。",
+          "quote": "又快又准"
+        },
+        {
+          "date": "2026-12-12",
+          "author": "lob",
+          "verdict": "mixed",
+          "task": "多项目开发 · Medium",
+          "url": "https://linux.do/t/topic/3349969/1",
+          "summary": "最初觉得改动快、额度耐用，十几个小时后在原帖更新，同一项目仅两个需求就消耗大量额度，还出现了基础设计错误。"
+        },
+        {
+          "date": "2026-12-12",
+          "author": "XuXing",
+          "verdict": "positive",
+          "task": "工程设计与编排",
+          "url": "https://linux.do/t/topic/3349821/1",
+          "summary": "初试时常要催它继续，交给另一模型编排后好转。后续更新明确肯定了它的工程设计、剧本创作和编码能力。",
+          "quote": "是我没有和 astra 对上频"
+        },
+        {
+          "date": "2026-12-12",
+          "author": "mumuhaha487",
+          "verdict": "positive",
+          "task": "前端与长任务",
+          "url": "https://linux.do/t/topic/3348071/1",
+          "summary": "认为它更能听懂需求，长任务也能持续推进。虽然花的时间更长，作者觉得值得，同时指出后半段动画较简单。",
+          "quote": "这个时间长是有回报的"
+        },
+        {
+          "date": "2026-12-12",
+          "author": "0xmatrix0",
+          "verdict": "positive",
+          "task": "多轮协作 · 意图理解",
+          "url": "https://linux.do/t/topic/3348071/3",
+          "summary": "和 Opus 5.5 对照后，作者更认可 6.3 Astra 对原始需求的理解，认为它能沿着用户的思路持续推进。",
+          "quote": "按照你的思路往前推进"
         }
       ]
     },
@@ -246,91 +472,58 @@
           "url": "https://linux.do/t/topic/3360963/5",
           "summary": "花了几元试跑个人项目，除了变快，暂时没感到其他明显变化。"
         }
-      ]
+      ],
+      "weights": "deepseek-ai/DeepSeek-V4.1-Flash-1214"
     },
     {
-      "id": "gpt-6-3-astra",
-      "name": "GPT-6.3 Astra",
-      "brief": "有人愿意把代码审查交给它，另一些人却在追问，改了一晚上究竟修好了什么。",
+      "id": "glm-5-4",
+      "name": "GLM-5.4",
+      "brief": "做雨夜庭院时，水洼和倒影都很细致，交互却有遗漏。还有用户在高峰时段碰到了并发限制。",
+      "weights": "zai-org/GLM-5.4",
       "reviews": [
         {
-          "date": "2026-12-27",
-          "author": "JLeeee",
+          "date": "2026-12-03",
+          "author": "liangdabiao",
           "verdict": "positive",
-          "task": "Blender · 视频制作",
-          "url": "https://linux.do/t/topic/3440026/1",
-          "summary": "平时主要用编程代理，这次借助 Astra 和 Blender 完成了家庭纪念视频，对最终渲染效果很满意。",
-          "quote": "这种感觉真不一样"
+          "task": "三维积木拼搭",
+          "url": "https://linux.do/t/topic/3297513/1",
+          "summary": "尝试逐步拼装复杂积木，作者对实用性满意，认为在这项任务上可以替代 Opus 5.5。",
+          "quote": "非常不错了"
         },
         {
-          "date": "2026-12-15",
-          "author": "jaysherlock",
+          "date": "2026-11-26",
+          "author": "luckystar",
+          "verdict": "positive",
+          "task": "SVG · 多档推理",
+          "url": "https://linux.do/t/topic/3246256/1",
+          "summary": "比较不同强度的绘图结果后，作者愿意在日常工作里用它替换 5.3，同时建议控制思考强度来节省额度。",
+          "quote": "可以完全替换5.3了"
+        },
+        {
+          "date": "2026-11-25",
+          "author": "jcc",
+          "verdict": "mixed",
+          "task": "复杂任务 · 时段差异",
+          "url": "https://linux.do/t/topic/3237857/1",
+          "summary": "认可复杂任务中的推理，夜间和清晨可接受，但白天的速度和单并发限制明显影响工作。",
+          "quote": "仅限半夜和早晨体验好"
+        },
+        {
+          "date": "2026-11-25",
+          "author": "IRIYAO",
           "verdict": "negative",
-          "task": "修复与验证",
-          "url": "https://linux.do/t/topic/3368514/1",
-          "summary": "开始时一个晚上能修多个紧急问题。后来修测一晚，追问修复证据时，作者觉得它只能明确证明版本号改对了。",
-          "quote": "只能证明他把版本号改对了"
+          "task": "Claude Code · 非编程任务",
+          "url": "https://linux.do/t/topic/3237857/5",
+          "summary": "作者在 Claude Code 和 WorkBuddy 上尝试非编程任务，两次体验都不满意，没有说明具体题目。"
         },
         {
-          "date": "2026-12-15",
-          "author": "weiweiwei",
+          "date": "2026-11-24",
+          "author": "ruojin",
           "verdict": "mixed",
-          "task": "后端与 SQL",
-          "url": "https://linux.do/t/topic/3366778/1",
-          "summary": "认为模型考虑了并发、宕机和网络异常，但分支和 SQL 子查询太多，自己读起来很吃力，决定让它负责审查。",
-          "quote": "还是neon开发，astra审查适合我"
-        },
-        {
-          "date": "2026-12-15",
-          "author": "zsjl",
-          "verdict": "mixed",
-          "task": "通用知识与 3D",
-          "url": "https://linux.do/t/topic/3368141/1",
-          "summary": "常识要求高的任务改了七八轮也没完成，不过作者同时肯定了它做 3D 的能力。"
-        },
-        {
-          "date": "2026-12-14",
-          "author": "Sausik",
-          "verdict": "negative",
-          "task": "报告与网站发布",
-          "url": "https://linux.do/t/topic/3358789/1",
-          "summary": "读完项目和提交记录后，结题报告仍漏了不少功能。按作者叙述，纠正网站版本时又把未完成的改动发了出去。",
-          "quote": "一大堆功能漏了没写"
-        },
-        {
-          "date": "2026-12-12",
-          "author": "Silversun",
-          "verdict": "positive",
-          "task": "代码审查",
-          "url": "https://linux.do/t/topic/3350065/2",
-          "summary": "拿之前交给 6.2 Astra Max 的同类代码审查任务试了 6.3，感觉速度和准确性都不错。",
-          "quote": "又快又准"
-        },
-        {
-          "date": "2026-12-12",
-          "author": "lob",
-          "verdict": "mixed",
-          "task": "多项目开发 · Medium",
-          "url": "https://linux.do/t/topic/3349969/1",
-          "summary": "最初觉得改动快、额度耐用，十几个小时后在原帖更新，同一项目仅两个需求就消耗大量额度，还出现了基础设计错误。"
-        },
-        {
-          "date": "2026-12-12",
-          "author": "XuXing",
-          "verdict": "positive",
-          "task": "工程设计与编排",
-          "url": "https://linux.do/t/topic/3349821/1",
-          "summary": "初试时常要催它继续，交给另一模型编排后好转。后续更新明确肯定了它的工程设计、剧本创作和编码能力。",
-          "quote": "是我没有和 astra 对上频"
-        },
-        {
-          "date": "2026-12-12",
-          "author": "mumuhaha487",
-          "verdict": "positive",
-          "task": "前端与长任务",
-          "url": "https://linux.do/t/topic/3348071/1",
-          "summary": "认为它更能听懂需求，长任务也能持续推进。虽然花的时间更长，作者觉得值得，同时指出后半段动画较简单。",
-          "quote": "这个时间长是有回报的"
+          "task": "ZCode Max · Three.js",
+          "url": "https://linux.do/t/topic/3231570/1",
+          "summary": "雨夜庭院场景做了 8 小时 12 分钟，中途断线六次。作者喜欢雨水和倒影的细节，但指出漏做移动控制、取景器有遮罩。",
+          "quote": "做得很细致"
         }
       ]
     },
@@ -416,6 +609,472 @@
           "url": "https://linux.do/t/topic/3296018/1",
           "summary": "对比了 MiniMax Code 与 API 直接生成同类 SVG，认为旧套餐消耗太快。作者记录的五小时额度用量分别约为 5% 和 18%。",
           "quote": "额度消耗好快"
+        }
+      ]
+    },
+    {
+      "id": "step-5",
+      "name": "Step-5",
+      "brief": "日常数据处理和小程序得到肯定。几位用户也记录了长任务进入重复循环的情况。",
+      "reviews": [
+        {
+          "date": "2026-12-23",
+          "author": "York_Ji",
+          "verdict": "mixed",
+          "task": "四种编程工具 · High",
+          "url": "https://linux.do/t/topic/3418112/1",
+          "summary": "作者喜欢它的前端排版，但依赖求解任务在四种工具中都没有完全通过。有一次调用工具 407 轮后仍没找到问题。"
+        },
+        {
+          "date": "2026-12-18",
+          "author": "Pontus",
+          "verdict": "mixed",
+          "task": "长任务 · 编程工具",
+          "url": "https://linux.do/t/topic/3385319/1",
+          "summary": "连续使用约 18 天后，作者喜欢它的速度，遇到长任务则倾向换工具、拆小需求，避免在 StepCode 或 WorkBuddy 中循环。",
+          "quote": "长任务首推cc或者codex"
+        },
+        {
+          "date": "2026-12-04",
+          "author": "jcc",
+          "verdict": "positive",
+          "task": "日常使用",
+          "url": "https://linux.do/t/topic/3287099/11",
+          "summary": "这位用户喜欢它的速度，在当时试过的几款国产模型中更愿意选它。",
+          "quote": "干活很快，很舒服"
+        },
+        {
+          "date": "2026-12-01",
+          "author": "Langanpaibian",
+          "verdict": "positive",
+          "task": "科研辅助 · 数据处理",
+          "url": "https://linux.do/t/topic/3283822/1",
+          "summary": "用来处理数据、写小程序和分派子任务，作者满意响应速度及订阅用量。绘图时仍看到局部动作错误。",
+          "quote": "子Agent用起来感觉又快又好"
+        }
+      ]
+    },
+    {
+      "id": "kimi-k3-1-pro",
+      "name": "Kimi K3.1 Pro",
+      "brief": "有人愿意让它持续改项目，也有人发现它完成了信息核查，却还在继续搜索。高速模式另有额度成本。",
+      "weights": "moonshotai/Kimi-K3.1-Pro",
+      "reviews": [
+        {
+          "date": "2026-12-10",
+          "author": "wejack959",
+          "verdict": "positive",
+          "task": "持续开发 · 多轮协作",
+          "url": "https://linux.do/t/topic/3333925/3",
+          "summary": "和 M4 一起用时，觉得 K3.1 Pro 相对稳，虽然速度偏慢，开发任务还是更常交给它。",
+          "quote": "用着相对稳一些"
+        },
+        {
+          "date": "2026-11-24",
+          "author": "ruojin",
+          "verdict": "positive",
+          "task": "Kimi Code Max · Three.js",
+          "url": "https://linux.do/t/topic/3231570/1",
+          "summary": "约二十分钟完成雨夜庭院。作者认为光照和风格控制不错，交互正常，指出屋檐附近一排水滴位置偏高。",
+          "quote": "光照自然"
+        },
+        {
+          "date": "2026-10-26",
+          "author": "chnaxoeng",
+          "verdict": "negative",
+          "task": "火山 Agent Plan · 信息核查",
+          "url": "https://linux.do/t/topic/3078914/1",
+          "summary": "作者在最低思考档做简单核查，关键问题解决后还会继续搜索多轮。最终回复很短，有些细节没有带回来。",
+          "quote": "只做最简单的信息核查也要执行非常多轮"
+        },
+        {
+          "date": "2026-10-23",
+          "author": "xiazhi88",
+          "verdict": "mixed",
+          "task": "订阅体验 · 高速模式",
+          "url": "https://linux.do/t/topic/3067215/2",
+          "summary": "起初觉得相似任务更省 token。跟帖补充，高速模式很流畅，但该用户的五小时额度不到两小时就耗尽了。",
+          "quote": "真的很舒服，很快"
+        }
+      ]
+    },
+    {
+      "id": "glm-5-3",
+      "name": "GLM-5.3",
+      "brief": "一次训练排障里，它找到了被其他模型漏掉的问题。日常改代码时，也有用户抱怨它没参考仓库里的同类实现。",
+      "weights": "zai-org/GLM-5.3",
+      "reviews": [
+        {
+          "date": "2026-10-05",
+          "author": "haneball",
+          "verdict": "negative",
+          "task": "项目维护",
+          "url": "https://linux.do/t/topic/2983953/1",
+          "summary": "作者说模型经常忽略项目中已有的类似功能，导致相同错误在开发时一再出现。",
+          "quote": "同一个坑经常踩个4、5次"
+        },
+        {
+          "date": "2026-08-28",
+          "author": "jcc",
+          "verdict": "positive",
+          "task": "后端开发 · 推理强度",
+          "url": "https://linux.do/t/topic/2823834/4",
+          "summary": "作者把它作为主力，偏好 High 档的执行速度。换到 Max 后，同一工作流等待更久。",
+          "quote": "没事别用max"
+        },
+        {
+          "date": "2026-08-28",
+          "author": "JasonJie2025",
+          "verdict": "unverified",
+          "task": "管理系统 · 混用 Flash",
+          "url": "https://linux.do/t/topic/2823834/1",
+          "summary": "在两三万行代码的项目上反复读文件，实际推进很少。作者混用了 5.3 和 5.3 Flash，无法单独归因。"
+        },
+        {
+          "date": "2026-08-21",
+          "author": "buchilajiao",
+          "verdict": "mixed",
+          "task": "Pro · 子代理并行",
+          "url": "https://linux.do/t/topic/2788587/2",
+          "summary": "日常使用较稳定，同时启动约五个子代理时遇到限速，也觉得额度偏少。",
+          "quote": "会遇到请求限速"
+        },
+        {
+          "date": "2026-08-21",
+          "author": "killermost",
+          "verdict": "positive",
+          "task": "ZCode · 日常编程",
+          "url": "https://linux.do/t/topic/2788587/5",
+          "summary": "在 ZCode 中使用后，认为已经够担任日常主力。原帖未说明任务类型。",
+          "quote": "当主力干活没问题"
+        },
+        {
+          "date": "2026-08-14",
+          "author": "zihuazheng",
+          "verdict": "positive",
+          "task": "多任务回归 · 训练排障",
+          "url": "https://linux.do/t/topic/2754572/1",
+          "summary": "用 Max 排查一个视觉回归模型的指标异常。约 40 分钟定位到一个关键问题，作者随后确认问题存在。",
+          "quote": "实测问题确实存在"
+        }
+      ]
+    },
+    {
+      "id": "deepseek-v4-1-flash-1017",
+      "name": "DeepSeek V4.1 Flash 1017",
+      "brief": "同一版本接入 Pi 和 Codex 的体验也有差异。这组记录专门保留 1017 版本的任务。",
+      "weights": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "reviews": [
+        {
+          "date": "2026-11-24",
+          "author": "ruojin",
+          "verdict": "mixed",
+          "task": "DSH High · Three.js",
+          "url": "https://linux.do/t/topic/3231570/1",
+          "summary": "57 分钟完成雨夜庭院，作者满意交互控制和自动旋转，但部分光源方向、涟漪及发光效果不自然。",
+          "quote": "控制器完美"
+        },
+        {
+          "date": "2026-10-20",
+          "author": "geekifan",
+          "verdict": "negative",
+          "task": "Pi · 仓库维护",
+          "url": "https://linux.do/t/topic/3051451/1",
+          "summary": "作者说模型有时会自行选择与仓库风格不符的改法。后续回帖补充，在 Pi 中需要反复强调自己的要求。",
+          "quote": "干活擅自主张"
+        },
+        {
+          "date": "2026-10-20",
+          "author": "mcxmve",
+          "verdict": "mixed",
+          "task": "Pi 与 Codex · 工具选择",
+          "url": "https://linux.do/t/topic/3051451/4",
+          "summary": "自述在两种工具中用过这版模型。对自己的工作流更推荐 Codex，没有给出统一计时或完成率。",
+          "quote": "我更推荐接codex里用"
+        },
+        {
+          "date": "2026-10-17",
+          "author": "failed-to-load",
+          "verdict": "mixed",
+          "task": "官方 API · Pi High",
+          "url": "https://linux.do/t/topic/3037338/1",
+          "summary": "作者觉得思考长度和 token 用量改善了，但不喜欢生成的 C++ 代码风格，对高难问题也有所保留。",
+          "quote": "代码可读性变差了"
+        }
+      ]
+    },
+    {
+      "id": "qwen3-8-27b",
+      "name": "Qwen3.8-27B",
+      "brief": "有用户把它放进长期运行的代码审查流程。也有用户在显存受限时尝试低比特量化，体验差异很大。",
+      "weights": "Qwen/Qwen3.8-27B",
+      "reviews": [
+        {
+          "date": "2026-09-14",
+          "author": "Eic",
+          "verdict": "positive",
+          "task": "本地 NVFP4 · 代码审查",
+          "url": "https://linux.do/t/topic/2901570/1",
+          "summary": "作者用 5090 在本地循环找问题、核实、修复和复查，最后交给另一个模型验收，愿意把不紧急的任务交给它。",
+          "quote": "简单来说是用时间换质量"
+        },
+        {
+          "date": "2026-09-10",
+          "author": "nasamio",
+          "verdict": "negative",
+          "task": "本地 3 比特量化",
+          "url": "https://linux.do/t/topic/2882919/2",
+          "summary": "受 4070 Super 显存限制，只尝试了 3 比特量化，效果让作者放弃了进一步测试。",
+          "quote": "没再测试了"
+        },
+        {
+          "date": "2026-09-10",
+          "author": "Wu_Li",
+          "verdict": "mixed",
+          "task": "本地推理 · 思考开关",
+          "url": "https://linux.do/t/topic/2882919/5",
+          "summary": "自行部署后对比两种模式，觉得关闭思考时表现差，开启后也只勉强能用。",
+          "quote": "勉强可用"
+        },
+        {
+          "date": "2026-09-01",
+          "author": "maybe_like",
+          "verdict": "positive",
+          "task": "本地开发 · 重建产物",
+          "url": "https://linux.do/t/topic/2840092/3",
+          "summary": "尝试让模型借助 Claude 的技能重建一份产物，反馈不错。没有给出部署细节或完整样例。"
+        }
+      ]
+    },
+    {
+      "id": "gpt-6-2-sol",
+      "name": "GPT-6.2 Sol",
+      "brief": "后端排障和审查文档有成功案例。也有用户反映，它给现有代码加了不少难以理解的逻辑。",
+      "reviews": [
+        {
+          "date": "2026-12-08",
+          "author": "user1006",
+          "verdict": "positive",
+          "task": "后端 · 缓存匹配",
+          "url": "https://linux.do/t/topic/3320296/1",
+          "summary": "作者说换成 6.2 Sol 后约半小时解决了缓存匹配问题。它还从另一模型写的开发文档里找出了遗漏。",
+          "quote": "主力换成了 6.2sol"
+        },
+        {
+          "date": "2026-12-01",
+          "author": "Galaxy_Hs",
+          "verdict": "negative",
+          "task": "维护现有代码",
+          "url": "https://linux.do/t/topic/3283127/1",
+          "summary": "在原有程序上改动后，作者发现逻辑更难追踪，有些改动运行不正常，还花了很久做与业务关系不大的测试。",
+          "quote": "理解他到底写了些什么东西非常困难"
+        },
+        {
+          "date": "2026-11-19",
+          "author": "KallkaGo",
+          "verdict": "negative",
+          "task": "Unity · 特效还原",
+          "url": "https://linux.do/t/topic/3206987/1",
+          "summary": "模型会主动寻找参考视频，作者认可这一点。但连续改几轮后多次停止推进，必须人工介入，前后耗时近一天。",
+          "quote": "需要人为介入"
+        },
+        {
+          "date": "2026-11-19",
+          "author": "iyu228318",
+          "verdict": "negative",
+          "task": "Codex · 版本切换",
+          "url": "https://linux.do/t/topic/3201241/2",
+          "summary": "从 6.1 切换后，用户感觉回答更短了，但模型主动执行任务的意愿也降低了。",
+          "quote": "不主动干活"
+        },
+        {
+          "date": "2026-11-19",
+          "author": "pino-w",
+          "verdict": "mixed",
+          "task": "Codex · 额度对比",
+          "url": "https://linux.do/t/topic/3201241/4",
+          "summary": "对比 6.1 Sol 后没有感受到明显的能力变化，套餐额度似乎能用更久一些。",
+          "quote": "可能相对耐用了一些"
+        }
+      ]
+    },
+    {
+      "id": "gpt-6-2-astra",
+      "name": "GPT-6.2 Astra",
+      "brief": "修一个小问题时，回复可以很干脆。分多轮补充计划时，有人碰到模型只执行最后追加的一项。",
+      "reviews": [
+        {
+          "date": "2026-12-01",
+          "author": "biu12138",
+          "verdict": "mixed",
+          "task": "Ultra · 方案设计",
+          "url": "https://linux.do/t/topic/3277314/1",
+          "summary": "作者认可方案严谨度，但觉得实现里有太多防御性代码，需要事后花时间整理。",
+          "quote": "在方案设计上我认为还是比较严谨的"
+        },
+        {
+          "date": "2026-11-27",
+          "author": "wlav",
+          "verdict": "mixed",
+          "task": "编程 · 方案约束",
+          "url": "https://linux.do/t/topic/3259298/3",
+          "summary": "作者认可推理能力，但开放式任务经常需要人先确定方向，明确交付方式甚至汇报格式后更顺手。",
+          "quote": "你需要给它具体方向"
+        },
+        {
+          "date": "2026-11-18",
+          "author": "measur",
+          "verdict": "positive",
+          "task": "盯盘程序 · 修复缺陷",
+          "url": "https://linux.do/t/topic/3199765/1",
+          "summary": "处理一个小问题时，作者觉得答复清楚简洁，没有遇到其他用户提到的表达问题。",
+          "quote": "没有废话，干净清楚"
+        },
+        {
+          "date": "2026-11-18",
+          "author": "luka2chat",
+          "verdict": "negative",
+          "task": "Ultra 加速 · 执行",
+          "url": "https://linux.do/t/topic/3197371/1",
+          "summary": "开到 Ultra 并启用加速后，仍要反复告诉模型下一步怎么做，作者后来切回 GPT-6 Astra。",
+          "quote": "不停的需要我介入"
+        },
+        {
+          "date": "2026-11-18",
+          "author": "cloudwide",
+          "verdict": "negative",
+          "task": "多轮计划 · 补充要求",
+          "url": "https://linux.do/t/topic/3197371/3",
+          "summary": "先做计划，后来补充了一项。真正执行时模型只处理新增的那项，原计划被漏掉。",
+          "quote": "只执行了plan增加的那一项"
+        }
+      ]
+    },
+    {
+      "id": "gpt-6-1-sol",
+      "name": "GPT-6.1 Sol",
+      "brief": "在 DSH 里负责规划和监督时，有用户喜欢它会细读子代理的消息。另一个 Rust 项目里，反复编译验证却拖慢了小改动。",
+      "reviews": [
+        {
+          "date": "2026-10-23",
+          "author": "Zulove",
+          "verdict": "positive",
+          "task": "多模型代码复查",
+          "url": "https://linux.do/t/topic/3063844/6",
+          "summary": "对照使用后，作者更信任 6.1 Sol 的实现，虽然防御性代码多，也常让它接手另一模型的产出。",
+          "quote": "确实没问题"
+        },
+        {
+          "date": "2026-10-16",
+          "author": "yixiaochuan",
+          "verdict": "positive",
+          "task": "Pi · 分支开发",
+          "url": "https://linux.do/t/topic/3035231/1",
+          "summary": "对一个分支任务的完成质量满意。虽然输出慢且遇到限流，需要换账号继续，作者仍认可工作效率。",
+          "quote": "完美完成任务"
+        },
+        {
+          "date": "2026-10-10",
+          "author": "lu2905363",
+          "verdict": "positive",
+          "task": "DSH · 多代理编排",
+          "url": "https://linux.do/t/topic/3004910/1",
+          "summary": "早期需要人纠正分工，之后作者发现模型会持续读 DeepSeek 子代理的中间消息，及时修正偏差，项目逐步推进。",
+          "quote": "不只是看最终报告"
+        },
+        {
+          "date": "2026-09-30",
+          "author": "huzz",
+          "verdict": "negative",
+          "task": "Rust UI · High Fast",
+          "url": "https://linux.do/t/topic/2971078/1",
+          "summary": "修改代码、编译、验证反复进行，作者说简单改动也要十几分钟，纯问答则较快。",
+          "quote": "最简单的也要十多分钟"
+        }
+      ]
+    },
+    {
+      "id": "gpt-6-astra",
+      "name": "GPT-6 Astra",
+      "brief": "老项目后端改造、前端重写和新项目设计都有记录。任务边界是否已经明确，影响了用户对它的选择。",
+      "reviews": [
+        {
+          "date": "2026-10-22",
+          "author": "zaizhi",
+          "verdict": "mixed",
+          "task": "Fast · 多端工作台",
+          "url": "https://linux.do/t/topic/3061440/1",
+          "summary": "在多端工作台上，作者表示四项大改动十五分钟做了三项，代价是二十分钟消耗约四成周额度。",
+          "quote": "干活也是确实快"
+        },
+        {
+          "date": "2026-09-09",
+          "author": "Zhuling",
+          "verdict": "positive",
+          "task": "既有项目 · 后端重构",
+          "url": "https://linux.do/t/topic/2879094/2",
+          "summary": "作者喜欢它在老项目上重构和添加功能的表现，觉得比上一代少了过度设计，对前端审美仍有保留。",
+          "quote": "没有5.6过度设计的毛病了"
+        },
+        {
+          "date": "2026-09-09",
+          "author": "Missaya",
+          "verdict": "mixed",
+          "task": "新项目 · Max 与 Xhigh",
+          "url": "https://linux.do/t/topic/2879094/4",
+          "summary": "设计新项目时仍观察到不合理的过度设计，作者觉得程度尚可接受，高要求项目仍建议人工审核。",
+          "quote": "仍然需要人工审核"
+        },
+        {
+          "date": "2026-09-05",
+          "author": "earun",
+          "verdict": "positive",
+          "task": "前端迁移",
+          "url": "https://linux.do/t/topic/2861140/7",
+          "summary": "这位用户用它重写了老项目的前端，表示能感到明显提升。",
+          "quote": "前端能力提升很大"
+        },
+        {
+          "date": "2026-09-05",
+          "author": "tohsakarat",
+          "verdict": "mixed",
+          "task": "架构分析与模块实现",
+          "url": "https://linux.do/t/topic/2857497/6",
+          "summary": "写边界都已明确的模块时，作者更喜欢 Sol 的速度。分析问题和给方案时则更认可 Astra。",
+          "quote": "给方案比sol强多了"
+        }
+      ]
+    },
+    {
+      "id": "grok-4-8",
+      "name": "Grok 4.8",
+      "brief": "目前收录的帖子都没能确认实际使用的是 4.8。先保留讨论，等有明确版本的使用反馈再计分。",
+      "reviews": [
+        {
+          "date": "2026-12-27",
+          "author": "bill32026",
+          "verdict": "unverified",
+          "task": "上线讨论",
+          "url": "https://linux.do/t/topic/3436844/1",
+          "summary": "发帖询问本周是否会推出 4.8，没有提供使用记录。",
+          "quote": "今天是最后一天了吧？"
+        },
+        {
+          "date": "2026-12-13",
+          "author": "alex3",
+          "verdict": "unverified",
+          "task": "DSH · 绘图",
+          "url": "https://linux.do/t/topic/3354018/1",
+          "summary": "通过 DeepSeek Harness 测 Grok Heavy 时，作者感觉这次画风变了，对结果评价一般，猜测可能碰到灰度更新。",
+          "quote": "这是grok-4.8开始灰度了？"
+        },
+        {
+          "date": "2026-12-13",
+          "author": "ktlee",
+          "verdict": "unverified",
+          "task": "Grok Bot",
+          "url": "https://linux.do/t/topic/3354018/12",
+          "summary": "怀疑账号进入了灰度测试，自述与 4.6、4.7 相比体验差别不大。帖子没有给出明确的版本标识。"
         }
       ]
     }
