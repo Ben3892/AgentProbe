@@ -3,29 +3,29 @@
   "day": "2026-12-28",
   "sources": {
     "GitHub Issues": {
-      "since": "2026-11-29",
+      "since": "2026-12-26",
       "queries": 18,
-      "scanned": 1070,
-      "matched": 244,
-      "capped": 18,
+      "scanned": 896,
+      "matched": 82,
+      "capped": 13,
       "errors": [],
       "status": "ok"
     },
     "GitHub Discussions": {
-      "since": "2026-11-29",
+      "since": "2026-12-26",
       "queries": 2,
       "scanned": 142,
-      "matched": 6,
+      "matched": 3,
       "capped": 3,
       "errors": [],
       "status": "ok"
     },
     "Hacker News": {
-      "since": "2026-11-29",
+      "since": "2026-12-26",
       "queries": 18,
-      "scanned": 1137,
-      "matched": 815,
-      "capped": 52,
+      "scanned": 220,
+      "matched": 98,
+      "capped": 0,
       "errors": [],
       "status": "ok"
     },
@@ -44,8 +44,8 @@
     "GitHub Discussions": "2026-12-28",
     "Hacker News": "2026-12-28"
   },
-  "added": 1061,
-  "duplicates": 4,
+  "added": 17,
+  "duplicates": 1,
   "excluded": 0,
   "rows": [
     {
@@ -17698,6 +17698,27 @@
       ]
     },
     {
+      "id": "1a819782975149b1d30d0033",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/68137#issuecomment-8094465095",
+      "day": "2026-12-26",
+      "account": "b1fd1e7c994304184005bc71",
+      "models": [
+        "gpt-6-2-sol",
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "bd535e613b60c386c63c7a6e",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
       "id": "be98eb3cf648b649ad6b40f3",
       "source": "GitHub",
       "url": "https://github.com/openai/codex/issues/69123#issuecomment-8086732814",
@@ -19492,6 +19513,24 @@
       ]
     },
     {
+      "id": "252e58e80793f4097b630c1a",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/70463#issuecomment-8115639004",
+      "day": "2026-12-27",
+      "account": "f8d730661cc44ca3a63d3942",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "a318cc128afb03102dfaca9a",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
       "id": "a38fb042fc13548033870617",
       "source": "GitHub",
       "url": "https://github.com/openai/codex/issues/70815#issuecomment-8118938334",
@@ -19545,6 +19584,187 @@
       "fingerprint": "f3a9019ab3edb92d1fb3410f",
       "first_hand": true,
       "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "9534e6c68f94760c4d1793c6",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71165",
+      "day": "2026-12-27",
+      "account": "b91c87dfb618435b369ff38c",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "b4b5589c1dc01bf244cd1f4f",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent",
+        "coding"
+      ]
+    },
+    {
+      "id": "7d732ec15b62868695da0fbe",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71165#issuecomment-8120198472",
+      "day": "2026-12-27",
+      "account": "b91c87dfb618435b369ff38c",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "10c5bc6148e7e7d62b5e162e",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "8c04e87851c88c9e9e49b5c7",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71165#issuecomment-8120460148",
+      "day": "2026-12-27",
+      "account": "b91c87dfb618435b369ff38c",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "6fd80e8c5953ba07f042aac0",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "d5be857b77cb6c9bf8502132",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71165#issuecomment-8120462037",
+      "day": "2026-12-27",
+      "account": "b91c87dfb618435b369ff38c",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "eaac7ebc3e73b2d679314143",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "01e9a4810af6381c9e79e420",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71165#issuecomment-8120942103",
+      "day": "2026-12-27",
+      "account": "05ac4eda17783c45b685d1f8",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "8cd4cadc878c2376606fa713",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent",
+        "coding"
+      ]
+    },
+    {
+      "id": "43aabe52c81b06183e6349b1",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71165#issuecomment-8121010166",
+      "day": "2026-12-27",
+      "account": "b91c87dfb618435b369ff38c",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "a551bfd53d6ebae63594eee1",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent",
+        "coding"
+      ]
+    },
+    {
+      "id": "a9d48cc5487241d68b4013da",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71180",
+      "day": "2026-12-27",
+      "account": "bf2d63aba5bf2e8eba572092",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "8f63e2e6a658e9c2a9a95c27",
+      "first_hand": false,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "f30b72f33d8780fa682bf97a",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71182",
+      "day": "2026-12-27",
+      "account": "643f0c21353424843e018bdf",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "ac94cc68b5b0dd01f1fa8f26",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "1851ac0ca46ebe59a342382b",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71182#issuecomment-8122816678",
+      "day": "2026-12-27",
+      "account": "cb7fdf0744904876e060fd18",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "95cc7dcbeacb57153a04c623",
+      "first_hand": true,
+      "service": false,
       "tags": [],
       "sentiment": "unknown",
       "tasks": []
@@ -20450,6 +20670,122 @@
       ]
     },
     {
+      "id": "e06295415dd5d4f585de8bb4",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71165#issuecomment-8148476152",
+      "day": "2026-12-28",
+      "account": "b1941b6fe1d51ba7d9860c51",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "e8e7441edc651d80f955c6bc",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent"
+      ]
+    },
+    {
+      "id": "62d4229ba4b93e74690ec381",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71180#issuecomment-8148459668",
+      "day": "2026-12-28",
+      "account": "b1941b6fe1d51ba7d9860c51",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "d78f34039ef14db15c312648",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "091d96bdc621d30cf6aae121",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71182#issuecomment-8148472025",
+      "day": "2026-12-28",
+      "account": "b1941b6fe1d51ba7d9860c51",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "523c381ad1e02ec6c07b897c",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "e67da4adfcdf9fec8e6a0e71",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71326",
+      "day": "2026-12-28",
+      "account": "a7042442496af5b537f2c2b8",
+      "models": [
+        "gpt-6-2-astra"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "2c36a8e49f2475161b66d65f",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "a4b4745930a5f0d7405edb1b",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71333",
+      "day": "2026-12-28",
+      "account": "d00aff036b8c2758e02aa828",
+      "models": [
+        "gpt-6-2-sol"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "23db18334f1b600729d996e8",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "18569e11e4bb284f474f6e11",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71333#issuecomment-8148462951",
+      "day": "2026-12-28",
+      "account": "b1941b6fe1d51ba7d9860c51",
+      "models": [
+        "gpt-6-2-sol"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "a2c6ce8eb38322cc3c6cd2c1",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
       "id": "d624652d0b910b3ef55d7d08",
       "source": "GitHub",
       "url": "https://github.com/openai/codex/issues/71350",
@@ -20801,5 +21137,47 @@
         "coding"
       ]
     }
-  ]
+  ],
+  "checks": {
+    "a93033e93b08a858870f0203": "matched",
+    "e3a81e682d4c983b0c596947": "matched",
+    "e9018de62fb0ec014337ae8c": "matched",
+    "b07af35e52e4c4f9b6be8b4a": "matched",
+    "ae4089544aeda627296d37cd": "matched",
+    "8cd826de425ac5ad2fdf6110": "matched",
+    "500bd1ad942e277dcb27356e": "matched",
+    "19b724eaca795bc8337d539b": "matched",
+    "f1562dc77672cb9cf0f3bad6": "matched",
+    "d2017438022589d599ec9232": "matched",
+    "bb56c71fa45604279d50d5a4": "matched",
+    "b4fd6b894f00582a07c5635b": "matched",
+    "723f95da939c47b838a0147b": "matched",
+    "18f22418283ca9b55e47016c": "matched",
+    "13532cf5f715c82cdd2873f0": "matched",
+    "9b4b840053291afb663599cb": "matched",
+    "85a3a2e91867e1f1e225abec": "matched",
+    "6b57b5d934c114f59f8253e4": "matched",
+    "9add81a8062c9fb8e59f3680": "matched",
+    "50b828667d271484ab314726": "matched",
+    "c692e3cda6fea78eeb9e31d0": "matched",
+    "91e9ba1742282452f5f2012a": "matched",
+    "54e8fe4d2b67e3300a794cea": "matched",
+    "d1ee4dc92878cff606213cb2": "matched",
+    "b5a0862787ba22c9f1f4dce5": "matched",
+    "161254261d48cf84ee60e513": "matched",
+    "f89fc8af453660b0c2885da3": "matched",
+    "d8d770eb14cdb987301e86e6": "matched",
+    "1db12a9b90b4626976c4a48d": "matched",
+    "09e3751afc4c62958c70f459": "matched",
+    "cded2789ccd2d85a9b4eede3": "matched",
+    "99aa3e34ddb900e5c6e42e60": "matched",
+    "e750d623b7c9f18b2c27a854": "matched",
+    "5be4b2812064641e81313cc5": "matched",
+    "2968300449c12e910b9cf897": "matched",
+    "58b259fba7e3346ac1cbb636": "matched",
+    "72240dd11b5f332c9dd555d5": "matched",
+    "164910390293c2ecefd02d3c": "matched",
+    "add236caf2ea79e5cc6936a6": "matched",
+    "e33628393c2433e65484e61d": "matched"
+  }
 }

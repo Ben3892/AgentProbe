@@ -25,7 +25,7 @@
 
 ## 本周所有候选组的任务标签
 
-coding 183 · agent 104 · research 38 · design 21
+coding 191 · agent 107 · research 38 · design 21
 
 ## 本周所有候选组的行为标签
 
