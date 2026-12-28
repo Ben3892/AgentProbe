@@ -38,7 +38,7 @@ aside details[open]{overflow:auto;min-height:155px}
 #titleRow{flex-wrap:wrap;gap:8px}
 #titleRow a[hidden]{display:none}
 .model small{font-size:12px}
-.model .tally{font-size:13px}
+.model .tally{display:inline-flex;gap:10px;white-space:nowrap;font-size:13px}
 .compare{margin-top:12px}
 .compare summary{color:var(--blue)}
 .compare a{font-weight:600}
@@ -54,7 +54,7 @@ aside details[open]{overflow:auto;min-height:155px}
 .model{display:block;text-align:left;background:var(--panel);padding:10px 12px;border:1px solid #273b4c;border-left:3px solid transparent;transition:background .15s}
 .model:hover{background:#243f53;text-decoration:none}
 .model[aria-current]{background:linear-gradient(105deg,#24516d,#1d374a);border-color:#41617a;border-left-color:var(--blue)}
-.model b{display:block;color:var(--ink);font-size:15px;line-height:1.4;margin-bottom:5px}
+.model > b{display:block;color:var(--ink);font-size:15px;line-height:1.4;margin-bottom:5px}
 .model .row{font-size:14px}.model small{color:#b4c9da}
 .bar{height:5px;display:flex;gap:2px;margin-top:10px;overflow:hidden;border-radius:2px;background:#344757}
 .bar i{display:block}.bar .yes{background:var(--blue)}.bar .no{background:var(--warm)}
@@ -197,6 +197,13 @@ function renderNav() {
       <b>${esc(m.name)}${m.weights?'<span class="badge">权重</span>':""}</b>
       <div class="row">${score}<small>${m.reviews.length} 条</small></div></a>`;
   }).join("");
+  revealModel();
+}
+function revealModel() {
+  const active=$("link-"+model.id);
+  const nav=$("nav");
+  if (active && (active.offsetTop < nav.scrollTop || active.offsetTop+active.offsetHeight > nav.scrollTop+nav.clientHeight))
+    nav.scrollTop = active.offsetTop - nav.clientHeight/2;
 }
 $("modelSearch").oninput = $("weightOnly").onchange = renderNav;
 $("modelSearch").onkeydown = e => {
@@ -288,10 +295,7 @@ function selectModel() {
   $("weights").hidden=!model.weights;
   if (model.weights) $("weights").href="https://huggingface.co/"+model.weights;
   else $("weights").removeAttribute("href");
-  const active=$("link-"+model.id);
-  const nav=$("nav");
-  if (active.offsetTop < nav.scrollTop || active.offsetTop+active.offsetHeight > nav.scrollTop+nav.clientHeight)
-    nav.scrollTop = active.offsetTop - nav.clientHeight/2;
+  revealModel();
   document.title=model.name+" · 模型口碑 · AgentProbe";
   $("name").textContent=model.name;
   $("brief").textContent=model.brief;
