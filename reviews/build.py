@@ -1,0 +1,154 @@
+"""Build the community catalog separately from AgentProbe trace scores."""
+import json
+import re
+from collections import Counter
+from datetime import date, timedelta
+from pathlib import Path
+
+SITE = "https://ben3892.github.io/agentprobe/reviews/"
+LABELS = {"positive": "好评", "negative": "差评", "mixed": "有褒有贬", "unverified": "版本待核"}
+RULES = (
+    "每个平台的同一账号对同一版本只收一条，合并追评。好评率为好评数除以好评与差评之和，"
+    "百分比向下取整。有褒有贬、版本待核的记录只展示。近 7 天含快照当天，按原帖日期统计。"
+    "计分不足 5 条显示「评价不足」。80% 起为好评，70% 起为多半好评，40% 起为褒贬不一，"
+    "20% 起为多半差评，其余为差评。至少 10 条且达到 80% 或低于 20% 时分别为特别好评、特别差评。"
+    "至少 50 条且达到 95% 或低于 5% 时分别为好评如潮、差评如潮。"
+)
+NOTE = ("人工选取 LINUX DO 和 Reddit 的公开帖子，按作者对该次体验的态度标注。"
+        "样本包含工具、服务渠道和订阅额度的影响，不能代表全站用户或模型能力排名。")
+START, END = "<!-- reviews:start -->", "<!-- reviews:end -->"
+
+
+def summarize(rows):
+    counts = Counter(row["verdict"] for row in rows)
+    n = counts["positive"] + counts["negative"]
+    rate = counts["positive"] * 100 // n if n else None
+    if n < 5:
+        label = "评价不足"
+    elif n >= 50 and rate >= 95:
+        label = "好评如潮"
+    elif rate >= 80:
+        label = "特别好评" if n >= 10 else "好评"
+    elif rate >= 70:
+        label = "多半好评"
+    elif rate >= 40:
+        label = "褒贬不一"
+    elif rate >= 20:
+        label = "多半差评"
+    elif n >= 50 and rate < 5:
+        label = "差评如潮"
+    else:
+        label = "特别差评" if n >= 10 else "差评"
+    return dict(label=label, n=n, rate=rate, **{key: counts[key] for key in LABELS})
+
+
+def source(url):
+    if re.fullmatch(r"https://linux\.do/t/topic/[1-9]\d*/[1-9]\d*", url):
+        return "LINUX DO"
+    if re.fullmatch(r"https://www\.reddit\.com/r/[\w-]+/comments/[a-z0-9]+/[\w-]+/(?:[a-z0-9]+/)?", url):
+        return "Reddit"
+    raise ValueError(f"Expected a direct forum URL: {url}")
+
+
+def require_text(record, keys):
+    for key in keys:
+        value = record.get(key)
+        if not isinstance(value, str) or not value or value != value.strip() or len(value.splitlines()) != 1:
+            raise ValueError(f"Missing or invalid {key}: {value!r}")
+
+
+def prepare(data):
+    """Reject duplicates instead of silently choosing a vote."""
+    snapshot = date.fromisoformat(data["as_of"])
+    start = (snapshot - timedelta(days=6)).isoformat()
+    models, ids, names = [], set(), set()
+    for model in data["models"]:
+        require_text(model, ("id", "name", "brief"))
+        key = model["id"]
+        if (not re.fullmatch("[a-z0-9]+(-[a-z0-9]+)*", key)
+                or key in ids or model["name"].casefold() in names):
+            raise ValueError(f"Invalid or duplicate model: {key}")
+        ids.add(key)
+        names.add(model["name"].casefold())
+        rows, accounts, floors = [], set(), set()
+        for row in model["reviews"]:
+            require_text(row, ("date", "author", "verdict", "task", "url", "summary"))
+            day = date.fromisoformat(row["date"])
+            if day > snapshot or day.isoformat() != row["date"] or row["verdict"] not in LABELS:
+                raise ValueError(f"Invalid date or verdict: {row}")
+            if "quote" in row:
+                require_text(row, ("quote",))
+            platform = source(row["url"])
+            account = (platform, row["author"].casefold())
+            if account in accounts or (platform == "LINUX DO" and row["url"] in floors):
+                raise ValueError(f"Merge duplicate reviews for {key}: {row['url']}")
+            accounts.add(account)
+            floors.add(row["url"])
+            rows.append(dict(row, platform=platform, recent=row["date"] >= start))
+        rows.sort(key=lambda r: r["date"], reverse=True)
+        models.append(dict(model, reviews=rows, all=summarize(rows),
+                           recent=summarize(r for r in rows if r["recent"])))
+    if not models:
+        raise ValueError("No models in catalog")
+    return dict(models=models, as_of=snapshot.isoformat(), start=start, labels=LABELS,
+                rules=RULES, note=NOTE)
+
+
+def md(text):
+    return re.sub(r"([\\\[\]_*`<>|])", r"\\\1", text)
+
+
+def summary_table(data):
+    lines = ["| 模型 | 总体评价 | 好评率 | 好评 / 差评 | 未计分 | 近 7 天评价 |",
+             "|---|---|---:|---:|---:|---|"]
+    for model in data["models"]:
+        stats = model["all"]
+        rate = "—" if stats["rate"] is None else f"{stats['rate']}%"
+        lines.append(f"| [{md(model['name'])}]({SITE}#{model['id']}) | **{stats['label']}** "
+                     f"| {rate} | {stats['positive']} / {stats['negative']} "
+                     f"| {len(model['reviews'])-stats['n']} | {model['recent']['label']} |")
+    return "\n".join(lines)
+
+
+def markdown(data):
+    blocks = ["# 模型口碑 · 社区评论", f"[交互筛选]({SITE}) · [原始数据](catalog.json) · "
+              f"[返回 AgentProbe](../README.md) · 快照 {data['as_of']}",
+              NOTE, summary_table(data), "## 怎么读这些评价", RULES,
+              "这是 AgentProbe 的小样本分级。帖子标题和正文用于识别版本，未独立核验后端路由。"
+              "论坛点赞、跑分和本站脚本回放不计入。引号内保留原文，其他内容是中文转述。"
+              "链接指向论坛楼层或 Reddit 讨论串，可按账号查找回复。"]
+    for model in data["models"]:
+        blocks.extend(["## " + md(model["name"]), md(model["brief"])])
+        for row in model["reviews"]:
+            platform = row["platform"]
+            if platform == "LINUX DO":
+                platform += " #" + row["url"].split("/")[-1]
+            blocks.append(f"**{LABELS[row['verdict']]} · {md(row['task'])}**\n"
+                          f"[{md(row['author'])} · {platform}]({row['url']}) · {row['date']}")
+            if "quote" in row:
+                blocks.append(f"> 「{md(row['quote'])}」")
+            blocks.append(md(row["summary"]))
+    blocks.extend(["## 更新方法", "编辑 [catalog.json](catalog.json) 的快照日期、模型简介和评论。"
+                   "每条都应有作者、发帖日期、任务、原帖链接、转述和倾向，可选一小段原文。"
+                   "以具体使用经历为主，保留反例和后续更正。正负倾向用 `positive`、`negative`，"
+                   "难以归类用 `mixed`，版本不确定用 `unverified`。",
+                   "在仓库根目录运行 `python3 build.py` 更新两个 README 和 [独立网页](../web/reviews.html)，"
+                   "再运行 `python3 -m unittest`。发布时将该 HTML 同步至个人站的 `agentprobe/reviews/index.html`。"])
+    return "\n\n".join(blocks) + "\n"
+
+
+def build(root: Path):
+    folder = root / "reviews"
+    data = prepare(json.loads((folder / "catalog.json").read_text(encoding="utf8")))
+    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
+    template = (root / "web/reviews.template.html").read_text(encoding="utf8")
+    readme = (root / "README.md").read_text(encoding="utf8")
+    if (template.count("__CATALOG__") != 1 or readme.count(START) != 1
+            or readme.count(END) != 1 or readme.index(END) < readme.index(START)):
+        raise ValueError("Missing or duplicate build markers")
+    intro = (f"\n快照 {data['as_of']} · [浏览评论与原帖](reviews/) · "
+             f"[在线筛选]({SITE}) · [离线页面](web/reviews.html)\n\n{NOTE}\n\n")
+    updated = readme.partition(START)[0] + START + intro + summary_table(data) + "\n" + END + readme.partition(END)[2]
+    (root / "web/reviews.html").write_text(template.replace("__CATALOG__", payload), encoding="utf8")
+    (folder / "README.md").write_text(markdown(data), encoding="utf8")
+    (root / "README.md").write_text(updated, encoding="utf8")

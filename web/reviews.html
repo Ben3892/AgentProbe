@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>模型口碑 · AgentProbe</title>
+<style>
+:root{--bg:#101923;--line:#2a4051;--ink:#edf5fa;--muted:#a4bacb;--blue:#74caff;--warm:#ff9879;--gold:#ebc382;--panel:#182939;--soft:#233b4e}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse 960px 470px at 68% 2%,#1c4055,transparent),var(--bg);color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums;min-height:100vh}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+button,select,input{color:inherit;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:5px;background:#101f2b;padding:7px 11px}
+button,select,summary{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:hover,select:hover{background:#29475d}
+h1,h2,h3,p,blockquote{margin:0}small,.muted{color:var(--muted);font-size:13px}
+.wrap{width:min(1190px,92%);margin:auto}
+header{background:#0d151fe6;border-bottom:1px solid var(--line)}
+.top,.row,.who,.brand,.controls,.tags{display:flex;align-items:center;gap:12px}
+.top,.row{justify-content:space-between}
+.top{min-height:62px}.top a{color:#c8d8e6;font-size:14px}
+.brand{letter-spacing:.02em;font-size:19px;font-weight:700}.brand svg{color:var(--blue)}
+.intro{margin:27px 0 24px;gap:20px}
+h1{font-size:clamp(26px,3vw,34px);line-height:1.45}.intro p{color:var(--muted);margin-top:3px;font-size:14px}
+.stamp{color:#c0d5e4;font-size:13px;text-align:right}
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;align-items:start}
+aside{position:sticky;top:18px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.12em;color:var(--muted);padding:0 0 11px}
+#nav{display:grid;gap:7px}
+.model{display:block;text-align:left;background:var(--panel);padding:14px 16px 15px;border:1px solid #273b4c;border-left:3px solid transparent;transition:background .15s}
+.model:hover{background:#243f53;text-decoration:none}
+.model[aria-current]{background:linear-gradient(105deg,#24516d,#1d374a);border-color:#41617a;border-left-color:var(--blue)}
+.model b{display:block;color:var(--ink);font-size:15px;line-height:1.4;margin-bottom:5px}
+.model .row{font-size:14px}.model small{color:#b4c9da}
+.bar{height:5px;display:flex;gap:2px;margin-top:10px;overflow:hidden;border-radius:2px;background:#344757}
+.bar i{display:block}.bar .yes{background:var(--blue)}.bar .no{background:var(--warm)}
+.positive{color:var(--blue)}.negative{color:var(--warm)}.mixed{color:var(--gold)}.unverified{color:#b4c4d0}
+details{background:#142332;border:1px solid var(--line);font-size:13px;border-radius:5px;color:var(--muted);margin-top:14px}
+summary{padding:10px 14px;color:#c9deef}details p{padding:0 14px 14px}
+#picker{display:none}
+.hero{padding:23px 26px 19px;border:1px solid #385870;border-radius:8px;position:relative;overflow:hidden;background:linear-gradient(112deg,#223e53,#193246 72%,#20455b)}
+.hero:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 10px,#78caff0c 10px 11px);mask-image:linear-gradient(90deg,transparent 47%,black);pointer-events:none}
+h2{font-size:clamp(23px,3vw,30px);letter-spacing:-.025em;line-height:1.25}
+#brief{font-size:15px;margin-top:8px;color:#ccdfeb}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin:20px 0 13px}
+.stats section+section{border-left:1px solid #446075;padding-left:28px}
+.stats .row{gap:5px}.stats strong{font-size:23px;line-height:1.4}.stats .bar{height:8px;margin:8px 0}
+.stats small{color:#bed0dc}.stats .period{color:#d4e7f5;font-weight:500;font-size:14px;margin-bottom:6px}
+.stats .rate{font-size:22px;font-weight:600}.stats .rate small{font-weight:400;font-size:13px;margin-right:7px}
+#footnote{font-size:13px;color:#c4d7e5;border-top:1px solid #3b586c;padding-top:12px}
+.controls{justify-content:space-between;flex-wrap:wrap;margin:24px 0 12px;gap:10px}
+h3{font-size:19px}.controls .who{flex-wrap:wrap;gap:8px}
+#query{width:196px;min-width:0}input::placeholder{color:#9eb3c3}
+.tags{flex-wrap:wrap;gap:6px}.tags button{color:#c1d5e4;font-size:13px;padding:5px 11px}
+.tags button[aria-pressed=true]{background:#306183;color:#fff;border-color:#4b86a9}
+#status{font-size:13px;color:var(--muted);margin:11px 0}
+article{margin-bottom:12px;border-radius:6px;background:#192a39;overflow:hidden;border:1px solid #253b4c}
+article .head{background:#203647;display:flex;padding:11px 16px;align-items:center;gap:12px}
+.vote{display:inline-flex;align-items:center;gap:8px;font-weight:650;font-size:15px;white-space:nowrap}
+.vote svg{width:21px;height:21px;fill:currentColor}.negative svg{transform:rotate(180deg)}
+.task{font-size:14px;color:#d0deea;line-height:1.45;overflow-wrap:anywhere;border-left:1px solid #486173;padding-left:12px}
+.head a{margin-left:auto;font-size:13px;white-space:nowrap}
+.body{padding:15px 18px}.body p{color:#d1e0ea;overflow-wrap:anywhere}
+blockquote{font-size:17px;font-weight:600;margin-bottom:6px;overflow-wrap:anywhere}
+.meta{font-size:13px;margin-top:14px;color:var(--muted);gap:7px 12px;display:flex;flex-wrap:wrap;align-items:center}
+.meta b{color:#bde1fc;overflow-wrap:anywhere}.meta span:last-child{margin-left:auto}
+.empty{text-align:center;padding:36px 12px;background:var(--panel);border-radius:6px}
+.empty button{margin-top:12px;color:var(--blue)}
+footer{margin:24px 0;padding:18px 0;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+@media(max-width:980px){
+.layout{grid-template-columns:228px minmax(0,1fr);gap:15px}.hero{padding:18px}
+.stats{gap:16px}.stats section+section{padding-left:16px}.stats .rate small{display:none}
+.model{padding:12px}.stats strong,.stats .rate{font-size:20px}
+}
+@media(max-width:800px){
+.layout{display:block}aside{position:static;margin-bottom:14px}
+#nav,aside .eyebrow{display:none}#picker{display:block;width:100%;font-size:16px;min-height:44px}
+details{margin-top:8px}.top{min-height:54px}.intro{margin:20px 0 16px}
+.stamp{font-size:12px}.controls .who{flex:1;justify-content:flex-end}
+}
+@media(max-width:580px){
+.intro{display:block}.stamp{margin-top:6px;text-align:left}
+.hero{padding:16px}#brief{font-size:14px}.stats{display:block;margin-top:16px}
+.stats section+section{border-left:0;border-top:1px solid #3b586c;padding:10px 0 0;margin-top:10px}
+.stats .rate small{display:inline}.stats .period{margin:0}
+.stats .bar{margin:4px 0}.tags{gap:5px}.tags button{padding:6px 9px}
+.controls{margin-top:18px}.controls .who{flex-basis:100%;display:grid;grid-template-columns:1fr 1fr}
+#query{grid-column:span 2;width:100%}.controls select{min-width:0}
+input,select{font-size:16px}article .head{padding:10px 12px;gap:8px}.vote{gap:5px;font-size:14px}.task{font-size:13px;padding-left:8px}
+.body{padding:13px}.meta{font-size:12px}.meta span:last-child{margin-left:0}
+blockquote{font-size:16px}.top a{font-size:13px}.brand{font-size:17px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+<div class="brand"><svg width="29" height="29" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M3 23 13 5h4l10 18h-6l-6-11-6 11Z"/><path d="M12 24h6"/></svg>AgentProbe</div>
+<a href="https://github.com/Ben3892/AgentProbe/tree/main/reviews">数据与原帖 ↗</a>
+</div></header>
+<main class="wrap">
+<div class="intro row"><div><h1>模型口碑</h1><p>从社区用户的实际任务，看看他们喜欢什么、又遇到了什么问题。</p></div><div class="stamp" id="stamp"></div></div>
+<noscript>此页需要 JavaScript。<a href="https://github.com/Ben3892/AgentProbe/tree/main/reviews">阅读纯文本版和原帖</a></noscript>
+<div class="layout">
+<aside>
+<div class="eyebrow">选择模型</div>
+<nav id="nav" aria-label="模型列表"></nav>
+<select id="picker" aria-label="选择模型"></select>
+<details><summary>好评率怎么算？</summary><p id="note"></p><p id="rules"></p></details>
+</aside>
+<div>
+<section class="hero" aria-labelledby="name">
+<h2 id="name"></h2><p id="brief"></p>
+<div class="stats" id="stats"></div>
+<div id="footnote"></div>
+</section>
+<section aria-labelledby="reviewsHeading">
+<div class="controls"><h3 id="reviewsHeading">社区评论</h3>
+<div class="who">
+<input type="search" id="query" placeholder="搜索任务、评论或作者" aria-label="搜索当前模型的评论">
+<select id="source" aria-label="评论来源"><option value="">全部来源</option><option>LINUX DO</option><option>Reddit</option></select>
+<select id="period" aria-label="评论时间范围"><option value="all">全部时间</option><option value="recent">近 7 天</option></select>
+</div></div>
+<div id="filters" class="tags" role="group" aria-label="评论倾向"></div>
+<p id="status" role="status"></p>
+<div id="feed"></div>
+</section>
+</div></div>
+<footer>AgentProbe · 社区口碑独立于<a href="https://ben3892.github.io/agentprobe/">行为回放</a>。论坛点赞和脚本演示均不计分。</footer>
+</main>
+<script>
+"use strict";
+const data = {"models":[{"id":"kimi-k3-2-flash","name":"Kimi K3.2 Flash","brief":"有人用半小时做出了可玩的射击游戏，也有人等了近 46 分钟，只为了一个红绿灯。","reviews":[{"date":"2026-12-28","author":"palmer67","verdict":"unverified","task":"WorkBuddy · 小任务","url":"https://linux.do/t/topic/3441528/3","summary":"作者说小任务约五分钟能完成，对效果也满意。原帖只写了 K3.2，未注明 Flash，留作线索。","platform":"LINUX DO","recent":true},{"date":"2026-12-26","author":"Toad__Sage__","verdict":"positive","task":"编程与数学学习","url":"https://www.reddit.com/r/kimi/comments/1yu03oh/anyone_else_finding_32_flash_as_capable_as_31_pro/","summary":"在自己写程序和学数学时，感觉效果与 K3.1 Pro 相当，但响应快了许多。","quote":"As good as k3.1 pro and a lot faster.","platform":"Reddit","recent":true},{"date":"2026-12-25","author":"Kar_tolina","verdict":"positive","task":"CSV 仪表盘","url":"https://www.reddit.com/r/opencode/comments/1ytfilb/kimi_k32_flash_vs_hy41_flash_vs_deepseek_v41/","summary":"同一份需求下，Kimi 用了 8 分 12 秒。作者喜欢它的图表定制选项，还发现它主动加了跨维度联动筛选。","quote":"Kimi is strong at data visualization.","platform":"Reddit","recent":true},{"date":"2026-12-25","author":"mi_tu","verdict":"positive","task":"个人 Agent","url":"https://linux.do/t/topic/3424543/35","summary":"为资料需要留在境内的个人项目接入 K3.2 Flash 后，觉得用起来顺手，工作效率也比自己用 1214 时高。","quote":"用着很舒服的模型","platform":"LINUX DO","recent":true},{"date":"2026-12-25","author":"dhstay","verdict":"positive","task":"科学知识问答","url":"https://linux.do/t/topic/3424543/33","summary":"在自己研究领域的一些冷门知识上，Kimi 理解了另两个模型没弄明白的问题。原帖没有给出具体题目。","platform":"LINUX DO","recent":true},{"date":"2026-12-25","author":"zhongruan","verdict":"positive","task":"WorkBuddy · 办公","url":"https://linux.do/t/topic/3424543/41","summary":"在 WorkBuddy 做办公任务时，这位用户更喜欢 Kimi 的表现。对比中的不同模型使用了不同服务渠道。","platform":"LINUX DO","recent":true},{"date":"2026-12-25","author":"ni_you_wen_ti","verdict":"positive","task":"日常使用","url":"https://linux.do/t/topic/3424543/28","summary":"因为速度和使用体验，这位用户已经用它替换了日常使用的 DeepSeek。","quote":"超级快这玩意","platform":"LINUX DO","recent":true},{"date":"2026-12-24","author":"xian30","verdict":"negative","task":"Blender · Max","url":"https://linux.do/t/topic/3422878/1","summary":"只想看红绿灯的建模效果，模型不断复查和修改，花了 45 分 55 秒，还加了车、树、道路和楼房。","quote":"改完一版又一版，耗时惊人","platform":"LINUX DO","recent":true},{"date":"2026-12-24","author":"littlepear404","verdict":"positive","task":"Roblox · Kimi Work High","url":"https://linux.do/t/topic/3423569/1","summary":"约 32 分钟做出能射击、换弹和结算的太空射击场。作者满意场景效果，首版缺少设置，又追问了一轮补鼠标灵敏度。","quote":"做的其实还挺满意的","platform":"LINUX DO","recent":true},{"date":"2026-12-23","author":"York_Ji","verdict":"positive","task":"四种编程工具 · High","url":"https://linux.do/t/topic/3418112/1","summary":"在四种工具里做 SVG、依赖求解和仪表盘，完成速度都在第一梯队，作者也认可 token 效率。不过鹈鹕的姿势画错了。","quote":"很适合作为日常使用的甜点模型","platform":"LINUX DO","recent":true},{"date":"2026-12-23","author":"LiBaba3916","verdict":"mixed","task":"订阅额度","url":"https://linux.do/t/topic/3414805/1","summary":"刚开订阅就几乎用完五小时额度，后来又收到重置。作者自己也不确定原因，帖内的用量估算有争议。","platform":"LINUX DO","recent":true},{"date":"2026-12-22","author":"jihaojie66","verdict":"positive","task":"Codex · SVG 绘图","url":"https://linux.do/t/topic/3406214/1","summary":"用 Codex 试了几个小任务，觉得整体效果不错。按作者记录，鹈鹕测试花约五分钟，占五小时额度的 1%。","quote":"整体看起来不错","platform":"LINUX DO","recent":true}],"all":{"label":"特别好评","n":10,"rate":90,"positive":9,"negative":1,"mixed":1,"unverified":1},"recent":{"label":"特别好评","n":10,"rate":90,"positive":9,"negative":1,"mixed":1,"unverified":1}},{"id":"grok-4-8","name":"Grok 4.8","brief":"目前收录的帖子都没能确认实际使用的是 4.8。先保留讨论，等有明确版本的使用反馈再计分。","reviews":[{"date":"2026-12-27","author":"bill32026","verdict":"unverified","task":"上线讨论","url":"https://linux.do/t/topic/3436844/1","summary":"发帖询问本周是否会推出 4.8，没有提供使用记录。","quote":"今天是最后一天了吧？","platform":"LINUX DO","recent":true},{"date":"2026-12-13","author":"alex3","verdict":"unverified","task":"DSH · 绘图","url":"https://linux.do/t/topic/3354018/1","summary":"通过 DeepSeek Harness 测 Grok Heavy 时，作者感觉这次画风变了，对结果评价一般，猜测可能碰到灰度更新。","quote":"这是grok-4.8开始灰度了？","platform":"LINUX DO","recent":false},{"date":"2026-12-13","author":"ktlee","verdict":"unverified","task":"Grok Bot","url":"https://linux.do/t/topic/3354018/12","summary":"怀疑账号进入了灰度测试，自述与 4.6、4.7 相比体验差别不大。帖子没有给出明确的版本标识。","platform":"LINUX DO","recent":false}],"all":{"label":"评价不足","n":0,"rate":null,"positive":0,"negative":0,"mixed":0,"unverified":3},"recent":{"label":"评价不足","n":0,"rate":null,"positive":0,"negative":0,"mixed":0,"unverified":1}},{"id":"deepseek-v4-1-flash-1214","name":"DeepSeek V4.1 Flash 1214","brief":"有人夸输出速度快，也有人改一个按钮等了半小时。工具、任务和等待时间值得一起看。","reviews":[{"date":"2026-12-28","author":"palmer67","verdict":"negative","task":"WorkBuddy · 按钮修复","url":"https://linux.do/t/topic/3441528/18","summary":"只是想小修一个按钮，作者却看到模型大范围改动，花了约半小时。","quote":"我要求小修一个按钮问题，ds能全量修半个小时","platform":"LINUX DO","recent":true},{"date":"2026-12-25","author":"logic443355","verdict":"negative","task":"硬件资料查询","url":"https://linux.do/t/topic/3428394/1","summary":"想确认插头的 1 号针脚。模型认出型号后继续找厂家文件，作者认可核实的价值，但觉得简单问题也这样查太耗费。","quote":"它在试图找到厂家的图纸或说明文件","platform":"LINUX DO","recent":true},{"date":"2026-12-25","author":"Kar_tolina","verdict":"mixed","task":"CSV 仪表盘","url":"https://www.reddit.com/r/opencode/comments/1ytfilb/kimi_k32_flash_vs_hy41_flash_vs_deepseek_v41/","summary":"同一需求下，它额外做了数据导出，但用了 35 分 12 秒。作者猜测与频繁调用工具有关，帖子没有提供调用日志。","platform":"Reddit","recent":true},{"date":"2026-12-17","author":"Amamiya","verdict":"negative","task":"T3 Code · 实现子代理","url":"https://linux.do/t/topic/3378622/1","summary":"用 Ollama 接入后，生成速度虽高，类似开发任务却平均要等约 15 分钟。作者认为耗时和 token 消耗都超出预期，也提醒这只是个人估计。","quote":"更快更便宜的deepseek-flash反而更慢更贵","platform":"LINUX DO","recent":false},{"date":"2026-12-15","author":"markh4","verdict":"mixed","task":"多种编程工具 · Max","url":"https://linux.do/t/topic/3364322/1","summary":"同样用官方 API 和 Max 档画图，作者最满意 Claude Code 的结果，对 OpenCode 和 Codex 下的细节很失望。","platform":"LINUX DO","recent":false},{"date":"2026-12-15","author":"dmsun_lnxd0","verdict":"mixed","task":"后端工程","url":"https://linux.do/t/topic/3364395/1","summary":"在自己的后端问题上感到模型更主动，也更容易跳步骤。作者建议额外检查边界条件。","quote":"超级喜欢走捷径","platform":"LINUX DO","recent":false},{"date":"2026-12-15","author":"Noetic","verdict":"negative","task":"DSH · 简单问答","url":"https://linux.do/t/topic/3363389/1","summary":"在 DSH 0.2.2-rc.5 配合 dsh-purge 时，简单问题也会等几分钟。作者表示上一个版本没有遇到这个情况。","quote":"最简单的问题都要花到几分钟","platform":"LINUX DO","recent":false},{"date":"2026-12-15","author":"min_77","verdict":"positive","task":"绘图测试","url":"https://linux.do/t/topic/3363154/1","summary":"让模型画青蛙骑单车，对画面准确度和完成速度都满意。","quote":"全对还很快","platform":"LINUX DO","recent":false},{"date":"2026-12-14","author":"huofenghuang","verdict":"positive","task":"更新初体验","url":"https://linux.do/t/topic/3360871/11","summary":"感觉速度很快，回答质量也有改善，不过惊喜程度不及上一次更新。","quote":"体感好一些","platform":"LINUX DO","recent":false},{"date":"2026-12-14","author":"840814743","verdict":"positive","task":"更新初体验","url":"https://linux.do/t/topic/3360963/3","summary":"初步使用仍有熟悉的 4.1 Flash 风格。作者没有感到能力大幅变化，但认为用起来更顺手。","quote":"实际使用体感是更好了","platform":"LINUX DO","recent":false},{"date":"2026-12-14","author":"RingoDHZ","verdict":"mixed","task":"个人项目","url":"https://linux.do/t/topic/3360963/5","summary":"花了几元试跑个人项目，除了变快，暂时没感到其他明显变化。","platform":"LINUX DO","recent":false}],"all":{"label":"褒贬不一","n":7,"rate":42,"positive":3,"negative":4,"mixed":4,"unverified":0},"recent":{"label":"评价不足","n":2,"rate":0,"positive":0,"negative":2,"mixed":1,"unverified":0}},{"id":"gpt-6-3-astra","name":"GPT-6.3 Astra","brief":"有人愿意把代码审查交给它，另一些人却在追问，改了一晚上究竟修好了什么。","reviews":[{"date":"2026-12-27","author":"JLeeee","verdict":"positive","task":"Blender · 视频制作","url":"https://linux.do/t/topic/3440026/1","summary":"平时主要用编程代理，这次借助 Astra 和 Blender 完成了家庭纪念视频，对最终渲染效果很满意。","quote":"这种感觉真不一样","platform":"LINUX DO","recent":true},{"date":"2026-12-15","author":"jaysherlock","verdict":"negative","task":"修复与验证","url":"https://linux.do/t/topic/3368514/1","summary":"开始时一个晚上能修多个紧急问题。后来修测一晚，追问修复证据时，作者觉得它只能明确证明版本号改对了。","quote":"只能证明他把版本号改对了","platform":"LINUX DO","recent":false},{"date":"2026-12-15","author":"weiweiwei","verdict":"mixed","task":"后端与 SQL","url":"https://linux.do/t/topic/3366778/1","summary":"认为模型考虑了并发、宕机和网络异常，但分支和 SQL 子查询太多，自己读起来很吃力，决定让它负责审查。","quote":"还是neon开发，astra审查适合我","platform":"LINUX DO","recent":false},{"date":"2026-12-15","author":"zsjl","verdict":"mixed","task":"通用知识与 3D","url":"https://linux.do/t/topic/3368141/1","summary":"常识要求高的任务改了七八轮也没完成，不过作者同时肯定了它做 3D 的能力。","platform":"LINUX DO","recent":false},{"date":"2026-12-14","author":"Sausik","verdict":"negative","task":"报告与网站发布","url":"https://linux.do/t/topic/3358789/1","summary":"读完项目和提交记录后，结题报告仍漏了不少功能。按作者叙述，纠正网站版本时又把未完成的改动发了出去。","quote":"一大堆功能漏了没写","platform":"LINUX DO","recent":false},{"date":"2026-12-12","author":"Silversun","verdict":"positive","task":"代码审查","url":"https://linux.do/t/topic/3350065/2","summary":"拿之前交给 6.2 Astra Max 的同类代码审查任务试了 6.3，感觉速度和准确性都不错。","quote":"又快又准","platform":"LINUX DO","recent":false},{"date":"2026-12-12","author":"lob","verdict":"mixed","task":"多项目开发 · Medium","url":"https://linux.do/t/topic/3349969/1","summary":"最初觉得改动快、额度耐用，十几个小时后在原帖更新，同一项目仅两个需求就消耗大量额度，还出现了基础设计错误。","platform":"LINUX DO","recent":false},{"date":"2026-12-12","author":"XuXing","verdict":"positive","task":"工程设计与编排","url":"https://linux.do/t/topic/3349821/1","summary":"初试时常要催它继续，交给另一模型编排后好转。后续更新明确肯定了它的工程设计、剧本创作和编码能力。","quote":"是我没有和 astra 对上频","platform":"LINUX DO","recent":false},{"date":"2026-12-12","author":"mumuhaha487","verdict":"positive","task":"前端与长任务","url":"https://linux.do/t/topic/3348071/1","summary":"认为它更能听懂需求，长任务也能持续推进。虽然花的时间更长，作者觉得值得，同时指出后半段动画较简单。","quote":"这个时间长是有回报的","platform":"LINUX DO","recent":false}],"all":{"label":"褒贬不一","n":6,"rate":66,"positive":4,"negative":2,"mixed":3,"unverified":0},"recent":{"label":"评价不足","n":1,"rate":100,"positive":1,"negative":0,"mixed":0,"unverified":0}},{"id":"minimax-m4","name":"MiniMax M4","brief":"从文档到图形任务，几位用户都提到了额度。新建演示和接手现有项目，也有不同体验。","reviews":[{"date":"2026-12-23","author":"York_Ji","verdict":"positive","task":"四种编程工具 · High","url":"https://linux.do/t/topic/3418112/1","summary":"在 SVG 绘图、Python 依赖求解和前端仪表盘三类任务中，作者最认可它交付结果的稳定性。","quote":"体验最全面可靠","platform":"LINUX DO","recent":true},{"date":"2026-12-09","author":"yricky","verdict":"negative","task":"MiniMax Code · Three.js","url":"https://linux.do/t/topic/3332324/1","summary":"在已有岛屿场景里修改日夜循环，太阳方向和阴影没对上。反复说明后仍耗费大量时间，后台渲染还占满了 CPU。","quote":"影子的位置完全不匹配","platform":"LINUX DO","recent":false},{"date":"2026-12-08","author":"LyNiao","verdict":"negative","task":"3D 场景","url":"https://linux.do/t/topic/3319632/17","summary":"简单的 3D 场景也没达到预期，周额度还很快用完了。","quote":"效果不是很好","platform":"LINUX DO","recent":false},{"date":"2026-12-08","author":"laoliublog","verdict":"mixed","task":"WorkBuddy · 博客优化","url":"https://linux.do/t/topic/3319632/7","summary":"优化博客的效果可以接受，但很快就花掉了一千多积分，作者觉得消耗太快。","platform":"LINUX DO","recent":false},{"date":"2026-12-07","author":"ming23","verdict":"negative","task":"Unity · 游戏开发","url":"https://linux.do/t/topic/3319632/1","summary":"用活动赠送的 Go 月卡制作生存游戏，约 1 小时 40 分钟耗尽额度。作者原本想看美术效果，读项目已花掉不少预算。","quote":"读了项目烧了40%的小月卡周限","platform":"LINUX DO","recent":false},{"date":"2026-12-05","author":"He110","verdict":"mixed","task":"文档审查与 Git","url":"https://linux.do/t/topic/3304866/6","summary":"虽然觉得比 M3 有进步，但在明确要求核实事实时，模型只夸了文档。后续整理代码时，也没有按作者预期切到新分支。","platform":"LINUX DO","recent":false},{"date":"2026-12-04","author":"link1412","verdict":"mixed","task":"3D 与风格渲染","url":"https://linux.do/t/topic/3303030/4","summary":"初试肯定了图形表现和风格化渲染，但觉得价格高，因此没有进一步深测。","platform":"LINUX DO","recent":false},{"date":"2026-12-03","author":"lin39c","verdict":"positive","task":"Codex · 文档与 PPT","url":"https://linux.do/t/topic/3296638/1","summary":"在文档和演示稿工作中，作者觉得沟通自然、任务完成得快，足够日常使用。主要顾虑是套餐额度。","quote":"用起来挺舒服的","platform":"LINUX DO","recent":false},{"date":"2026-12-03","author":"Yek_yek","verdict":"negative","task":"SVG · 旧版订阅","url":"https://linux.do/t/topic/3296018/1","summary":"对比了 MiniMax Code 与 API 直接生成同类 SVG，认为旧套餐消耗太快。作者记录的五小时额度用量分别约为 5% 和 18%。","quote":"额度消耗好快","platform":"LINUX DO","recent":false}],"all":{"label":"多半差评","n":6,"rate":33,"positive":2,"negative":4,"mixed":3,"unverified":0},"recent":{"label":"评价不足","n":1,"rate":100,"positive":1,"negative":0,"mixed":0,"unverified":0}}],"as_of":"2026-12-28","start":"2026-12-22","labels":{"positive":"好评","negative":"差评","mixed":"有褒有贬","unverified":"版本待核"},"rules":"每个平台的同一账号对同一版本只收一条，合并追评。好评率为好评数除以好评与差评之和，百分比向下取整。有褒有贬、版本待核的记录只展示。近 7 天含快照当天，按原帖日期统计。计分不足 5 条显示「评价不足」。80% 起为好评，70% 起为多半好评，40% 起为褒贬不一，20% 起为多半差评，其余为差评。至少 10 条且达到 80% 或低于 20% 时分别为特别好评、特别差评。至少 50 条且达到 95% 或低于 5% 时分别为好评如潮、差评如潮。","note":"人工选取 LINUX DO 和 Reddit 的公开帖子，按作者对该次体验的态度标注。样本包含工具、服务渠道和订阅额度的影响，不能代表全站用户或模型能力排名。"};
+const $ = id => document.getElementById(id);
+const esc = text => String(text).replaceAll("&","&amp;").replaceAll("<","&lt;")
+  .replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
+const percent = s => s.rate === null ? "—" : s.rate + "%";
+const tone = s => s.n < 5 ? "unverified" : s.rate >= 70 ? "positive" : s.rate >= 40 ? "mixed" : "negative";
+const bar = s => `<div aria-hidden="true" class="bar">${s.positive ? '<i class="yes" style="flex:'+s.positive+'"></i>' : ""}
+  ${s.negative ? '<i class="no" style="flex:'+s.negative+'"></i>' : ""}</div>`;
+const icons = {
+  positive:"M2 9h4v12H2zM8 9l5-7c2 0 3 2 2 5l-.5 2H20a2 2 0 0 1 2 2.5L20 20a2 2 0 0 1-2 1.5H8z",
+  mixed:"M3 6h18v3H3zm0 9h18v3H3z",
+  unverified:"M10 17h4v4h-4zm0-2v-1c0-4 5-4 5-7a3 3 0 0 0-6 0H5a7 6 0 1 1 14 0c0 5-5 5-5 8z"
+};
+const labels = {all:"全部", ...data.labels};
+let model, filter = "all";
+$("stamp").textContent = `${data.models.length} 款模型 · ${data.models.reduce((n,m)=>n+m.reviews.length,0)} 条记录 · ${data.as_of} 快照`;
+$("note").textContent = data.note;
+$("rules").textContent = "AgentProbe 小样本分级。" + data.rules;
+$("picker").innerHTML = data.models.map(m =>
+  `<option value="${m.id}">${esc(m.name)} · ${m.all.label} ${percent(m.all)}</option>`).join("");
+$("nav").innerHTML = data.models.map(m =>
+  `<a href="#${m.id}" class="model" id="link-${m.id}"><b>${esc(m.name)}</b>
+  <div class="row"><span class="${tone(m.all)}">${m.all.label}</span>
+  <small>${percent(m.all)} · ${m.all.n} 条计分</small></div>${bar(m.all)}</a>`).join("");
+
+function summary(s, title, range) {
+  return `<section><div class="row period">${title}<small>${range}</small></div>
+    <div class="row ${tone(s)}"><strong>${s.label}</strong>
+    <span class="rate"><small>好评率</small>${percent(s)}</span></div>${bar(s)}
+    <small>好评 ${s.positive} · 差评 ${s.negative} · 共 ${s.n} 条计分</small></section>`;
+}
+function card(r) {
+  const v = r.verdict;
+  const glyph = icons[v] || icons.positive;
+  const platform = r.platform === "Reddit" ? "Reddit" : "LINUX DO #" + r.url.split("/").pop();
+  const excerpt = r.quote ? `<blockquote>「${esc(r.quote)}」</blockquote>` : "";
+  return `<article><div class="head">
+    <div class="vote ${v}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${glyph}"/></svg>${labels[v]}</div>
+    <span class="task">${esc(r.task)}</span>
+    <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" aria-label="查看 ${esc(r.author)} 的原帖">原帖 ↗</a></div>
+    <div class="body">${excerpt}<p>${esc(r.summary)}</p>
+    <div class="meta"><b>${esc(r.author)}</b><span>${esc(platform)}</span><time>${r.date}</time>
+    <span>${r.quote ? "原文摘录 · " : ""}${r.platform==="Reddit"?"中文译述":"内容转述"}${["mixed","unverified"].includes(v)?" · 不计分":""}</span>
+    </div></div></article>`;
+}
+function renderFeed() {
+  const q = $("query").value.trim().toLowerCase();
+  const rows = model.reviews.filter(r =>
+    (!$("source").value || r.platform === $("source").value) &&
+    ($("period").value === "all" || r.recent) &&
+    [r.author,r.summary,r.task,r.quote || ""].some(t => t.toLowerCase().includes(q)));
+  const selected = rows.filter(r => filter === "all" || r.verdict === filter);
+  for (const [key,label] of Object.entries(labels)) {
+    const n = key === "all" ? rows.length : rows.filter(r => r.verdict===key).length;
+    const button = $("btn-"+key);
+    button.textContent = label+" "+n;
+    button.setAttribute("aria-pressed",String(filter === key));
+  }
+  $("status").textContent = `显示 ${selected.length} / ${model.reviews.length} 条 · 按时间从新到旧 · 筛选仅影响评论列表`;
+  $("feed").innerHTML = selected.map(card).join("") ||
+    '<div class="empty">没有符合条件的评论。<br><button id="clear">清除筛选</button></div>';
+  if (!selected.length) $("clear").onclick = reset;
+}
+function reset() {
+  filter="all";
+  $("source").value="";
+  $("query").value="";
+  $("period").value="all";
+  renderFeed();
+}
+function selectModel() {
+  model = data.models.find(m=>m.id===location.hash.slice(1)) || data.models[0];
+  for (const m of data.models) {
+    const link = $("link-"+m.id);
+    if (m===model) link.setAttribute("aria-current","page");
+    else link.removeAttribute("aria-current");
+  }
+  $("picker").value=model.id;
+  document.title=model.name+" · 模型口碑 · AgentProbe";
+  $("name").textContent=model.name;
+  $("brief").textContent=model.brief;
+  $("stats").innerHTML=summary(model.all,"全部评价",model.reviews.length+" 条记录")+
+    summary(model.recent,"近 7 天",data.start.slice(5)+" 至 "+data.as_of.slice(5));
+  $("footnote").textContent=`人工选样 · 有褒有贬 ${model.all.mixed} 条、版本待核 ${model.all.unverified} 条未计分。仅反映所选帖子的体验。`;
+  reset();
+}
+for (const key of Object.keys(labels)) {
+  const btn=document.createElement("button");
+  btn.id="btn-"+key;
+  btn.onclick=()=>{filter=key;renderFeed();};
+  $("filters").append(btn);
+}
+$("picker").onchange=()=>{location.hash=$("picker").value;};
+$("source").onchange=$("period").onchange=$("query").oninput=renderFeed;
+window.addEventListener("hashchange",selectModel);
+selectModel();
+</script>
+</body>
+</html>

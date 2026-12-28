@@ -1,10 +1,26 @@
 # AgentProbe · 编程代理行为实验室
 
-[在线回放](https://ben3892.github.io/agentprobe/) · [研究任务](agentprobe/research.py) · [训练内核](agentprobe/distill.py) · [反例测试](tests/test_research.py) · [基础任务](agentprobe/probe.py)
+[模型口碑](https://ben3892.github.io/agentprobe/reviews/) · [在线回放](https://ben3892.github.io/agentprobe/) · [研究任务](agentprobe/research.py) · [训练内核](agentprobe/distill.py) · [反例测试](tests/test_research.py) · [基础任务](agentprobe/probe.py)
 
 两个补丁都通过了功能测试，哪个真正复用了仓库函数？两个代理都选对了损失函数，哪个看出了实验中的混杂变量？
 
 12 组成对任务记录每步动作、工具回执、产物和判定。浏览器打开 [AgentProbe.html](web/AgentProbe.html) 的本地副本即可回放。内置 48 条轨迹来自手写脚本 A 和 B，使用虚拟时钟，不能代表真实模型表现。页面可多选导入两套评测器的 JSONL，数据在浏览器本地处理。
+
+## 模型口碑 · 社区评论
+
+<!-- reviews:start -->
+快照 2026-12-28 · [浏览评论与原帖](reviews/) · [在线筛选](https://ben3892.github.io/agentprobe/reviews/) · [离线页面](web/reviews.html)
+
+人工选取 LINUX DO 和 Reddit 的公开帖子，按作者对该次体验的态度标注。样本包含工具、服务渠道和订阅额度的影响，不能代表全站用户或模型能力排名。
+
+| 模型 | 总体评价 | 好评率 | 好评 / 差评 | 未计分 | 近 7 天评价 |
+|---|---|---:|---:|---:|---|
+| [Kimi K3.2 Flash](https://ben3892.github.io/agentprobe/reviews/#kimi-k3-2-flash) | **特别好评** | 90% | 9 / 1 | 2 | 特别好评 |
+| [Grok 4.8](https://ben3892.github.io/agentprobe/reviews/#grok-4-8) | **评价不足** | — | 0 / 0 | 3 | 评价不足 |
+| [DeepSeek V4.1 Flash 1214](https://ben3892.github.io/agentprobe/reviews/#deepseek-v4-1-flash-1214) | **褒贬不一** | 42% | 3 / 4 | 4 | 评价不足 |
+| [GPT-6.3 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-3-astra) | **褒贬不一** | 66% | 4 / 2 | 3 | 评价不足 |
+| [MiniMax M4](https://ben3892.github.io/agentprobe/reviews/#minimax-m4) | **多半差评** | 33% | 2 / 4 | 3 | 评价不足 |
+<!-- reviews:end -->
 
 ## M1 / M1.5 · Codex CLI 离线诊断与旁路证据采集
 
@@ -26,6 +42,7 @@ python3 -m agentprobe trace examples/trace/multistep-capture.jsonl --evidence ex
 | [tests/](tests/) | Python 回归测试（含多轮探针、旁路采集与成本审计单测）、外部进程交互测试和网页脚本检查 |
 | [examples/](examples/) | 24 条基础任务轨迹、24 条研究任务轨迹，以及独立的 [M1 / M1.5 离线诊断与多步旁路采集样例](examples/trace/) |
 | [experiments/effort-pilot/](experiments/effort-pilot/) | 推理强度小规模配对实测脚本、`--cost-breakdown` 成本结构拆解报表与离线冒烟测试 `smoke.py` |
+| [reviews/](reviews/) | 社区评论原帖、分级规则、数据和生成脚本 |
 | [web/](web/) | 回放页模板和可直接打开的单文件网页 |
 
 根目录的 [probe.py](probe.py) 和 [research.py](research.py) 分别面向基础 6 组与研究 6 组任务，保持独立兼容；也可通过 `python3 -m agentprobe` 统一调度全部 12 组任务、私有 `--holdout` 加载、混合日志校验以及 `trace` 诊断/旁路采集。[build.py](build.py) 将两份演示数据嵌入网页。

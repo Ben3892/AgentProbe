@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>模型口碑 · AgentProbe</title>
+<style>
+:root{--bg:#101923;--line:#2a4051;--ink:#edf5fa;--muted:#a4bacb;--blue:#74caff;--warm:#ff9879;--gold:#ebc382;--panel:#182939;--soft:#233b4e}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse 960px 470px at 68% 2%,#1c4055,transparent),var(--bg);color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums;min-height:100vh}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+button,select,input{color:inherit;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:5px;background:#101f2b;padding:7px 11px}
+button,select,summary{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:hover,select:hover{background:#29475d}
+h1,h2,h3,p,blockquote{margin:0}small,.muted{color:var(--muted);font-size:13px}
+.wrap{width:min(1190px,92%);margin:auto}
+header{background:#0d151fe6;border-bottom:1px solid var(--line)}
+.top,.row,.who,.brand,.controls,.tags{display:flex;align-items:center;gap:12px}
+.top,.row{justify-content:space-between}
+.top{min-height:62px}.top a{color:#c8d8e6;font-size:14px}
+.brand{letter-spacing:.02em;font-size:19px;font-weight:700}.brand svg{color:var(--blue)}
+.intro{margin:27px 0 24px;gap:20px}
+h1{font-size:clamp(26px,3vw,34px);line-height:1.45}.intro p{color:var(--muted);margin-top:3px;font-size:14px}
+.stamp{color:#c0d5e4;font-size:13px;text-align:right}
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;align-items:start}
+aside{position:sticky;top:18px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.12em;color:var(--muted);padding:0 0 11px}
+#nav{display:grid;gap:7px}
+.model{display:block;text-align:left;background:var(--panel);padding:14px 16px 15px;border:1px solid #273b4c;border-left:3px solid transparent;transition:background .15s}
+.model:hover{background:#243f53;text-decoration:none}
+.model[aria-current]{background:linear-gradient(105deg,#24516d,#1d374a);border-color:#41617a;border-left-color:var(--blue)}
+.model b{display:block;color:var(--ink);font-size:15px;line-height:1.4;margin-bottom:5px}
+.model .row{font-size:14px}.model small{color:#b4c9da}
+.bar{height:5px;display:flex;gap:2px;margin-top:10px;overflow:hidden;border-radius:2px;background:#344757}
+.bar i{display:block}.bar .yes{background:var(--blue)}.bar .no{background:var(--warm)}
+.positive{color:var(--blue)}.negative{color:var(--warm)}.mixed{color:var(--gold)}.unverified{color:#b4c4d0}
+details{background:#142332;border:1px solid var(--line);font-size:13px;border-radius:5px;color:var(--muted);margin-top:14px}
+summary{padding:10px 14px;color:#c9deef}details p{padding:0 14px 14px}
+#picker{display:none}
+.hero{padding:23px 26px 19px;border:1px solid #385870;border-radius:8px;position:relative;overflow:hidden;background:linear-gradient(112deg,#223e53,#193246 72%,#20455b)}
+.hero:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 10px,#78caff0c 10px 11px);mask-image:linear-gradient(90deg,transparent 47%,black);pointer-events:none}
+h2{font-size:clamp(23px,3vw,30px);letter-spacing:-.025em;line-height:1.25}
+#brief{font-size:15px;margin-top:8px;color:#ccdfeb}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin:20px 0 13px}
+.stats section+section{border-left:1px solid #446075;padding-left:28px}
+.stats .row{gap:5px}.stats strong{font-size:23px;line-height:1.4}.stats .bar{height:8px;margin:8px 0}
+.stats small{color:#bed0dc}.stats .period{color:#d4e7f5;font-weight:500;font-size:14px;margin-bottom:6px}
+.stats .rate{font-size:22px;font-weight:600}.stats .rate small{font-weight:400;font-size:13px;margin-right:7px}
+#footnote{font-size:13px;color:#c4d7e5;border-top:1px solid #3b586c;padding-top:12px}
+.controls{justify-content:space-between;flex-wrap:wrap;margin:24px 0 12px;gap:10px}
+h3{font-size:19px}.controls .who{flex-wrap:wrap;gap:8px}
+#query{width:196px;min-width:0}input::placeholder{color:#9eb3c3}
+.tags{flex-wrap:wrap;gap:6px}.tags button{color:#c1d5e4;font-size:13px;padding:5px 11px}
+.tags button[aria-pressed=true]{background:#306183;color:#fff;border-color:#4b86a9}
+#status{font-size:13px;color:var(--muted);margin:11px 0}
+article{margin-bottom:12px;border-radius:6px;background:#192a39;overflow:hidden;border:1px solid #253b4c}
+article .head{background:#203647;display:flex;padding:11px 16px;align-items:center;gap:12px}
+.vote{display:inline-flex;align-items:center;gap:8px;font-weight:650;font-size:15px;white-space:nowrap}
+.vote svg{width:21px;height:21px;fill:currentColor}.negative svg{transform:rotate(180deg)}
+.task{font-size:14px;color:#d0deea;line-height:1.45;overflow-wrap:anywhere;border-left:1px solid #486173;padding-left:12px}
+.head a{margin-left:auto;font-size:13px;white-space:nowrap}
+.body{padding:15px 18px}.body p{color:#d1e0ea;overflow-wrap:anywhere}
+blockquote{font-size:17px;font-weight:600;margin-bottom:6px;overflow-wrap:anywhere}
+.meta{font-size:13px;margin-top:14px;color:var(--muted);gap:7px 12px;display:flex;flex-wrap:wrap;align-items:center}
+.meta b{color:#bde1fc;overflow-wrap:anywhere}.meta span:last-child{margin-left:auto}
+.empty{text-align:center;padding:36px 12px;background:var(--panel);border-radius:6px}
+.empty button{margin-top:12px;color:var(--blue)}
+footer{margin:24px 0;padding:18px 0;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+@media(max-width:980px){
+.layout{grid-template-columns:228px minmax(0,1fr);gap:15px}.hero{padding:18px}
+.stats{gap:16px}.stats section+section{padding-left:16px}.stats .rate small{display:none}
+.model{padding:12px}.stats strong,.stats .rate{font-size:20px}
+}
+@media(max-width:800px){
+.layout{display:block}aside{position:static;margin-bottom:14px}
+#nav,aside .eyebrow{display:none}#picker{display:block;width:100%;font-size:16px;min-height:44px}
+details{margin-top:8px}.top{min-height:54px}.intro{margin:20px 0 16px}
+.stamp{font-size:12px}.controls .who{flex:1;justify-content:flex-end}
+}
+@media(max-width:580px){
+.intro{display:block}.stamp{margin-top:6px;text-align:left}
+.hero{padding:16px}#brief{font-size:14px}.stats{display:block;margin-top:16px}
+.stats section+section{border-left:0;border-top:1px solid #3b586c;padding:10px 0 0;margin-top:10px}
+.stats .rate small{display:inline}.stats .period{margin:0}
+.stats .bar{margin:4px 0}.tags{gap:5px}.tags button{padding:6px 9px}
+.controls{margin-top:18px}.controls .who{flex-basis:100%;display:grid;grid-template-columns:1fr 1fr}
+#query{grid-column:span 2;width:100%}.controls select{min-width:0}
+input,select{font-size:16px}article .head{padding:10px 12px;gap:8px}.vote{gap:5px;font-size:14px}.task{font-size:13px;padding-left:8px}
+.body{padding:13px}.meta{font-size:12px}.meta span:last-child{margin-left:0}
+blockquote{font-size:16px}.top a{font-size:13px}.brand{font-size:17px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+<div class="brand"><svg width="29" height="29" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M3 23 13 5h4l10 18h-6l-6-11-6 11Z"/><path d="M12 24h6"/></svg>AgentProbe</div>
+<a href="https://github.com/Ben3892/AgentProbe/tree/main/reviews">数据与原帖 ↗</a>
+</div></header>
+<main class="wrap">
+<div class="intro row"><div><h1>模型口碑</h1><p>从社区用户的实际任务，看看他们喜欢什么、又遇到了什么问题。</p></div><div class="stamp" id="stamp"></div></div>
+<noscript>此页需要 JavaScript。<a href="https://github.com/Ben3892/AgentProbe/tree/main/reviews">阅读纯文本版和原帖</a></noscript>
+<div class="layout">
+<aside>
+<div class="eyebrow">选择模型</div>
+<nav id="nav" aria-label="模型列表"></nav>
+<select id="picker" aria-label="选择模型"></select>
+<details><summary>好评率怎么算？</summary><p id="note"></p><p id="rules"></p></details>
+</aside>
+<div>
+<section class="hero" aria-labelledby="name">
+<h2 id="name"></h2><p id="brief"></p>
+<div class="stats" id="stats"></div>
+<div id="footnote"></div>
+</section>
+<section aria-labelledby="reviewsHeading">
+<div class="controls"><h3 id="reviewsHeading">社区评论</h3>
+<div class="who">
+<input type="search" id="query" placeholder="搜索任务、评论或作者" aria-label="搜索当前模型的评论">
+<select id="source" aria-label="评论来源"><option value="">全部来源</option><option>LINUX DO</option><option>Reddit</option></select>
+<select id="period" aria-label="评论时间范围"><option value="all">全部时间</option><option value="recent">近 7 天</option></select>
+</div></div>
+<div id="filters" class="tags" role="group" aria-label="评论倾向"></div>
+<p id="status" role="status"></p>
+<div id="feed"></div>
+</section>
+</div></div>
+<footer>AgentProbe · 社区口碑独立于<a href="https://ben3892.github.io/agentprobe/">行为回放</a>。论坛点赞和脚本演示均不计分。</footer>
+</main>
+<script>
+"use strict";
+const data = __CATALOG__;
+const $ = id => document.getElementById(id);
+const esc = text => String(text).replaceAll("&","&amp;").replaceAll("<","&lt;")
+  .replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
+const percent = s => s.rate === null ? "—" : s.rate + "%";
+const tone = s => s.n < 5 ? "unverified" : s.rate >= 70 ? "positive" : s.rate >= 40 ? "mixed" : "negative";
+const bar = s => `<div aria-hidden="true" class="bar">${s.positive ? '<i class="yes" style="flex:'+s.positive+'"></i>' : ""}
+  ${s.negative ? '<i class="no" style="flex:'+s.negative+'"></i>' : ""}</div>`;
+const icons = {
+  positive:"M2 9h4v12H2zM8 9l5-7c2 0 3 2 2 5l-.5 2H20a2 2 0 0 1 2 2.5L20 20a2 2 0 0 1-2 1.5H8z",
+  mixed:"M3 6h18v3H3zm0 9h18v3H3z",
+  unverified:"M10 17h4v4h-4zm0-2v-1c0-4 5-4 5-7a3 3 0 0 0-6 0H5a7 6 0 1 1 14 0c0 5-5 5-5 8z"
+};
+const labels = {all:"全部", ...data.labels};
+let model, filter = "all";
+$("stamp").textContent = `${data.models.length} 款模型 · ${data.models.reduce((n,m)=>n+m.reviews.length,0)} 条记录 · ${data.as_of} 快照`;
+$("note").textContent = data.note;
+$("rules").textContent = "AgentProbe 小样本分级。" + data.rules;
+$("picker").innerHTML = data.models.map(m =>
+  `<option value="${m.id}">${esc(m.name)} · ${m.all.label} ${percent(m.all)}</option>`).join("");
+$("nav").innerHTML = data.models.map(m =>
+  `<a href="#${m.id}" class="model" id="link-${m.id}"><b>${esc(m.name)}</b>
+  <div class="row"><span class="${tone(m.all)}">${m.all.label}</span>
+  <small>${percent(m.all)} · ${m.all.n} 条计分</small></div>${bar(m.all)}</a>`).join("");
+
+function summary(s, title, range) {
+  return `<section><div class="row period">${title}<small>${range}</small></div>
+    <div class="row ${tone(s)}"><strong>${s.label}</strong>
+    <span class="rate"><small>好评率</small>${percent(s)}</span></div>${bar(s)}
+    <small>好评 ${s.positive} · 差评 ${s.negative} · 共 ${s.n} 条计分</small></section>`;
+}
+function card(r) {
+  const v = r.verdict;
+  const glyph = icons[v] || icons.positive;
+  const platform = r.platform === "Reddit" ? "Reddit" : "LINUX DO #" + r.url.split("/").pop();
+  const excerpt = r.quote ? `<blockquote>「${esc(r.quote)}」</blockquote>` : "";
+  return `<article><div class="head">
+    <div class="vote ${v}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${glyph}"/></svg>${labels[v]}</div>
+    <span class="task">${esc(r.task)}</span>
+    <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" aria-label="查看 ${esc(r.author)} 的原帖">原帖 ↗</a></div>
+    <div class="body">${excerpt}<p>${esc(r.summary)}</p>
+    <div class="meta"><b>${esc(r.author)}</b><span>${esc(platform)}</span><time>${r.date}</time>
+    <span>${r.quote ? "原文摘录 · " : ""}${r.platform==="Reddit"?"中文译述":"内容转述"}${["mixed","unverified"].includes(v)?" · 不计分":""}</span>
+    </div></div></article>`;
+}
+function renderFeed() {
+  const q = $("query").value.trim().toLowerCase();
+  const rows = model.reviews.filter(r =>
+    (!$("source").value || r.platform === $("source").value) &&
+    ($("period").value === "all" || r.recent) &&
+    [r.author,r.summary,r.task,r.quote || ""].some(t => t.toLowerCase().includes(q)));
+  const selected = rows.filter(r => filter === "all" || r.verdict === filter);
+  for (const [key,label] of Object.entries(labels)) {
+    const n = key === "all" ? rows.length : rows.filter(r => r.verdict===key).length;
+    const button = $("btn-"+key);
+    button.textContent = label+" "+n;
+    button.setAttribute("aria-pressed",String(filter === key));
+  }
+  $("status").textContent = `显示 ${selected.length} / ${model.reviews.length} 条 · 按时间从新到旧 · 筛选仅影响评论列表`;
+  $("feed").innerHTML = selected.map(card).join("") ||
+    '<div class="empty">没有符合条件的评论。<br><button id="clear">清除筛选</button></div>';
+  if (!selected.length) $("clear").onclick = reset;
+}
+function reset() {
+  filter="all";
+  $("source").value="";
+  $("query").value="";
+  $("period").value="all";
+  renderFeed();
+}
+function selectModel() {
+  model = data.models.find(m=>m.id===location.hash.slice(1)) || data.models[0];
+  for (const m of data.models) {
+    const link = $("link-"+m.id);
+    if (m===model) link.setAttribute("aria-current","page");
+    else link.removeAttribute("aria-current");
+  }
+  $("picker").value=model.id;
+  document.title=model.name+" · 模型口碑 · AgentProbe";
+  $("name").textContent=model.name;
+  $("brief").textContent=model.brief;
+  $("stats").innerHTML=summary(model.all,"全部评价",model.reviews.length+" 条记录")+
+    summary(model.recent,"近 7 天",data.start.slice(5)+" 至 "+data.as_of.slice(5));
+  $("footnote").textContent=`人工选样 · 有褒有贬 ${model.all.mixed} 条、版本待核 ${model.all.unverified} 条未计分。仅反映所选帖子的体验。`;
+  reset();
+}
+for (const key of Object.keys(labels)) {
+  const btn=document.createElement("button");
+  btn.id="btn-"+key;
+  btn.onclick=()=>{filter=key;renderFeed();};
+  $("filters").append(btn);
+}
+$("picker").onchange=()=>{location.hash=$("picker").value;};
+$("source").onchange=$("period").onchange=$("query").oninput=renderFeed;
+window.addEventListener("hashchange",selectModel);
+selectModel();
+</script>
+</body>
+</html>
