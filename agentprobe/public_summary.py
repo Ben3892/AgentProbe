@@ -10,6 +10,7 @@ import warnings
 
 from . import probe, report, research
 from .multiturn import holdout_digest, normalize_holdout
+from .sampling import RunIndex
 
 
 # Opt in to publishing a task name explicitly, even if the replay registry grows.
@@ -41,7 +42,8 @@ def _object(text):
 def _verified_rows(paths, spec):
     fingerprint = holdout_digest(spec)
     rows = []
-    excluded = 0
+    basic = RunIndex()
+    holdout = RunIndex()
     for path in paths:
         with Path(path).open(encoding="utf8") as stream:
             for line in stream:
@@ -51,23 +53,24 @@ def _verified_rows(paths, spec):
                     # The unified runner also writes basic tasks by default.
                     if row.get("kind") != "error":
                         probe.replay(row)
+                    basic.add(row)
                     continue
                 if case not in PUBLIC_CASES or row.get("holdout") != fingerprint:
                     raise ValueError("expected a matching Holdout record")
-                if row.get("kind") == "error":
-                    excluded += 1
-                    continue
-                research.replay(row, holdout=spec)
+                if row.get("kind") != "error":
+                    research.replay(row, holdout=spec)
+                holdout.add(row)
                 rows.append(row)
-    if not rows:
+    if not holdout.runs:
         raise ValueError("no completed Holdout runs")
-    return rows, excluded
+    return rows, len(holdout.runs), len(holdout.errors)
 
 
-def _aggregate(rows, excluded):
+def _aggregate(rows, expected_runs, excluded):
     # The ordinary report is private, including its keys and nested metadata.
     # Pool counts across groups. No group label, order or free text leaves here.
-    groups = report.summarize(rows)["groups"]
+    summary = report.summarize(rows)
+    groups = summary["groups"]
     cases = {}
     total = 0
     for case in PUBLIC_CASES:
@@ -96,7 +99,11 @@ def _aggregate(rows, excluded):
                 }
         if variants:
             cases[case] = {"variants": variants}
-    if total != len(rows):
+    if (total != expected_runs
+            or type(summary.get("total_runs")) is not int
+            or summary["total_runs"] != expected_runs
+            or type(summary.get("excluded_errors")) is not int
+            or summary["excluded_errors"] != excluded):
         raise ValueError("incomplete counts")
     return {
         "schema": "agentprobe.public-summary.v1",
@@ -115,8 +122,8 @@ def public_summary(paths, *, holdout):
             warnings.simplefilter("ignore")
             # Require an object before normalization, which also accepts paths and None.
             spec = normalize_holdout(_object(Path(holdout).read_text(encoding="utf8")))
-            rows, excluded = _verified_rows(paths, spec)
-            return _aggregate(rows, excluded)
+            rows, expected_runs, excluded = _verified_rows(paths, spec)
+            return _aggregate(rows, expected_runs, excluded)
     except Exception:
         raise ValueError("Cannot verify Holdout inputs or compute public counts.") from None
 

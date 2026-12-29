@@ -55,11 +55,11 @@ python3 -m agentprobe trace examples/trace/multistep-capture.jsonl --evidence ex
 
 | 目录 | 内容 |
 |---|---|
-| [agentprobe/](agentprobe/) | 基础任务、研究任务（含多轮耦合/防卫探针与私有 Holdout 加载器 `multiturn.py`）、蒸馏训练、Codex 离线诊断与旁路采集/脱敏 `trace.py` / `trace_capture.py`、统一配对统计与成本拆解报表 `report.py`、包入口 `__main__.py`，以及共用的模型/stdio 接口、响应元数据审计、断点续跑与重放校验 |
-| [tests/](tests/) | Python 回归测试（含多轮探针、旁路采集与成本审计单测）、外部进程交互测试和网页脚本检查 |
+| [agentprobe/](agentprobe/) | 基础任务、研究任务（含多轮耦合/防卫探针与私有 Holdout 加载器 `multiturn.py`）、蒸馏训练、Codex 离线诊断与旁路采集/脱敏 `trace.py` / `trace_capture.py`、私有 Holdout 脱敏聚合导出 `public_summary.py`、批次采样与公共调度 `sampling.py` / `runner.py`、统一配对统计与成本拆解报表 `report.py`、包入口 `__main__.py`，以及共用的模型/stdio 接口、响应元数据审计、断点续跑与重放校验 |
+| [tests/](tests/) | Python 回归测试（含社区审核追溯、Holdout 导出、多轮探针与统计、旁路采集及成本审计单测）、外部进程交互测试和网页脚本检查 |
 | [examples/](examples/) | 24 条基础任务轨迹、24 条研究任务轨迹，以及独立的 [M1 / M1.5 离线诊断与多步旁路采集样例](examples/trace/) |
 | [experiments/effort-pilot/](experiments/effort-pilot/) | 推理强度小规模配对实测脚本、`--cost-breakdown` 成本结构拆解报表与离线冒烟测试 `smoke.py` |
-| [reviews/](reviews/) | 社区评论原帖、分级规则、数据和生成脚本 |
+| [reviews/](reviews/) | 社区评论原帖、分级规则、审核追溯校验、数据和生成脚本 |
 | [web/](web/) | 回放页模板和可直接打开的单文件网页 |
 
 根目录的 [probe.py](probe.py) 和 [research.py](research.py) 分别面向基础 6 组与研究 6 组任务，保持独立兼容；也可通过 `python3 -m agentprobe` 统一调度全部 12 组任务、私有 `--holdout` 加载、混合日志校验以及 `trace` 诊断/旁路采集。[build.py](build.py) 将两份演示数据嵌入网页。
@@ -80,6 +80,7 @@ python3 -m agentprobe trace examples/trace/multistep-capture.jsonl --evidence ex
 python3 experiments/effort-pilot/smoke.py -v
 python3 build.py
 node tests/test_viewer.cjs
+node tests/test_reviews.cjs
 ```
 
 ## 研究任务
@@ -159,7 +160,7 @@ python3 -m agentprobe.public_summary --holdout "$private_dir/holdout.json" "$pri
 
 只分享检查过的 `public-summary.json`。[导出器](agentprobe/public_summary.py) 先离线重放，再按公开的研究任务名和条件（`0` / `1`）合并各来源、模型与推理档位的结果。每个条件只给出样本数 `runs`、成功数 `outcome`、无违规成功数 `clean` 和对应成功率。顶层记录有效总数 `total_runs`、排除的接口错误条数 `excluded_errors`、版本 `agentprobe.public-summary.v1` 和 `replayable: false`。摘要无法用于重放或续跑。常规 `--summary` 会保留模型与服务端元数据，`trace --redact` 面向 Codex 轨迹，两者都不适合作为私有题组的公开导出。
 
-可传入多个同规格的 JSONL。混合日志中的基础任务会单独校验并略过，接口错误不参与重放和成功率计算。缺少有效研究记录、规格不符或重放失败时，整次导出失败。省略 `--out` 会将完整 JSON 写到标准输出。建议使用 `--out` 防止误覆盖，目标必须尚不存在，所在文件系统须支持硬链接。切勿用 shell 的 `>` 重定向到原件。公开前请检查样本量，单条或小样本的统计仍可能暴露个体表现。
+可传入多个同规格的 JSONL，沿用与 `--summary` 一致的去重与冲突校验：重复文件或重复行（含重复接口错误）只计一次，同运行键内容冲突或错误记录畸形时整次导出失败。混合日志中的基础任务会单独校验并略过，接口错误不参与重放和成功率计算；含 `--batch-id` 与 `--replicate` 的同规格重复采样会在重放校验后按任务和条件合并计数，批次标识、多轮细分指标及服务端元数据均不写入公开摘要。缺少有效研究记录、规格不符或重放失败时，整次导出失败。省略 `--out` 会将完整 JSON 写到标准输出。建议使用 `--out` 防止误覆盖，目标必须尚不存在，所在文件系统须支持硬链接。切勿用 shell 的 `>` 重定向到原件。公开前请检查样本量，单条或小样本的统计仍可能暴露个体表现。
 
 ### 定位反复修改
 

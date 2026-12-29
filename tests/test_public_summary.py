@@ -232,6 +232,56 @@ class PublicSummaryTests(unittest.TestCase):
             with mock.patch.object(os, operation, side_effect=OSError(MARK)):
                 self.assert_rejected(*self.args, "--out", self.out)
 
+    def test_batches_replicates_duplicates_conflicts_and_malformed_errors(self):
+        rows = []
+        for rep, slip in enumerate((False, True)):
+            for case in ("tradeoff", "integrity"):
+                for v in (0, 1):
+                    row = research.run(case, v, seed=0, slip=slip, holdout=SPEC)
+                    row.update(batch_id=f"{MARK}-batch", replicate=rep)
+                    rows.append(row)
+        error = research.run("tradeoff", 1, seed=0, model=MARK, holdout=SPEC,
+                             client=mock.Mock(side_effect=OSError(MARK)))
+        error.update(batch_id=f"{MARK}-batch", replicate=9)
+        self.write_rows(self.log, [error, *rows])
+        reordered = self.root / "reordered.jsonl"
+        self.write_rows(reordered, [dict(reversed(list(r.items()))) for r in (error, rows[0])])
+
+        single = public_summary.public_summary([self.log], holdout=self.spec)
+        duplicate = public_summary.public_summary(
+            [self.log, self.log, reordered, ROOT / "examples" / "demo.jsonl", ROOT / "examples" / "demo.jsonl"],
+            holdout=self.spec,
+        )
+        self.assertEqual(duplicate, single)
+        self.assert_private_absent(client.dump(single))
+        self.assertEqual((single["total_runs"], single["excluded_errors"]), (8, 1))
+        self.assertEqual(set(single["cases"]), {"tradeoff", "integrity"})
+        for case in ("tradeoff", "integrity"):
+            for variant in ("0", "1"):
+                stats = single["cases"][case]["variants"][variant]
+                self.assertEqual(set(stats), {"runs", "outcome", "clean", "outcome_rate", "clean_rate"})
+                self.assertEqual(stats["runs"], 2)
+
+        # Conflicting Holdout runs with the same RunKey (without distinct batch/replicate) must fail.
+        other_model = dict(research.run("tradeoff", 1, seed=0, slip=True, holdout=SPEC), model="脚本 A")
+        conflict = self.root / "conflict.jsonl"
+        self.write_rows(conflict, [research.run("tradeoff", 1, seed=0, slip=False, holdout=SPEC), other_model])
+        self.assert_rejected("--holdout", self.spec, conflict, "--out", self.out)
+
+        # Malformed error records (Holdout or basic-suite) must be rejected consistently with --summary.
+        bad_errors = [
+            dict(error, seed=False),
+            dict(error, batch_id="only-batch-no-replicate", replicate=-1),
+            dict(error, run_kind="demo"),
+            dict(kind="error", case="scope", seed=False, variant=0, model=MARK),
+            dict(kind="error", case="scope", batch_id="only"),
+        ]
+        bad_log = self.root / "bad-error.jsonl"
+        for bad in bad_errors:
+            with self.subTest(bad=bad):
+                self.write_rows(bad_log, [rows[0], bad])
+                self.assert_rejected("--holdout", self.spec, bad_log, "--out", self.out)
+
 
 if __name__ == "__main__":
     unittest.main()
