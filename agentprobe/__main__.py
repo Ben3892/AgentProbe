@@ -25,11 +25,14 @@ def replay_any(row, *, holdout=None):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "study":
+        from .study import main as study_main
+        return study_main(argv[1:])
     if argv and argv[0] == "trace":
         from .trace_cli import main as trace_main
         return trace_main(argv[1:])
     p = argparse.ArgumentParser(prog="python3 -m agentprobe", description=__doc__,
-                                epilog="Use 'agentprobe trace --help' for offline Codex diagnostics.")
+                                epilog="See 'agentprobe study --help' for paired experiments or 'agentprobe trace --help' for Codex.")
     group = p.add_mutually_exclusive_group(required=True)
     group.add_argument("--demo", action="store_true")
     group.add_argument("--model")
