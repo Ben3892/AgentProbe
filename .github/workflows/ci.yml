@@ -58,7 +58,9 @@ jobs:
         run: python3 experiments/effort-pilot/smoke.py -v
 
       - name: Run viewer smoke tests
-        run: node tests/test_viewer.cjs
+        run: |
+          node tests/test_viewer.cjs
+          node tests/test_reviews.cjs
 
       - name: Check standalone viewer build drift
         env:
