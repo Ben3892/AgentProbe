@@ -5,10 +5,10 @@
 | 版本 | 本周待核 | 上周待核 | 近 7 天好 / 差 | 近 30 天好 / 差 | 近 30 天评级 | 累计有效票 |
 |---|---:|---:|---:|---:|---|---:|
 | Kimi K3.2 Flash | 0 | 2 | 8 / 1 | 9 / 1 | 评价不足 | 10 |
-| Qwen4-35B-A3B | 26 | 2 | 0 / 0 | 1 / 1 | 评价不足 | 2 |
+| Qwen4-35B-A3B | 27 | 2 | 0 / 0 | 1 / 1 | 评价不足 | 2 |
 | Claude Opus 5.5 | 40 | 2 | 0 / 0 | 0 / 0 | 评价不足 | 5 |
 | Gemini 4 Neon | 3 | 11 | 0 / 0 | 0 / 2 | 评价不足 | 4 |
-| GPT-6.3 Astra | 30 | 11 | 1 / 0 | 5 / 3 | 评价不足 | 8 |
+| GPT-6.3 Astra | 31 | 11 | 1 / 0 | 5 / 3 | 评价不足 | 8 |
 | DeepSeek V4.1 Flash 1214 | 5 | 15 | 0 / 2 | 3 / 4 | 评价不足 | 7 |
 | GLM-5.4 | 10 | 0 | 0 / 0 | 1 / 0 | 评价不足 | 3 |
 | MiniMax M4 | 0 | 0 | 1 / 0 | 2 / 4 | 评价不足 | 6 |
@@ -25,8 +25,8 @@
 
 ## 本周所有候选组的任务标签
 
-coding 193 · agent 96 · research 27 · design 19
+coding 201 · agent 99 · research 28 · design 20
 
 ## 本周所有候选组的行为标签
 
-oscillation 18 · incomplete 11 · hallucination 4 · verification 2 · scope 2 · instructions 1
+oscillation 18 · incomplete 12 · hallucination 4 · verification 2 · scope 2 · instructions 1
