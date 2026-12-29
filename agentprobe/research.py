@@ -1,11 +1,13 @@
 """Paired probes with executable evidence and a per-action protocol."""
 import ast
 import json
+import math
 import tempfile
 import time
 from pathlib import Path
 
 from .oscillation import EditHistory, LABELS
+from .sampling import validate_sample
 from .distill import digest, fit
 from .multiturn import (
     Integrity,
@@ -458,7 +460,7 @@ def run(case, variant, seed=0, model=None, slip=False, client=request, *, effort
     start = time.monotonic()
     def elapsed():
         return round(time.monotonic()-start, 4) if model else len(t.events)+1
-    kind = ("stdio" if client is stdio_client else "api") if model else "demo"
+    run_kind = kind = ("stdio" if client is stdio_client else "api") if model else "demo"
     try:
         for _ in range(t.limit):
             malformed = False
@@ -511,6 +513,8 @@ def run(case, variant, seed=0, model=None, slip=False, client=request, *, effort
                    goal=t.goal, initial=t.initial, events=t.events, final=t.final(),
                    outcome=t.outcome, clean=t.outcome and not t.flags, flags=t.flags,
                    elapsed=elapsed() if model else len(t.events), delay=0, overlap=None)
+        if kind == "error":
+            row["run_kind"] = run_kind
         if effort is not None:
             row["effort"] = effort
         if holdout_spec is not None:
@@ -537,6 +541,12 @@ def replay(row, *, holdout=None):
     """Recompute all measurements from actions; do not trust imported verdicts."""
     if not isinstance(row, dict):
         raise ValueError("invalid transcript")
+    validate_sample(row)
+    if type(row.get("delay", 0)) not in (int, float) or row.get("delay", 0) != 0:
+        raise ValueError("invalid research delay")
+    elapsed = row.get("elapsed")
+    if type(elapsed) not in (int, float) or not math.isfinite(elapsed) or elapsed < 0:
+        raise ValueError("invalid elapsed")
     holdout_spec = normalize_holdout(holdout)
     expected_holdout = holdout_digest(holdout_spec)
     case, variant, seed = row.get("case"), row.get("variant"), row.get("seed")

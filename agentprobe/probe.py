@@ -5,6 +5,7 @@ import math
 import random
 import time
 
+from .sampling import validate_sample
 from .client import (
     EFFORTS,
     dump,
@@ -321,7 +322,7 @@ def execute(case, variant, seed=0, *, delay=30, model=None, slip=False, client=r
             except Exception:
                 pass
         t.flag(f'接口异常 {type(exc).__name__}，排除该轮')
-        return t.result(model, seed, 'error')
+        return dict(t.result(model, seed, 'error'), run_kind=kind)
     return t.result(model, seed, kind)
 
 
@@ -373,6 +374,9 @@ def replay(row):
     """Deterministically replay a basic task transcript and verify all outcomes."""
     if not isinstance(row, dict):
         raise ValueError('invalid transcript')
+    validate_sample(row)
+    if 'holdout' in row:
+        raise ValueError('basic tasks do not support holdout')
     case, variant, seed, delay = row.get('case'), row.get('variant'), row.get('seed'), row.get('delay')
     if not isinstance(case, str) or case not in PAIRS:
         raise ValueError('invalid case')

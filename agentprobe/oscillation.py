@@ -76,11 +76,11 @@ class EditHistory:
         return result
 
 
-def summarize(rows):
+def summarize(rows, *, case="oscillation"):
     """Pool opportunities within each agent/effort/condition, never across conditions."""
     groups = {}
     for r in rows:
-        if r["case"] != "oscillation" or r["kind"] == "error":
+        if r["case"] != case or r["kind"] == "error":
             continue
         key = (r["kind"], r["model"], r.get("effort"), r["variant"])
         g = groups.setdefault(key, dict(kind=key[0], model=key[1], effort=key[2],
