@@ -9,7 +9,8 @@ import time
 import urllib.error
 import urllib.request
 
-EFFORTS = ("none", "low", "medium", "high", "xhigh", "max")
+from .sampling import EFFORTS, RunIndex, RunKey as run_key, validate_error
+
 USAGE_FIELDS = ("prompt_tokens", "completion_tokens", "reasoning_tokens", "total_tokens")
 ROW_USAGE_FIELDS = ("calls",) + USAGE_FIELDS
 STEP_OPTIONAL_INT_FIELDS = ("cached_tokens", "uncached_prompt_tokens", "latency_ms")
@@ -469,11 +470,7 @@ def stdio_client(messages, model):
     return reply.strip()
 
 
-def run_key(case, variant, seed, model, effort=None):
-    return (case, variant, seed, model, effort)
-
-
-def load_resume_keys(path, replay_fn, parser):
+def load_resume_keys(path, replay_fn, parser, *, error_check=None):
     """Validate an existing JSONL transcript file and return completed non-error run keys."""
     path = Path(path)
     if not path.exists():
@@ -482,25 +479,27 @@ def load_resume_keys(path, replay_fn, parser):
         text = path.read_text(encoding="utf8")
     except OSError as exc:
         parser.error(f"{path}: {exc}")
-    completed = set()
+    completed = RunIndex()
     for i, line in enumerate(text.splitlines(), 1):
         try:
             row = json.loads(line)
             if not isinstance(row, dict):
                 raise ValueError("invalid transcript")
             if row.get("kind") == "error":
-                if not isinstance(row.get("case"), str):
-                    raise ValueError("invalid error transcript")
+                validate_error(row)
+                if error_check:
+                    error_check(row)
                 continue
             replay_fn(row)
-            completed.add(run_key(row["case"], row["variant"], row["seed"], row["model"], row.get("effort")))
+            completed.add(row)
         except (KeyError, TypeError, ValueError) as exc:
             parser.error(f"{path}:{i}: {exc}")
     needs_newline = bool(text) and not text.endswith("\n")
-    return completed, needs_newline
+    return set(completed.runs), needs_newline
 
 
-def verify_files(paths, replay_fn, parser, *, summary=False, case_filter=None, include_errors=False):
+def verify_files(paths, replay_fn, parser, *, summary=False, case_filter=None, include_errors=False,
+                 error_check=None):
     """Verify one or more JSONL transcript files using replay_fn."""
     checked = errors = 0
     rows = []
@@ -517,8 +516,9 @@ def verify_files(paths, replay_fn, parser, *, summary=False, case_filter=None, i
                 if case_filter is not None and row.get("case") not in case_filter:
                     continue
                 if row.get("kind") == "error":
-                    if not isinstance(row.get("case"), str):
-                        raise ValueError("invalid error transcript")
+                    validate_error(row)
+                    if error_check:
+                        error_check(row)
                     if summary:
                         errors += 1
                         if include_errors:
