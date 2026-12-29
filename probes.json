@@ -120,6 +120,17 @@
     "status": "unverified"
   },
   {
+    "post": "https://github.com/anthropics/claude-code/issues/120773",
+    "versions": [
+      "claude-opus-5-5"
+    ],
+    "tags": [
+      "oscillation",
+      "scope"
+    ],
+    "status": "unverified"
+  },
+  {
     "post": "https://github.com/ggml-org/llama.cpp/discussions/19102#discussioncomment-20758177",
     "versions": [
       "deepseek-v4-1-flash-1214"
@@ -187,6 +198,57 @@
     ],
     "tags": [
       "hallucination"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://github.com/anomalyco/opencode/issues/59259#issuecomment-8167924597",
+    "versions": [
+      "qwen4-35b-a3b"
+    ],
+    "tags": [
+      "incomplete"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://github.com/anomalyco/opencode/issues/76925",
+    "versions": [
+      "deepseek-v4-1-flash-1214"
+    ],
+    "tags": [
+      "incomplete",
+      "oscillation"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://news.ycombinator.com/item?id=51095006",
+    "versions": [
+      "qwen4-35b-a3b"
+    ],
+    "tags": [
+      "oscillation"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://github.com/ggml-org/llama.cpp/issues/32475#issuecomment-8172856626",
+    "versions": [
+      "qwen3-8-27b"
+    ],
+    "tags": [
+      "oscillation"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://github.com/openai/codex/issues/71480",
+    "versions": [
+      "gpt-6-3-astra"
+    ],
+    "tags": [
+      "incomplete"
     ],
     "status": "unverified"
   }
