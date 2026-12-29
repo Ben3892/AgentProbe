@@ -5,6 +5,9 @@ from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
 
+from . import audit
+from .intake import digest
+
 SITE = "https://ben3892.github.io/agentprobe/reviews/"
 LABELS = {"positive": "好评", "negative": "差评", "mixed": "有褒有贬", "unverified": "版本待核"}
 MIN_VOTES = 30
@@ -66,12 +69,17 @@ def require_text(record, keys):
             raise ValueError(f"Missing or invalid {key}: {value!r}")
 
 
-def prepare(data):
+def prepare(data, ignored=()):
     """Reject duplicates instead of silently choosing a vote."""
-    snapshot = date.fromisoformat(data["as_of"])
+    if not isinstance(data, dict) or not isinstance(data.get("models"), list):
+        raise ValueError("Invalid catalog")
+    snapshot = audit.day(data.get("as_of"))
     start = (snapshot - timedelta(days=6)).isoformat()
     models, ids, names = [], set(), set()
+    posts, audited = set(), set()
     for model in data["models"]:
+        if not isinstance(model, dict) or not isinstance(model.get("reviews"), list):
+            raise ValueError("Invalid model or reviews")
         require_text(model, ("id", "name", "brief"))
         if "weights" in model:
             require_text(model, ("weights",))
@@ -85,6 +93,8 @@ def prepare(data):
         names.add(model["name"].casefold())
         rows, accounts, floors = [], set(), set()
         for row in model["reviews"]:
+            if not isinstance(row, dict):
+                raise ValueError("Invalid catalog review")
             require_text(row, ("date", "author", "verdict", "task", "url", "summary"))
             day = date.fromisoformat(row["date"])
             if day > snapshot or day.isoformat() != row["date"] or row["verdict"] not in LABELS:
@@ -92,6 +102,16 @@ def prepare(data):
             if "quote" in row:
                 require_text(row, ("quote",))
             platform = source(row["url"])
+            post = digest(platform, row["url"])
+            if post in ignored or post in audited or ("audit" in row and post in posts):
+                raise ValueError("Conflicting decisions for the same candidate")
+            posts.add(post)
+            if "audit" in row:
+                audit.validate(row["audit"], post, model=key, review=row,
+                               platform=platform, as_of=data["as_of"])
+                audited.add(post)
+                # Keep the evidence and manual notes out of the generated site.
+                row = {k: v for k, v in row.items() if k != "audit"}
             account = (platform, row["author"].casefold())
             if account in accounts or (platform != "Reddit" and row["url"] in floors):
                 raise ValueError(f"Merge duplicate reviews for {key}: {row['url']}")
@@ -159,7 +179,9 @@ def markdown(data):
 
 def build(root: Path):
     folder = root / "reviews"
-    data = prepare(json.loads((folder / "catalog.json").read_text(encoding="utf8")))
+    ignored = folder / "ignored.json"
+    data = prepare(audit.loads((folder / "catalog.json").read_bytes()),
+                   audit.ignored_posts(ignored) if ignored.exists() else ())
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     template = (root / "web/reviews.template.html").read_text(encoding="utf8")
     readme = (root / "README.md").read_text(encoding="utf8")

@@ -30,27 +30,60 @@ GitHub 自动提供本仓库的令牌。采集任务只读，单独的发布任�
 
 ## 人工审核
 
-打开候选原帖，核对作者、具体版本、任务、使用渠道、倾向和后续更正。区分亲测、转述、反讽和平台故障。只转述必要信息，不复制整段正文。以下命令在 main 的仓库根目录执行。
+打开候选原帖，核对作者、具体版本、任务、使用渠道、倾向和后续更正。区分亲测、转述、反讽和平台故障。只转述必要信息，不复制整段正文。先在仓库根目录取一份原样快照。记下 `git rev-parse FETCH_HEAD` 的结果，便于以后找回该版本的 `state.json`。
 
 ```bash
 git fetch origin review-inbox
 mkdir -p build
 git show FETCH_HEAD:state.json > build/review-inbox.json
+git rev-parse FETCH_HEAD
+```
+
+审核命令只在本地读写。将以下环境变量换成候选编号、公开账号、任务和中文转述。命令按编号读取同一快照内的 `checks`，核对来源、原帖链接、账号散列和日期，只接收明确提到单一版本的 Hacker News 和 V2EX 第一人称体验。即使倾向初筛为好评、复查一致，也必须由审核者明确给出 `--verdict`。选择 `positive`、`negative`、`mixed` 或 `unverified`，后两种只展示，适用相同审核要求。
+
+| 来源与复查结果 | 可执行的审核操作 |
+|---|---|
+| HN `matched` | 阅读上下文后用常规命令，不加例外参数 |
+| HN `missing` 或 `mismatch` | 原帖缺失或身份不符，拒绝收录。可忽略，或待后续快照重新核验 |
+| HN `changed`、`unavailable` 或没有该编号的检查（`unchecked`） | 直接核对原帖并确认差异或补查结果后，同时提供 `--manual-review` 和 `--reason` |
+| V2EX（`not_applicable`） | 没有接入独立的官方复查，走同一人工核验路径，不能套用 HN 结果 |
+| 未知状态、畸形快照、重复编号、非 HN 或无对应候选的检查 | 拒绝处理，检查快照来源和格式，不能用人工参数绕过 |
+
+常规命令示例（仅 HN `matched`）如下。
+
+```bash
 python3 -m reviews.triage build/review-inbox.json "$ID" \
   --author "$AUTHOR" --task "$TASK" --verdict mixed --summary "$SUMMARY"
+```
+
+人工复核时说明核对了什么、为何可收录。理由必须是 1 至 240 字的单行说明，包含文字，不能有首尾空白。按实际情况填写，无法核实就暂缓。下面仅示范正文有差异时的用法。
+
+```bash
+python3 -m reviews.triage build/review-inbox.json "$ID" \
+  --author "$AUTHOR" --task "$TASK" --verdict mixed --summary "$SUMMARY" \
+  --manual-review --reason '已逐段核对原帖，仅换行有差异，版本和使用结论一致'
+```
+
+仅跳过线索用 `python3 -m reviews.triage build/review-inbox.json "$ID" --ignore`，无需评价或例外参数。已忽略的候选不能再收录，已收录的也不能再忽略。GitHub 工程线索只能忽略。其他人工来源见[更新方法](README.md#更新方法)。同平台同一账号对同版本的追评应合并，不能另投一票。
+
+## 追溯与构建
+
+- 收录时将 `audit` 与评价一起原子写入 `catalog.json`。忽略时只替换 `ignored.json`，按候选编号保存决定。旧版编号列表仍可读取，首次新增忽略时旧编号映射到 `null`。历史评价可没有 `audit`，不补造核验记录。
+- `candidate_id` 由来源与原帖链接计算。`snapshot_sha256` 对原始快照文件逐字节计算，可用 `shasum -a 256 build/review-inbox.json` 对照，再按编号查找 `rows` 和 `checks`。记录还包含来源、快照日期、UTC 决策时间、核验方式、检查状态、候选清洗后正文的 `fingerprint`、决定及必要的理由。正文发生变化时指纹仍指向快照中的版本。摘要能检测改动，不能证明外部来源真实，快照应来自可信的采集提交。
+- 目录和忽略文件随提交公开。审核信息不另存正文、账号散列、审核人或本机路径。理由不要写账号、个人信息、令牌或原文。生成网页和说明不包含 `audit`。构建时校验审核策略、收录与忽略冲突及绑定模型、评价和审核字段的 `decision_sha256`。更正已审核评价时应保留旧提交，重新核验并用审核命令生成新记录，避免直接改写审核字段。
+
+在同一工作区逐条处理，完成后运行以下离线检查并审查差异。下次采集会读取已提交的决定。
+
+```bash
 python3 build.py
 python3 -m unittest
 git diff
 ```
 
-将环境变量替换成候选编号、原作者、任务和中文转述。根据原帖选择 positive、negative、mixed 或 unverified。后两种不计票。审核工具只接收明确提到单一版本的 Hacker News 和 V2EX 第一人称候选，核验作者和重复记录。其他来源按[人工更新流程](README.md#更新方法)处理。已知作者的新反馈如需保留，合并到该版本原记录。
-
-跳过无效链接可执行 `python3 -m reviews.triage build/review-inbox.json "$ID" --ignore`。以上操作只改本地文件，审查差异后再提交。下次运行会读取已提交的决定。
-
 ## 本地排查
 
 ```bash
-python3 -m unittest tests.test_collection tests.test_reviews
+python3 -m unittest tests.test_review_triage tests.test_collection tests.test_reviews
 python3 -m reviews.collect --out build/inbox
 python3 -m reviews.collect --previous build/inbox/state.json --out build/next
 ```
