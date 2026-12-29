@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 from urllib.error import HTTPError
 
-from . import sources
+from . import audit, sources
 from .build import md, prepare, summarize
 from .intake import candidate, compile_names, digest, group, identity
 
@@ -202,8 +202,8 @@ def main():
     args = parser.parse_args()
     previous = json.loads(read(args.previous)) if args.previous else {}
     watch = json.loads(read(ROOT / "watchlist.json"))
-    catalog = prepare(json.loads(read(ROOT / "catalog.json")))
-    ignored = json.loads(read(ROOT / "ignored.json"))
+    ignored = audit.ignored_posts(ROOT / "ignored.json")
+    catalog = prepare(audit.loads((ROOT / "catalog.json").read_bytes()), ignored)
     state = collect(datetime.now(timezone.utc).date(), previous, watch, catalog, ignored)
     state["checks"] = confirm_priority(state["rows"])
     run = os.getenv("GITHUB_RUN_ID", "")
