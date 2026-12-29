@@ -6,6 +6,8 @@ __pycache__/
 build/
 dist/
 *.egg-info/
+.agentprobe-private/
+*holdout*.json
 *.jsonl
 !/examples/demo.jsonl
 !/examples/research-demo.jsonl

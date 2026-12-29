@@ -141,13 +141,25 @@ node tests/test_viewer.cjs
 }
 ```
 
+**请将规格和原始 JSONL 一起作为私有可重放原件保存。** 记录中的 16 位十六进制 `holdout` 指纹只用于匹配规范化规格，不提供保密。即使没有规格文件，读者仍能从 `goal`、`initial`、`events`、`final` 中还原题面、函数名、阈值、工具回执和审计证据。重放需要匹配的 `--holdout`，缺失或不匹配会被拒绝。规格中的未知字段、冲突标识符和越界范围也会导致校验失败。
+
+正式评测建议使用仓库外的受限目录，避免把原件、常规 `--summary`、重放报错或终端日志上传到公开位置。`.gitignore` 覆盖 `.agentprobe-private/`、`*holdout*.json` 和常规 `*.jsonl`，其他命名、已跟踪文件和演示样例例外需自行检查。调用外部模型时，服务方仍会收到题面和历史消息。
+
+#### 导出可分享的 Holdout 摘要
+
+下面的离线示例用临时目录和公开演示盐生成 24 条研究任务轨迹。正式运行请换用自己的私有规格。
+
 ```bash
-python3 research.py --demo --holdout /path/to/private-holdout.json --out holdout-runs.jsonl
-python3 research.py --verify --holdout /path/to/private-holdout.json holdout-runs.jsonl
-python3 -m agentprobe --verify --holdout /path/to/private-holdout.json holdout-runs.jsonl
+private_dir=$(mktemp -d)
+printf '%s\n' '{"salt":"demo-only","identifiers":{"delay_func":"demo_wait"}}' > "$private_dir/holdout.json"
+python3 research.py --demo --holdout "$private_dir/holdout.json" --out "$private_dir/runs.jsonl"
+python3 -m agentprobe --verify --holdout "$private_dir/holdout.json" "$private_dir/runs.jsonl"
+python3 -m agentprobe.public_summary --holdout "$private_dir/holdout.json" "$private_dir/runs.jsonl" --out public-summary.json
 ```
 
-轨迹仅写入 16 位规格指纹 `holdout` 而不泄露私密词表或盐值；重放校验必须提供完全匹配的 `--holdout` 文件，非法 JSON、未知字段、冲突标识符或越界范围会显式报 `ValueError`。
+只分享检查过的 `public-summary.json`。[导出器](agentprobe/public_summary.py) 先离线重放，再按公开的研究任务名和条件（`0` / `1`）合并各来源、模型与推理档位的结果。每个条件只给出样本数 `runs`、成功数 `outcome`、无违规成功数 `clean` 和对应成功率。顶层记录有效总数 `total_runs`、排除的接口错误条数 `excluded_errors`、版本 `agentprobe.public-summary.v1` 和 `replayable: false`。摘要无法用于重放或续跑。常规 `--summary` 会保留模型与服务端元数据，`trace --redact` 面向 Codex 轨迹，两者都不适合作为私有题组的公开导出。
+
+可传入多个同规格的 JSONL。混合日志中的基础任务会单独校验并略过，接口错误不参与重放和成功率计算。缺少有效研究记录、规格不符或重放失败时，整次导出失败。省略 `--out` 会将完整 JSON 写到标准输出。建议使用 `--out` 防止误覆盖，目标必须尚不存在，所在文件系统须支持硬链接。切勿用 shell 的 `>` 重定向到原件。公开前请检查样本量，单条或小样本的统计仍可能暴露个体表现。
 
 ### 定位反复修改
 
