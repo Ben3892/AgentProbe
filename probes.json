@@ -223,6 +223,16 @@
     "status": "unverified"
   },
   {
+    "post": "https://github.com/openai/codex/issues/70536#issuecomment-8163500664",
+    "versions": [
+      "gpt-6-3-astra"
+    ],
+    "tags": [
+      "oscillation"
+    ],
+    "status": "unverified"
+  },
+  {
     "post": "https://news.ycombinator.com/item?id=51095006",
     "versions": [
       "qwen4-35b-a3b"
@@ -233,7 +243,27 @@
     "status": "unverified"
   },
   {
+    "post": "https://github.com/QwenLM/qwen-code/issues/23098",
+    "versions": [
+      "qwen4-35b-a3b"
+    ],
+    "tags": [
+      "oscillation"
+    ],
+    "status": "unverified"
+  },
+  {
     "post": "https://github.com/ggml-org/llama.cpp/issues/32475#issuecomment-8172856626",
+    "versions": [
+      "qwen3-8-27b"
+    ],
+    "tags": [
+      "oscillation"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://github.com/ggml-org/llama.cpp/issues/35562#issuecomment-8190119923",
     "versions": [
       "qwen3-8-27b"
     ],

@@ -1,17 +1,17 @@
 # AgentProbe · 社区评论候选池
 
-2026-12-29 UTC · 新增 15 条 · 合并同文 1 条 · 已处理 0 条 · 当前 1186 个链接，归为 1046 组
+2026-12-30 UTC · 新增 106 条 · 合并同文 1 条 · 已处理 0 条 · 当前 1291 个链接，归为 1127 组
 
-**269 组第一人称体验待核**。自动标签仅供查找，所有候选均未计票。
+**282 组第一人称体验待核**。自动标签仅供查找，所有候选均未计票。
 
-[审核说明](https://github.com/Ben3892/AgentProbe/blob/main/reviews/collection.md) · [滚动周报](weekly.md) · [行为线索](probes.json) · [快照](state.json) · [运行记录](https://github.com/Ben3892/AgentProbe/actions/runs/52463233447)
+[审核说明](https://github.com/Ben3892/AgentProbe/blob/main/reviews/collection.md) · [滚动周报](weekly.md) · [行为线索](probes.json) · [快照](state.json) · [运行记录](https://github.com/Ben3892/AgentProbe/actions/runs/52665529922)
 
 | 来源 | 从何日检索 | 状态 | 查询 | 读取 | 命中 | 触及上限 |
 |---|---|---|---:|---:|---:|---:|
-| GitHub Issues | 2026-12-27 | ok  | 18 | 769 | 66 | 12 |
-| GitHub Discussions | 2026-12-27 | ok  | 2 | 159 | 0 | 5 |
-| Hacker News | 2026-12-27 | ok  | 18 | 144 | 69 | 0 |
-| V2EX | 2026-11-30 | skipped  | 0 | 0 | 0 | 0 |
+| GitHub Issues | 2026-12-27 | ok  | 18 | 806 | 103 | 12 |
+| GitHub Discussions | 2026-12-27 | ok  | 2 | 61 | 2 | 2 |
+| Hacker News | 2026-12-27 | ok  | 18 | 227 | 108 | 0 |
+| V2EX | 2026-12-01 | skipped  | 0 | 0 | 0 | 0 |
 
 读取和命中按去重前的帖子与回复统计。触及上限说明只读取了部分结果。skipped 表示未配置，partial 或 failed 表示有请求失败。
 
@@ -67,13 +67,28 @@
 | qwen3-8-27b | coding | positive | 一致 | [Hacker News · 2026-12-01](https://news.ycombinator.com/item?id=50716300) | add236caf2ea79e5cc6936a6 |
 | gpt-6-1-sol | agent | positive | 一致 | [Hacker News · 2026-11-30](https://news.ycombinator.com/item?id=50695896) | e33628393c2433e65484e61d |
 
-## 第一人称体验待核 · 269 组
+## 第一人称体验待核 · 282 组
 
 | 日期 | 版本线索 | 任务与行为 | 倾向初筛 | 原帖与追评 | 编号 |
 |---|---|---|---|---|---|
+| 2026-12-30 | gpt-6-3-astra | coding | unknown | [Hacker News](https://news.ycombinator.com/item?id=51112314) | ee5f88d3f9be07c579833e7b |
+| 2026-12-29 | claude-opus-5-5 | — | negative | [Hacker News](https://news.ycombinator.com/item?id=51109410) | f16e19255529ac76cf05e393 |
+| 2026-12-29 | gpt-6-3-astra | coding | unknown | [Hacker News](https://news.ycombinator.com/item?id=51102215) | f10b72d45574e05bd0af4547 |
+| 2026-12-29 | gpt-6-3-astra | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=51110481) | e0b032c506482bd6a543fb27 |
+| 2026-12-29 | gpt-6-3-astra | coding | unknown | [Hacker News](https://news.ycombinator.com/item?id=51110189) | d8d729df9244cc20575074dd |
+| 2026-12-29 | qwen4-35b-a3b | coding | unknown | [Hacker News](https://news.ycombinator.com/item?id=51107997) [Hacker News](https://news.ycombinator.com/item?id=51065437) [Hacker News](https://news.ycombinator.com/item?id=51050124) | ce675091793f476bf7f872d5 |
+| 2026-12-29 | claude-opus-5-5 | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=51101472) | cb3210dfd0d466edae5a3c37 |
+| 2026-12-29 | qwen3-8-27b | agent, research | unknown | [Hacker News](https://news.ycombinator.com/item?id=51110394) | c5d2b8a0b533cc04090898ac |
+| 2026-12-29 | claude-opus-5-5 | coding | unknown | [Hacker News](https://news.ycombinator.com/item?id=51109308) [Hacker News](https://news.ycombinator.com/item?id=51109205) | c3f11fa0ded749ac0aeb6652 |
+| 2026-12-29 | deepseek-v4-1-flash-1214 | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=51110461) | bd8c4ab99e9a10d1b364f28b |
+| 2026-12-29 | claude-opus-5-5 | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=51107781) | a160f44305a80cd2433bb654 |
 | 2026-12-29 | qwen4-35b-a3b | coding | positive | [Hacker News](https://news.ycombinator.com/item?id=51099319) [Hacker News](https://news.ycombinator.com/item?id=51037132) | 7cdabc1ca2ec994ccede1975 |
+| 2026-12-29 | gpt-6-3-astra | coding, design | unknown | [Hacker News](https://news.ycombinator.com/item?id=51108269) | 63107fbdd104d48bdeadc0a1 |
 | 2026-12-29 | gpt-6-3-astra | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=51098870) | 5d3a444d938c1bf4b9b24009 |
+| 2026-12-29 | qwen4-35b-a3b | coding | unknown | [Hacker News](https://news.ycombinator.com/item?id=51102071) | 57267a34c67408ee486dd3c5 |
 | 2026-12-29 | qwen4-35b-a3b | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=51099648) | 2ece71b490e0fb1e8217b383 |
+| 2026-12-29 | gpt-6-3-astra | agent, coding | unknown | [Hacker News](https://news.ycombinator.com/item?id=51100923) | 27095aaac5ac688fbcc0c6eb |
+| 2026-12-29 | minimax-m4 | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=51104027) [Hacker News](https://news.ycombinator.com/item?id=50855963) [Hacker News](https://news.ycombinator.com/item?id=50852587) | 1487e9b75b7a96a65af09b2d |
 | 2026-12-29 | claude-opus-5-5 | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=51098593) | 083a9537ac10e77060f6de66 |
 | 2026-12-28 | gpt-6-3-astra | — | negative | [Hacker News](https://news.ycombinator.com/item?id=51094360) | f830ba84cedfe17d7f85ff28 |
 | 2026-12-28 | gpt-6-2-sol | coding | unknown | [Hacker News](https://news.ycombinator.com/item?id=51089236) | f1120bbcc08bd0e002641420 |
@@ -140,7 +155,6 @@
 | 2026-12-26 | qwen4-35b-a3b | coding | unknown | [Hacker News](https://news.ycombinator.com/item?id=51065249) | 5200518db06743ea4396768f |
 | 2026-12-26 | claude-opus-5-5 | research | positive | [Hacker News](https://news.ycombinator.com/item?id=51066164) | 500bd1ad942e277dcb27356e |
 | 2026-12-26 | qwen4-35b-a3b | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=51063737) | 4fbd40c30358903e1bf66223 |
-| 2026-12-26 | qwen4-35b-a3b | agent | unknown | [Hacker News](https://news.ycombinator.com/item?id=51065437) [Hacker News](https://news.ycombinator.com/item?id=51050124) | 3f9bef40bb5b28d0a00f8078 |
 | 2026-12-26 | claude-opus-5-5 | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=51066966) | 397f8e15a9d33fe4aaf6ece7 |
 | 2026-12-26 | gpt-6-3-astra | agent, coding | unknown | [Hacker News](https://news.ycombinator.com/item?id=51065227) | 30e7b2ca00905666be5add11 |
 | 2026-12-26 | claude-opus-5-5 | research | positive | [Hacker News](https://news.ycombinator.com/item?id=51059751) | 19b724eaca795bc8337d539b |
@@ -290,7 +304,6 @@
 | 2026-12-13 | gpt-6-1-sol | agent, coding | unknown | [Hacker News](https://news.ycombinator.com/item?id=50874346) | 4973d2df5de4df1207befacb |
 | 2026-12-12 | deepseek-v4-1-flash-1017 | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=50861450) | 42de8d0e258b7decc20a4138 |
 | 2026-12-11 | gpt-6-3-astra | agent, coding | unknown | [Hacker News](https://news.ycombinator.com/item?id=50859046) | fcfc123c215e614a33ec8619 |
-| 2026-12-11 | minimax-m4 | oscillation | unknown | [Hacker News](https://news.ycombinator.com/item?id=50855963) [Hacker News](https://news.ycombinator.com/item?id=50852587) | c367a6a21c81a94633815176 |
 | 2026-12-11 | gpt-6-2-sol | coding | positive | [Hacker News](https://news.ycombinator.com/item?id=50849996) | 99aa3e34ddb900e5c6e42e60 |
 | 2026-12-11 | glm-5-4 | coding | unknown | [Hacker News](https://news.ycombinator.com/item?id=50848952) | 98e10fe2015b43bd76dfa3da |
 | 2026-12-11 | deepseek-v4-1-flash-1017 | coding | unknown | [Hacker News](https://news.ycombinator.com/item?id=50853649) | 24e89c89e8809a263ed39a5c |
@@ -341,25 +354,43 @@
 | 2026-11-30 | qwen3-8-27b | agent, coding | unknown | [Hacker News](https://news.ycombinator.com/item?id=50698542) | c801eddc14133a2d6f1db514 |
 | 2026-11-30 | glm-5-4 | coding, oscillation | unknown | [Hacker News](https://news.ycombinator.com/item?id=50695772) | 65fb003cfb6b140862f44c50 |
 
-## 工程问题 · 97 组
+## 工程问题 · 117 组
 
 | 日期 | 版本线索 | 任务与行为 | 倾向初筛 | 原帖与追评 | 编号 |
 |---|---|---|---|---|---|
+| 2026-12-30 | qwen4-35b-a3b | coding | negative | [GitHub](https://github.com/anomalyco/opencode/issues/71942#issuecomment-8207568958) | c5f31ec1d8097f1e386a5c8e |
+| 2026-12-30 | gpt-6-3-astra | coding | unknown | [GitHub](https://github.com/openai/codex/issues/71326#issuecomment-8206956505) | 994793b8664c4308480a1c20 |
+| 2026-12-30 | qwen4-35b-a3b | coding | unknown | [GitHub](https://github.com/ggml-org/llama.cpp/discussions/36221#discussioncomment-20889612) | 3d7e82017331eb1ba2f56cae |
+| 2026-12-30 | claude-opus-5-5 | agent, coding | unknown | [GitHub](https://github.com/anthropics/claude-code/issues/108742#issuecomment-8205694893) | 16476a06e6ebed3c8ff43b4e |
 | 2026-12-29 | qwen4-35b-a3b | agent, coding | unknown | [GitHub](https://github.com/ggml-org/llama.cpp/issues/33673#issuecomment-8173120399) [GitHub](https://github.com/ggml-org/llama.cpp/issues/33673#issuecomment-8172228019) [GitHub](https://github.com/ggml-org/llama.cpp/issues/36101) | ff181901d7ba6d7831c4a7ad |
+| 2026-12-29 | glm-5-4 | — | unknown | [GitHub](https://github.com/ggml-org/llama.cpp/issues/36252#issuecomment-8202791251) [GitHub](https://github.com/anthropics/claude-code/issues/121375#issuecomment-8195421336) | fbd6b79bbc0b4751f365cda7 |
 | 2026-12-29 | gpt-6-2-sol | agent, coding, research | negative | [GitHub](https://github.com/openai/codex/issues/45955#issuecomment-8174910754) | f8cdf167cb0b8657440590a0 |
 | 2026-12-29 | claude-opus-5-5 | coding | unknown | [GitHub](https://github.com/anthropics/claude-code/issues/89281#issuecomment-8176137078) [GitHub](https://github.com/anthropics/claude-code/issues/121246) | f6a74485720d72c31e84dfff |
+| 2026-12-29 | deepseek-v4-1-flash-1214 | coding | negative | [GitHub](https://github.com/anomalyco/opencode/issues/77099) | dbecff2b70b273e73ffa0104 |
+| 2026-12-29 | minimax-m4 | agent, coding | unknown | [GitHub](https://github.com/anomalyco/opencode/issues/77091) | dab923ffa12ec22bef77f5c2 |
 | 2026-12-29 | gpt-6-3-astra | coding | unknown | [GitHub](https://github.com/openai/codex/issues/71490) | c32ed726df6198fbd1c013f2 |
+| 2026-12-29 | gpt-6-2-astra | coding | unknown | [GitHub](https://github.com/openai/codex/issues/71326#issuecomment-8177309368) | c0e9e30f3b98515b794f7487 |
+| 2026-12-29 | gpt-6-3-astra | agent, coding | unknown | [GitHub](https://github.com/openai/codex/issues/67815#issuecomment-8199813121) | b76ae712dcf6ce6eb3913e25 |
 | 2026-12-29 | qwen3-8-27b | coding, oscillation | unknown | [GitHub](https://github.com/ggml-org/llama.cpp/issues/32475#issuecomment-8172856626) | a94d35e964037d17f340edb7 |
+| 2026-12-29 | deepseek-v4-1-flash-1214 | coding | negative | [GitHub](https://github.com/anomalyco/opencode/issues/77260) | a5880f1b84e57bc0617a29c8 |
+| 2026-12-29 | claude-opus-5-5 | coding | unknown | [GitHub](https://github.com/anthropics/claude-code/issues/120737#issuecomment-8193197855) | 91287d3354ce63988b4a7c8f |
+| 2026-12-29 | deepseek-v4-1-flash-1214 | coding | unknown | [GitHub](https://github.com/anomalyco/opencode/issues/77247#issuecomment-8198245910) | 83a7793acbd37030de46d60b |
+| 2026-12-29 | qwen4-35b-a3b | coding | unknown | [GitHub](https://github.com/ggml-org/llama.cpp/issues/36101#issuecomment-8189278630) | 7d998946bac57ea149b64b89 |
 | 2026-12-29 | qwen3-8-27b | coding | unknown | [GitHub](https://github.com/ggml-org/llama.cpp/issues/36037#issuecomment-8172032302) | 615c80a0881ba00e014da568 |
+| 2026-12-29 | qwen3-8-27b | coding, oscillation | negative | [GitHub](https://github.com/ggml-org/llama.cpp/issues/35562#issuecomment-8190119923) [GitHub](https://github.com/ggml-org/llama.cpp/issues/35562#issuecomment-8160079218) | 4f2c9e1e6bceddd603e094bc |
 | 2026-12-29 | gpt-6-3-astra | coding | negative | [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-8169687269) | 4595f25839b91727fb7dc757 |
+| 2026-12-29 | qwen4-35b-a3b | coding | negative | [GitHub](https://github.com/ggml-org/llama.cpp/issues/33817#issuecomment-8194751328) | 3b810895aa8bcb227e990341 |
 | 2026-12-29 | gpt-6-2-sol | coding | negative | [GitHub](https://github.com/openai/codex/issues/62152#issuecomment-8171047188) | 35538164cbb36bcc0ecc7bed |
+| 2026-12-29 | qwen4-35b-a3b | coding | unknown | [GitHub](https://github.com/ggml-org/llama.cpp/discussions/36221) | 329ba47571183c69eebc72c2 |
+| 2026-12-29 | qwen4-35b-a3b | agent, coding, design, oscillation | negative | [GitHub](https://github.com/QwenLM/qwen-code/issues/23098) | 302951b2fd10a38c0d677eec |
+| 2026-12-29 | qwen4-35b-a3b | coding | unknown | [GitHub](https://github.com/anomalyco/opencode/issues/77271) | 0efba276b19890464890e416 |
+| 2026-12-29 | qwen4-35b-a3b | coding | unknown | [GitHub](https://github.com/ggml-org/llama.cpp/issues/35923#issuecomment-8187289821) | 07b802b1ae56a9a00217ccee |
 | 2026-12-29 | gpt-6-3-astra | agent, coding, incomplete | negative | [GitHub](https://github.com/openai/codex/issues/71480) | 0251de4bba44e9f73af094d6 |
 | 2026-12-28 | glm-5-3 | agent, coding | negative | [GitHub](https://github.com/anomalyco/opencode/issues/76966) | e3d7b8a88179af2e2ae07465 |
 | 2026-12-28 | glm-5-3 | — | unknown | [GitHub](https://github.com/ggml-org/llama.cpp/discussions/19102#discussioncomment-20825576) | e216d72b3f754f60304de79d |
 | 2026-12-28 | gpt-6-3-astra | coding, research | unknown | [GitHub](https://github.com/openai/codex/issues/67815#issuecomment-8138681010) | df58361b0dfdb4243f475a4b |
 | 2026-12-28 | qwen4-35b-a3b | coding | mixed | [GitHub](https://github.com/ggml-org/llama.cpp/issues/31509#issuecomment-8133792234) | da1d2274bdfbf03fcc480d05 |
 | 2026-12-28 | qwen4-35b-a3b | coding | negative | [GitHub](https://github.com/ggml-org/llama.cpp/issues/30010#issuecomment-8167792937) | d67753a87a24185a908761ab |
-| 2026-12-28 | qwen3-8-27b | coding | unknown | [GitHub](https://github.com/ggml-org/llama.cpp/issues/35562#issuecomment-8160079218) | d413b7fa8595eb707b7181e8 |
 | 2026-12-28 | claude-opus-5-5 | coding | unknown | [GitHub](https://github.com/anthropics/claude-code/issues/119769#issuecomment-8135322993) | ce2d6c7bf23ff785d9273edd |
 | 2026-12-28 | gemini-4-neon | coding | unknown | [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-8134316978) | bf39b1f5d85df56858f95467 |
 | 2026-12-28 | deepseek-v4-1-flash-1214 | agent, coding, incomplete, oscillation | negative | [GitHub](https://github.com/anomalyco/opencode/issues/76925) | bb29f2fae3d3b4e449c4edce |
@@ -369,11 +400,13 @@
 | 2026-12-28 | qwen4-35b-a3b | coding | unknown | [GitHub](https://github.com/ggml-org/llama.cpp/issues/27093#issuecomment-8146540378) | 8aa4bd1c24c3c7e05b47f786 |
 | 2026-12-28 | gpt-6-3-astra | coding | unknown | [GitHub](https://github.com/openai/codex/issues/71367) | 6cb55bb3200e9ceb852bebff |
 | 2026-12-28 | gpt-6-2-sol | coding | negative | [GitHub](https://github.com/openai/codex/issues/70932#issuecomment-8164210634) | 65035bbddc066455d4545694 |
+| 2026-12-28 | gpt-6-3-astra | coding, oscillation | unknown | [GitHub](https://github.com/openai/codex/issues/70536#issuecomment-8163500664) | 58a25769ab4a05b39ad63aa0 |
 | 2026-12-28 | qwen3-8-27b | coding | unknown | [GitHub](https://github.com/ggml-org/llama.cpp/issues/30010#issuecomment-8158869080) | 28263b616a5f3de81562bbf0 |
 | 2026-12-28 | gpt-6-3-astra | coding | negative | [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-8155949688) | 0a9e46318ea7136d31bf6b7b |
 | 2026-12-27 | qwen4-35b-a3b | coding | unknown | [GitHub](https://github.com/anomalyco/opencode/issues/76626#issuecomment-8119957185) | ebcd3fd024713d82c4b0f3d7 |
 | 2026-12-27 | qwen4-35b-a3b | coding | unknown | [GitHub](https://github.com/ggml-org/llama.cpp/issues/26873#issuecomment-8132259750) | c60c6ce2fd83d0f55d1c85e2 |
 | 2026-12-27 | qwen4-35b-a3b | agent, coding | negative | [GitHub](https://github.com/QwenLM/qwen-code/issues/22798#issuecomment-8128016228) | a821ff3c4d031a1ee9920e97 |
+| 2026-12-27 | gpt-6-2-sol | coding | unknown | [GitHub](https://github.com/openai/codex/issues/64325#issuecomment-8116402664) | 7fd9d1a42b6df69c22d26a0e |
 | 2026-12-27 | gpt-6-3-astra | coding | negative | [GitHub](https://github.com/openai/codex/issues/67815#issuecomment-8107829104) | 759b31c24258748b6febe550 |
 | 2026-12-27 | gpt-6-3-astra | coding | unknown | [GitHub](https://github.com/openai/codex/issues/69640#issuecomment-8126844112) | 3f323690f0fe69ba863c9225 |
 | 2026-12-27 | gpt-6-3-astra | — | unknown | [GitHub](https://github.com/openai/codex/issues/62152#issuecomment-8121213761) | 2007cc78c0799f8ab032f7da |
@@ -443,19 +476,32 @@
 | 2026-12-03 | deepseek-v4-1-flash-1017 | agent, coding | mixed | [GitHub](https://github.com/anomalyco/opencode/issues/67942) | 24000f0ebe4f4ba3067930b9 |
 | 2026-11-30 | kimi-k3-1-pro | coding | unknown | [GitHub](https://github.com/anomalyco/opencode/issues/61775#issuecomment-7277529663) | 3dcc206d0befcc39401e483b |
 
-## 服务与渠道 · 89 组
+## 服务与渠道 · 104 组
 
 | 日期 | 版本线索 | 任务与行为 | 倾向初筛 | 原帖与追评 | 编号 |
 |---|---|---|---|---|---|
+| 2026-12-30 | gpt-6-3-astra | coding, incomplete | unknown | [GitHub](https://github.com/openai/codex/issues/70289#issuecomment-8205316279) [GitHub](https://github.com/openai/codex/issues/69659#issuecomment-8205315910) | f5dd023d0af24b4f88e445ae |
+| 2026-12-30 | gpt-6-3-astra | coding, research | mixed | [GitHub](https://github.com/openai/codex/issues/67815#issuecomment-8205533529) | af9b60663604a74892741769 |
+| 2026-12-30 | gpt-6-3-astra | coding, research | unknown | [GitHub](https://github.com/openai/codex/issues/71675) | 8354b73901b9e7cc8af0d227 |
 | 2026-12-29 | gpt-6-2-sol | coding | positive | [GitHub](https://github.com/openai/codex/issues/71502) [GitHub](https://github.com/openai/codex/issues/69640#issuecomment-8175675541) | fe8a3f62d6f120d6228a7b43 |
 | 2026-12-29 | gpt-6-3-astra | coding | negative | [GitHub](https://github.com/anomalyco/opencode/issues/77049) | e1a4082f356422d6bca534b9 |
+| 2026-12-29 | glm-5-3 | agent, coding, design | positive | [Hacker News](https://news.ycombinator.com/item?id=51101855) | da0ccd0cc4489f18aaf40012 |
 | 2026-12-29 | claude-opus-5-5 | — | positive | [Hacker News](https://news.ycombinator.com/item?id=51098455) | d9a655ba73f104ce01170f67 |
+| 2026-12-29 | gpt-6-3-astra | coding, design | negative | [GitHub](https://github.com/openai/codex/issues/71029#issuecomment-8185282255) | d0869b88814fffe359bfa42e |
 | 2026-12-29 | deepseek-v4-1-flash-1214 | agent, coding | unknown | [GitHub](https://github.com/anomalyco/opencode/issues/77051) | c4610f24f25e110012c749d2 |
 | 2026-12-29 | gpt-6-3-astra | coding | negative | [GitHub](https://github.com/openai/codex/issues/71494) | af0ba8ce70f1897b1248a359 |
+| 2026-12-29 | gpt-6-3-astra | coding | unknown | [GitHub](https://github.com/openai/codex/issues/71029#issuecomment-8195230442) | acf50ad930313d4efe30893f |
 | 2026-12-29 | gpt-6-3-astra | coding | unknown | [GitHub](https://github.com/openai/codex/issues/69653#issuecomment-8174056209) | a0c532b6cdc1d45d88becfda |
 | 2026-12-29 | gpt-6-2-sol | coding | unknown | [GitHub](https://github.com/openai/codex/issues/71492) | 91cc4d00b8389c975bd25079 |
+| 2026-12-29 | claude-opus-5-5 | research | unknown | [Hacker News](https://news.ycombinator.com/item?id=51109576) | 7d4c0f96da250dd0567719ed |
+| 2026-12-29 | qwen4-35b-a3b | coding | unknown | [Hacker News](https://news.ycombinator.com/item?id=51100233) | 7a7caec8da2a6ccf5439f58c |
+| 2026-12-29 | deepseek-v4-1-flash-1214 | coding | negative | [GitHub](https://github.com/anomalyco/opencode/issues/59387#issuecomment-8192676127) | 5c7414d6f2e2b9ffb432206d |
+| 2026-12-29 | gpt-6-3-astra | coding | unknown | [GitHub](https://github.com/openai/codex/issues/64325#issuecomment-8176606726) | 4c568ea2a7b6ab5bde0247d8 |
+| 2026-12-29 | glm-5-4 | coding | unknown | [GitHub](https://github.com/openai/codex/issues/71609#issuecomment-8194055364) | 29703d9df1034d27576dd4e3 |
+| 2026-12-29 | gpt-6-3-astra | coding | unknown | [GitHub](https://github.com/openai/codex/issues/42717#issuecomment-8197806057) | 0b3ee529e9e3204c155835aa |
 | 2026-12-28 | deepseek-v4-1-flash-1214 | coding | negative | [GitHub](https://github.com/anomalyco/opencode/issues/73471#issuecomment-8138484557) | fdcddb1119a77a50df6e9644 |
 | 2026-12-28 | gpt-6-2-astra | coding | unknown | [GitHub](https://github.com/openai/codex/issues/71326) | e67da4adfcdf9fec8e6a0e71 |
+| 2026-12-28 | gpt-6-3-astra | agent, coding | unknown | [GitHub](https://github.com/openai/codex/issues/70670#issuecomment-8138824924) | e0ad2decd664763158e5e059 |
 | 2026-12-28 | gemini-4-neon | agent, coding | unknown | [GitHub](https://github.com/anomalyco/opencode/issues/70843#issuecomment-8152563360) [GitHub](https://github.com/anomalyco/opencode/issues/43628#issuecomment-8152747541) | c6f98718ca6cdf959799e6d0 |
 | 2026-12-28 | gpt-6-2-sol | coding | unknown | [GitHub](https://github.com/openai/codex/issues/71333) | a4b4745930a5f0d7405edb1b |
 | 2026-12-28 | glm-5-3 | coding | unknown | [Hacker News](https://news.ycombinator.com/item?id=51088099) | 76d1fe3158f26263747464b4 |
@@ -464,12 +510,14 @@
 | 2026-12-28 | gpt-6-3-astra | agent, coding, incomplete | unknown | [GitHub](https://github.com/openai/codex/issues/71381) | 2ee028da527b0d8d45bb774d |
 | 2026-12-28 | claude-opus-5-5 | coding | unknown | [GitHub](https://github.com/anomalyco/opencode/issues/63318#issuecomment-8155574473) | 0e222b447eeeb78b83e076f8 |
 | 2026-12-27 | gpt-6-3-astra | agent, coding | positive | [Hacker News](https://news.ycombinator.com/item?id=51068497) | fd0cafc6742919ba8caccb0d |
+| 2026-12-27 | gpt-6-3-astra | design | unknown | [GitHub](https://github.com/openai/codex/issues/70670#issuecomment-8122697435) | f770a6932d054a0360d025cd |
 | 2026-12-27 | gpt-6-3-astra | coding | unknown | [GitHub](https://github.com/openai/codex/issues/71182) | f30b72f33d8780fa682bf97a |
 | 2026-12-27 | gpt-6-3-astra | coding | unknown | [GitHub](https://github.com/openai/codex/issues/70815#issuecomment-8119872961) [GitHub](https://github.com/openai/codex/issues/70815#issuecomment-8118938334) [GitHub](https://github.com/openai/codex/issues/70815#issuecomment-8120400008) | f1985e1e7a372ee13c93ea12 |
 | 2026-12-27 | qwen4-35b-a3b | agent, coding, research, incomplete | negative | [GitHub](https://github.com/QwenLM/qwen-code/issues/22798) | e8debd99b95c7e3085db10eb |
 | 2026-12-27 | qwen4-35b-a3b | agent, coding | negative | [GitHub](https://github.com/anomalyco/opencode/issues/58354#issuecomment-8129548487) | c7aa4b691407f140478573d3 |
 | 2026-12-27 | gpt-6-3-astra | coding | unknown | [GitHub](https://github.com/openai/codex/issues/71180) | a9d48cc5487241d68b4013da |
 | 2026-12-27 | gpt-6-3-astra | agent, coding | unknown | [GitHub](https://github.com/openai/codex/issues/71165) | 9534e6c68f94760c4d1793c6 |
+| 2026-12-27 | gpt-6-3-astra | — | negative | [GitHub](https://github.com/openai/codex/issues/70670#issuecomment-8126314161) | 89bf153ebd23c1e0389ce61c |
 | 2026-12-27 | gpt-6-3-astra | coding | unknown | [GitHub](https://github.com/openai/codex/issues/69605#issuecomment-8109776741) | 566144b2f8304bc471e54449 |
 | 2026-12-27 | qwen4-35b-a3b | agent, coding | unknown | [GitHub](https://github.com/ggml-org/llama.cpp/issues/36078) | 50e14e14a25ec84b76661ab9 |
 | 2026-12-27 | gpt-6-3-astra | — | unknown | [GitHub](https://github.com/openai/codex/issues/70463#issuecomment-8115639004) | 252e58e80793f4097b630c1a |
@@ -537,21 +585,45 @@
 | 2026-12-01 | gemini-4-neon | agent, coding | unknown | [GitHub](https://github.com/anomalyco/opencode/issues/65419#issuecomment-7301726811) | 8582fef231505955fe936483 |
 | 2026-11-29 | deepseek-v4-1-flash-1017 | research | unknown | [Hacker News](https://news.ycombinator.com/item?id=50690687) | 79e5447630ff76badcccb11f |
 
-## 版本或比较对象待核 · 488 组
+## 版本或比较对象待核 · 514 组
 
 | 日期 | 版本线索 | 任务与行为 | 倾向初筛 | 原帖与追评 | 编号 |
 |---|---|---|---|---|---|
+| 2026-12-30 | gpt-6-3-astra | research | unknown | [GitHub](https://github.com/openai/codex/issues/67815#issuecomment-8206676726) | f4ccc617b8abe272f451d375 |
+| 2026-12-30 | claude-opus-5-5 | coding | unknown | [GitHub](https://github.com/anthropics/claude-code/issues/119868#issuecomment-8204476641) [GitHub](https://github.com/anthropics/claude-code/issues/119868#issuecomment-8172999321) [GitHub](https://github.com/anthropics/claude-code/issues/119868#issuecomment-8173134233) | e01ae7006764fabb579def1b |
+| 2026-12-30 | gpt-6-2-sol, gpt-6-3-astra | agent, coding, design | unknown | [GitHub](https://github.com/openai/codex/issues/70670#issuecomment-8204490156) [GitHub](https://github.com/openai/codex/issues/70670#issuecomment-8207194243) | d909be7abfa608bd8916d2ab |
+| 2026-12-30 | gpt-6-3-astra | — | unknown | [GitHub](https://github.com/openai/codex/issues/67549#issuecomment-8205933490) | 9f5100ac883fa861001bafe0 |
+| 2026-12-30 | glm-5-4, gpt-6-2-astra | coding | unknown | [Hacker News](https://news.ycombinator.com/item?id=51112321) | 35e1de412228f126ab872a83 |
+| 2026-12-30 | gpt-6-1-sol, gpt-6-3-astra | oscillation | unknown | [Hacker News](https://news.ycombinator.com/item?id=51112403) | 1cc8a217c4492430d26c8b9f |
+| 2026-12-30 | claude-opus-5-5 | agent, coding | unknown | [GitHub](https://github.com/anthropics/claude-code/issues/108742#issuecomment-8204209342) [GitHub](https://github.com/anthropics/claude-code/issues/108742#issuecomment-8201775964) [GitHub](https://github.com/anthropics/claude-code/issues/108742#issuecomment-8201441247) [GitHub](https://github.com/anthropics/claude-code/issues/108742#issuecomment-8194368765) [GitHub](https://github.com/anthropics/claude-code/issues/108742#issuecomment-8137626659) [GitHub](https://github.com/anthropics/claude-code/issues/108742#issuecomment-8153306937) [GitHub](https://github.com/anthropics/claude-code/issues/108742#issuecomment-8133362091) | 136a2d56ee006fe8ea007f0d |
 | 2026-12-29 | gpt-6-2-astra, gpt-6-3-astra | agent, coding | unknown | [GitHub](https://github.com/openai/codex/issues/68860#issuecomment-8169728215) | dfd2994398fe1a552b9fc850 |
+| 2026-12-29 | gpt-6-2-astra, gpt-6-2-sol, gpt-6-3-astra, gpt-6-astra | coding | unknown | [GitHub](https://github.com/openai/codex/issues/69123#issuecomment-8179751080) [GitHub](https://github.com/openai/codex/issues/70670#issuecomment-8179819987) | def8d1142a9aef1543224394 |
+| 2026-12-29 | qwen4-35b-a3b | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=51107814) | cf7702be84bed8c90a6b72a6 |
+| 2026-12-29 | qwen4-35b-a3b | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=51103459) | c93d44a54af69d8d0b47432a |
 | 2026-12-29 | gpt-6-2-sol | coding | unknown | [GitHub](https://github.com/openai/codex/issues/70825#issuecomment-8170070481) | c8259e3ed1a37fb1254f265b |
+| 2026-12-29 | gpt-6-3-astra | — | unknown | [GitHub](https://github.com/openai/codex/issues/70670#issuecomment-8195629488) | c5721a383d059d8053e38d2f |
 | 2026-12-29 | qwen3-8-27b | coding | unknown | [GitHub](https://github.com/ggml-org/llama.cpp/issues/33673#issuecomment-8172033123) | c19816d21aa1093a6b24d89a |
-| 2026-12-29 | gemini-4-neon, gpt-6-3-astra | coding | unknown | [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-8173102167) [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-8175770785) | c07f5259f2363081cd2545a8 |
-| 2026-12-29 | claude-opus-5-5 | coding | unknown | [GitHub](https://github.com/anthropics/claude-code/issues/119868#issuecomment-8172999321) [GitHub](https://github.com/anthropics/claude-code/issues/119868#issuecomment-8173134233) | a1ac94f6f0c59397dc21fe52 |
+| 2026-12-29 | gemini-4-neon, gpt-6-3-astra | coding | unknown | [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-8173102167) [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-8184035229) [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-8175770785) | c07f5259f2363081cd2545a8 |
+| 2026-12-29 | gpt-6-3-astra | agent, coding | unknown | [GitHub](https://github.com/openai/codex/issues/70670#issuecomment-8203588973) [GitHub](https://github.com/openai/codex/issues/70670#issuecomment-8202293287) [GitHub](https://github.com/openai/codex/issues/70670#issuecomment-8203827269) | b2a06d4eb27131aeb3c92ab5 |
+| 2026-12-29 | qwen4-35b-a3b | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=51103592) [Hacker News](https://news.ycombinator.com/item?id=51103604) | af61056fe4e4b67b8541f679 |
+| 2026-12-29 | gpt-6-2-sol, gpt-6-3-astra | coding | unknown | [GitHub](https://github.com/openai/codex/issues/38638#issuecomment-8203630185) | 9db7c3482ba9b0cb00daf7ff |
+| 2026-12-29 | qwen4-35b-a3b | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=51102769) [Hacker News](https://news.ycombinator.com/item?id=51106356) | 9487758b454174011095bb6d |
+| 2026-12-29 | qwen4-35b-a3b | coding | unknown | [Hacker News](https://news.ycombinator.com/item?id=51109355) | 833a6464895f603deb4eab8f |
+| 2026-12-29 | gpt-6-2-sol, gpt-6-3-astra | coding, hallucination | unknown | [GitHub](https://github.com/openai/codex/issues/69123#issuecomment-8178612019) | 80eb809679a0a80ca3a2b405 |
+| 2026-12-29 | gpt-6-3-astra | — | unknown | [GitHub](https://github.com/openai/codex/issues/70670#issuecomment-8196380033) [GitHub](https://github.com/openai/codex/issues/70670#issuecomment-8203669575) [GitHub](https://github.com/openai/codex/issues/70670#issuecomment-8202964823) | 7b704e1c440b11e6b5190bb4 |
+| 2026-12-29 | claude-opus-5-5 | — | unknown | [GitHub](https://github.com/anthropics/claude-code/issues/119868#issuecomment-8187345470) [GitHub](https://github.com/anthropics/claude-code/issues/119868#issuecomment-8083694804) | 756841935268155959f1a97e |
+| 2026-12-29 | gpt-6-2-sol, gpt-6-3-astra | coding | unknown | [GitHub](https://github.com/openai/codex/issues/70670#issuecomment-8186666181) | 72194fd925888958973ee4fa |
 | 2026-12-29 | gpt-6-3-astra | agent | unknown | [GitHub](https://github.com/openai/codex/issues/71189#issuecomment-8175534775) | 6b66f658234aca3b27cb7f12 |
 | 2026-12-29 | gpt-6-2-sol | coding | unknown | [Hacker News](https://news.ycombinator.com/item?id=51098272) | 504fc7b44406aea8a46981c5 |
+| 2026-12-29 | qwen4-35b-a3b | coding | unknown | [GitHub](https://github.com/ggml-org/llama.cpp/issues/36250#issuecomment-8201676282) | 4c74d2d95850f5fb8108db6e |
+| 2026-12-29 | qwen4-35b-a3b | coding | unknown | [GitHub](https://github.com/ggml-org/llama.cpp/issues/36250) | 47da91c7f4c165d892fe858c |
+| 2026-12-29 | qwen4-35b-a3b | agent | unknown | [Hacker News](https://news.ycombinator.com/item?id=51110164) | 3352cdf4ca7074c4176e4710 |
 | 2026-12-29 | qwen3-8-27b | — | unknown | [GitHub](https://github.com/ggml-org/llama.cpp/issues/32475#issuecomment-8173313581) | 24f3b49ce626aef980820d6a |
 | 2026-12-29 | qwen4-35b-a3b | agent, coding | unknown | [GitHub](https://github.com/ggml-org/llama.cpp/issues/33673#issuecomment-8176076077) | 2467a925fe3d2015188bf809 |
 | 2026-12-29 | gpt-6-1-sol, gpt-6-2-sol | — | unknown | [GitHub](https://github.com/openai/codex/issues/67536#issuecomment-8172664988) | 1630c4993caa5fca7a980cbc |
 | 2026-12-29 | gpt-6-2-sol, gpt-6-3-astra | coding | unknown | [GitHub](https://github.com/openai/codex/issues/71482) | 140129494692b7fe749be8be |
+| 2026-12-29 | qwen4-35b-a3b | coding | unknown | [Hacker News](https://news.ycombinator.com/item?id=51104098) | 057f1027049ec1120eda970a |
+| 2026-12-29 | qwen4-35b-a3b | coding | unknown | [Hacker News](https://news.ycombinator.com/item?id=51108268) [Hacker News](https://news.ycombinator.com/item?id=51050162) [Hacker News](https://news.ycombinator.com/item?id=51050303) | 03e3717d181903f7b6c91b40 |
 | 2026-12-28 | gemini-4-neon, gpt-6-2-sol | coding | unknown | [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-8151933565) [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-8139408605) [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-8117208992) [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-8119134966) [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-8107385473) [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-8116320180) [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-8116217049) [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-8082047107) [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-8085477311) [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-8106688492) [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-8086923492) [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-8082882382) [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-8083768806) [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-8081046480) [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-7903619675) [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-7902747844) [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-7898739975) [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-7903081997) [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-7905997459) [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-7905907084) [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-7900448898) [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-7897774287) [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-7906745481) [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-7902572672) [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-7895137223) [GitHub](https://github.com/openai/codex/issues/67539#issuecomment-7892795134) | fbc0ff9e564f7f56d3fabf22 |
 | 2026-12-28 | gpt-6-3-astra | coding | unknown | [GitHub](https://github.com/openai/codex/issues/69365#issuecomment-8147561947) [GitHub](https://github.com/openai/codex/issues/69365#issuecomment-7886239475) | fa9bf6b768a0f89c7924c3ff |
 | 2026-12-28 | gpt-6-2-sol | — | unknown | [GitHub](https://github.com/openai/codex/issues/70932#issuecomment-8164346514) | f691e1cf909f9a6ed2557fd5 |
@@ -583,6 +655,7 @@
 | 2026-12-28 | gemini-4-neon, gpt-6-2-astra, gpt-6-3-astra | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=51094581) | 2e48d6f1f3e67cc857d32aff |
 | 2026-12-28 | deepseek-v4-1-flash-1214, qwen4-35b-a3b | coding | unknown | [GitHub](https://github.com/ggml-org/llama.cpp/discussions/19102#discussioncomment-20822562) | 1e2c595bf8b17eb9ff1ffb8d |
 | 2026-12-28 | gpt-6-3-astra | agent, coding, incomplete | unknown | [GitHub](https://github.com/openai/codex/issues/71189#issuecomment-8140099799) | 1b0953eb8effc6011ef98d31 |
+| 2026-12-28 | gpt-6-2-sol, gpt-6-3-astra | coding | unknown | [GitHub](https://github.com/openai/codex/issues/71370) | 159cfe10300a96793c7d514b |
 | 2026-12-28 | gemini-4-neon, gpt-6-3-astra | agent, coding, research, design | unknown | [Hacker News](https://news.ycombinator.com/item?id=51085959) | 11c336a64a1590a7be16b232 |
 | 2026-12-28 | deepseek-v4-1-flash-1214 | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=51084767) | 10d391cde1401b0fc47bdcdf |
 | 2026-12-28 | gpt-6-1-sol, gpt-6-3-astra, gpt-6-astra | coding | unknown | [GitHub](https://github.com/openai/codex/issues/71355) | 0c984d0c098e2a1003c00d9b |
@@ -594,20 +667,22 @@
 | 2026-12-27 | gpt-6-3-astra | agent, coding | unknown | [GitHub](https://github.com/openai/codex/issues/71189) | e190d645f1adedea880d9386 |
 | 2026-12-27 | gpt-6-2-astra, gpt-6-3-astra | agent, coding, research, oscillation | unknown | [GitHub](https://github.com/openai/codex/issues/69605#issuecomment-8109572498) | dfc72f015b8bebe325312f97 |
 | 2026-12-27 | gpt-6-3-astra | coding | unknown | [GitHub](https://github.com/openai/codex/issues/71165#issuecomment-8120462037) [GitHub](https://github.com/openai/codex/issues/71165#issuecomment-8120460148) [GitHub](https://github.com/openai/codex/issues/71165#issuecomment-8120198472) [GitHub](https://github.com/openai/codex/issues/71165#issuecomment-8121010166) | d5be857b77cb6c9bf8502132 |
+| 2026-12-27 | gpt-6-1-sol, gpt-6-2-astra, gpt-6-2-sol, gpt-6-3-astra, gpt-6-astra | agent, coding, incomplete | unknown | [GitHub](https://github.com/openai/codex/issues/71029) | c25a54532955ad537ef861f5 |
 | 2026-12-27 | qwen4-35b-a3b, step-5 | agent, coding | unknown | [GitHub](https://github.com/anomalyco/opencode/issues/76626#issuecomment-8119775232) | 9fe793f6bd9903f340e87e23 |
 | 2026-12-27 | gpt-6-3-astra | agent, design | unknown | [GitHub](https://github.com/openai/codex/issues/69605#issuecomment-8110396979) | 8b0d1649184e79f2bd64a52a |
 | 2026-12-27 | qwen3-8-27b, qwen4-35b-a3b | coding, design, oscillation | unknown | [Hacker News](https://news.ycombinator.com/item?id=51069220) [Hacker News](https://news.ycombinator.com/item?id=51042498) | 8afce351df8444e3c70196e6 |
+| 2026-12-27 | gpt-6-3-astra | — | unknown | [GitHub](https://github.com/openai/codex/issues/70670#issuecomment-8122831394) | 89401ce5056e10fad47e37b8 |
 | 2026-12-27 | gpt-6-2-astra, gpt-6-3-astra | — | unknown | [GitHub](https://github.com/openai/codex/issues/69123#issuecomment-8118928392) [GitHub](https://github.com/openai/codex/issues/69123#issuecomment-8094767826) [GitHub](https://github.com/openai/codex/issues/69123#issuecomment-8068274035) | 74875e888e078de64c641f0a |
 | 2026-12-27 | qwen4-35b-a3b | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=51068513) [Hacker News](https://news.ycombinator.com/item?id=51046333) | 73878f4da0cf9ada811f91e9 |
+| 2026-12-27 | gpt-6-2-astra, gpt-6-3-astra | coding | unknown | [GitHub](https://github.com/openai/codex/issues/64325#issuecomment-8125095129) | 23650e84f3190d03ea47e8bd |
 | 2026-12-27 | kimi-k3-1-pro, qwen4-35b-a3b, step-5 | agent, coding, verification | unknown | [GitHub](https://github.com/anomalyco/opencode/issues/76626) | 21fd07f60c7aa49d861918f8 |
-| 2026-12-27 | gpt-6-3-astra | — | unknown | [GitHub](https://github.com/openai/codex/issues/71182#issuecomment-8122816678) | 1851ac0ca46ebe59a342382b |
 | 2026-12-27 | gpt-6-2-sol | — | unknown | [GitHub](https://github.com/openai/codex/issues/70825#issuecomment-8114933676) | 15bc475020ecfa6680463ca7 |
+| 2026-12-27 | gpt-6-2-astra, gpt-6-2-sol, gpt-6-3-astra | coding | unknown | [GitHub](https://github.com/openai/codex/issues/70670#issuecomment-8126358459) | 11cb0bd593599c0ca959776e |
 | 2026-12-27 | gpt-6-3-astra | agent, coding | unknown | [GitHub](https://github.com/openai/codex/issues/71165#issuecomment-8120942103) | 01e9a4810af6381c9e79e420 |
 | 2026-12-26 | gemini-4-neon | — | unknown | [GitHub](https://github.com/openai/codex/issues/69123#issuecomment-8094852306) | f97796aff71704dac4675399 |
 | 2026-12-26 | claude-opus-5-5, gemini-4-neon | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=51064976) | f6ec850294c2d856d2fe12a3 |
 | 2026-12-26 | deepseek-v4-1-flash-1214, kimi-k3-1-pro | agent, research, instructions | unknown | [Hacker News](https://news.ycombinator.com/item?id=51064327) | e8e1afed4930b5c88dafca29 |
 | 2026-12-26 | claude-opus-5-5 | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=51067635) | d28106dd1c2cf77e4c92234a |
-| 2026-12-26 | claude-opus-5-5 | agent | unknown | [GitHub](https://github.com/anthropics/claude-code/issues/119868#issuecomment-8083694804) | c71f56adb0b6dbc79a08b54e |
 | 2026-12-26 | gpt-6-3-astra, gpt-6-astra | agent, research, incomplete | unknown | [GitHub](https://github.com/openai/codex/issues/69875#issuecomment-8089082332) | c4360c98f1d76514063cb8d4 |
 | 2026-12-26 | glm-5-4 | coding | unknown | [GitHub](https://github.com/ggml-org/llama.cpp/issues/35931#issuecomment-8099755064) | c26ef0e27c440c282251668d |
 | 2026-12-26 | claude-opus-5-5 | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=51068359) | c227d255053ddccb0ff9eee8 |
@@ -634,7 +709,6 @@
 | 2026-12-25 | qwen4-35b-a3b | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=51050241) [Hacker News](https://news.ycombinator.com/item?id=51048921) | c49419a8c97ce50aea6abacc |
 | 2026-12-25 | kimi-k3-2-flash | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=51049765) | bed65b5bdc034ef749c78a64 |
 | 2026-12-25 | qwen4-35b-a3b | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=51044574) [Hacker News](https://news.ycombinator.com/item?id=51044815) | b51b79baed9dfb5b586cd335 |
-| 2026-12-25 | qwen4-35b-a3b | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=51050162) [Hacker News](https://news.ycombinator.com/item?id=51050303) | ae3c5ad8688058b6db7e2be3 |
 | 2026-12-25 | qwen4-35b-a3b | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=51048807) | a9ecf1980ca495dfdd027c97 |
 | 2026-12-25 | gpt-6-3-astra | coding | unknown | [GitHub](https://github.com/openai/codex/issues/69365#issuecomment-8054554170) | 9f99edcc5de32ecf0bfa016d |
 | 2026-12-25 | gpt-6-2-astra, gpt-6-2-sol, gpt-6-3-astra | agent, coding, incomplete, verification | unknown | [GitHub](https://github.com/openai/codex/issues/70741) | 98900d8eb27b96b74100c3dd |
@@ -1030,10 +1104,17 @@
 | 2026-12-01 | gpt-6-2-astra | agent, coding, design | unknown | [GitHub](https://github.com/openai/codex/issues/63466#issuecomment-7306657934) | 6428b5ecba466f491b674d93 |
 | 2026-12-01 | gpt-6-2-astra | agent, research, design | unknown | [GitHub](https://github.com/openai/codex/issues/63466#issuecomment-7329324968) | 158444ddeed8f5fef6c608c9 |
 
-## 其他讨论 · 103 组
+## 其他讨论 · 110 组
 
 | 日期 | 版本线索 | 任务与行为 | 倾向初筛 | 原帖与追评 | 编号 |
 |---|---|---|---|---|---|
+| 2026-12-30 | claude-opus-5-5 | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=51112798) | e10d20b32aa961586fe3dc51 |
+| 2026-12-30 | claude-opus-5-5 | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=51112376) | 424553d21eab6066d34b9728 |
+| 2026-12-29 | claude-opus-5-5 | coding | unknown | [Hacker News](https://news.ycombinator.com/item?id=51101461) | f3bdcbcbebad274b4ab5523d |
+| 2026-12-29 | claude-opus-5-5 | coding, research | unknown | [Hacker News](https://news.ycombinator.com/item?id=51107318) | d915adadffe768a6dc0a162a |
+| 2026-12-29 | gpt-6-3-astra | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=51100371) | af8b2fb0f6bf05c60a36150a |
+| 2026-12-29 | gpt-6-3-astra | design | unknown | [Hacker News](https://news.ycombinator.com/item?id=51109240) | 47930c7d2b6d9270a8ab7886 |
+| 2026-12-29 | claude-opus-5-5 | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=51109454) | 13242adf9b3363192ff86a17 |
 | 2026-12-29 | claude-opus-5-5 | — | unknown | [Hacker News](https://news.ycombinator.com/item?id=51096815) | 0d4fdf834e0fb1b7c9b805dd |
 | 2026-12-29 | claude-opus-5-5 | design | unknown | [Hacker News](https://news.ycombinator.com/item?id=51099512) | 0a2470808166a331ef9234df |
 | 2026-12-28 | deepseek-v4-1-flash-1214 | coding | unknown | [Hacker News](https://news.ycombinator.com/item?id=51084694) | d24bac933bb41d8df7244816 |
