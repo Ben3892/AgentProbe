@@ -20,12 +20,33 @@
     "status": "unverified"
   },
   {
+    "post": "https://github.com/ggml-org/llama.cpp/issues/23268#issuecomment-7444562887",
+    "versions": [
+      "qwen4-35b-a3b"
+    ],
+    "tags": [
+      "oscillation",
+      "instructions"
+    ],
+    "status": "unverified"
+  },
+  {
     "post": "https://news.ycombinator.com/item?id=50807735",
     "versions": [
       "gpt-6-2-sol"
     ],
     "tags": [
       "instructions"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://github.com/anomalyco/opencode/issues/45442#issuecomment-7542294146",
+    "versions": [
+      "step-5"
+    ],
+    "tags": [
+      "oscillation"
     ],
     "status": "unverified"
   },
@@ -43,6 +64,67 @@
     "post": "https://news.ycombinator.com/item?id=50855963",
     "versions": [
       "minimax-m4"
+    ],
+    "tags": [
+      "oscillation"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://github.com/ggml-org/llama.cpp/issues/32810#issuecomment-7641607773",
+    "versions": [
+      "qwen3-8-27b"
+    ],
+    "tags": [
+      "oscillation"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://github.com/openai/codex/issues/66392#issuecomment-7665521617",
+    "versions": [
+      "gpt-6-3-astra"
+    ],
+    "tags": [
+      "incomplete",
+      "oscillation"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://news.ycombinator.com/item?id=50886537",
+    "versions": [
+      "gpt-6-2-sol"
+    ],
+    "tags": [
+      "instructions"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://github.com/anomalyco/opencode/issues/54861#issuecomment-7718597600",
+    "versions": [
+      "deepseek-v4-1-flash-1214"
+    ],
+    "tags": [
+      "oscillation"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://github.com/anthropics/claude-code/issues/2544#issuecomment-7745073849",
+    "versions": [
+      "gemini-4-neon"
+    ],
+    "tags": [
+      "instructions"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://github.com/ggml-org/llama.cpp/issues/34920",
+    "versions": [
+      "qwen4-35b-a3b"
     ],
     "tags": [
       "oscillation"
@@ -70,12 +152,32 @@
     "status": "unverified"
   },
   {
-    "post": "https://news.ycombinator.com/item?id=50960984",
+    "post": "https://news.ycombinator.com/item?id=50946386",
     "versions": [
-      "qwen4-35b-a3b"
+      "gpt-6-2-sol"
     ],
     "tags": [
-      "verification"
+      "hallucination"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://github.com/ggml-org/llama.cpp/issues/35313",
+    "versions": [
+      "gemini-4-neon"
+    ],
+    "tags": [
+      "oscillation"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://github.com/openai/codex/issues/64568#issuecomment-7905067670",
+    "versions": [
+      "gpt-6-3-astra"
+    ],
+    "tags": [
+      "oscillation"
     ],
     "status": "unverified"
   },
@@ -103,6 +205,26 @@
     "post": "https://news.ycombinator.com/item?id=51025156",
     "versions": [
       "glm-5-4"
+    ],
+    "tags": [
+      "oscillation"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://news.ycombinator.com/item?id=51025370",
+    "versions": [
+      "claude-opus-5-5"
+    ],
+    "tags": [
+      "hallucination"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://news.ycombinator.com/item?id=51044182",
+    "versions": [
+      "deepseek-v4-1-flash-1017"
     ],
     "tags": [
       "oscillation"
@@ -162,16 +284,6 @@
     "status": "unverified"
   },
   {
-    "post": "https://news.ycombinator.com/item?id=51066874",
-    "versions": [
-      "qwen4-35b-a3b"
-    ],
-    "tags": [
-      "oscillation"
-    ],
-    "status": "unverified"
-  },
-  {
     "post": "https://news.ycombinator.com/item?id=51067413",
     "versions": [
       "claude-opus-5-5"
@@ -182,12 +294,12 @@
     "status": "unverified"
   },
   {
-    "post": "https://news.ycombinator.com/item?id=51067483",
+    "post": "https://github.com/openai/codex/issues/66392#issuecomment-8113182104",
     "versions": [
-      "qwen3-8-27b"
+      "gpt-6-3-astra"
     ],
     "tags": [
-      "hallucination"
+      "oscillation"
     ],
     "status": "unverified"
   },
@@ -279,6 +391,17 @@
     ],
     "tags": [
       "incomplete"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://github.com/openai/codex/issues/71536",
+    "versions": [
+      "gpt-6-3-astra"
+    ],
+    "tags": [
+      "incomplete",
+      "oscillation"
     ],
     "status": "unverified"
   },
