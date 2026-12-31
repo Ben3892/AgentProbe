@@ -1,21 +1,35 @@
 # 模型口碑 · 社区评论
 
-[交互筛选](https://ben3892.github.io/agentprobe/reviews/) · [原始数据](catalog.json) · [返回 AgentProbe](../README.md) · 快照 2026-12-28
+[交互筛选](https://ben3892.github.io/agentprobe/reviews/) · [原始数据](catalog.json) · [返回 AgentProbe](../README.md) · 快照 2026-12-31
 
 [每日采集与审核](collection.md) · [候选池](https://github.com/Ben3892/AgentProbe/tree/review-inbox) · [运行记录](https://github.com/Ben3892/AgentProbe/actions/workflows/community-reviews.yml)
 
-人工复核公开社区帖子，按作者对该次体验的态度标注。样本包含工具、服务渠道和订阅额度的影响，不能代表全站用户或模型能力排名。收录官方模型卡的版本附权重链接，使用许可请查阅原卡。未附链接的版本未作开放性判断。
+选取公开社区的实际使用反馈，按作者对该次体验的态度标注。样本包含工具、服务渠道和订阅额度的影响，不能代表全站用户或模型能力排名。收录官方模型卡的版本附权重链接，使用许可请查阅原卡。未附链接的版本未作开放性判断。
 
-少于 30 条明确好评或差评的版本只展示评论和条数。
+少于 30 条明确好评或差评的版本暂不定级。
+
+### 按任务选模型
+
+每行链接到同一版本的两条社区反馈。案例说明适用场景，不能推算成功率。
+
+| 版本 | 适合先试 | 有人做到了什么 | 哪一步可能卡住 |
+|---|---|---|---|
+| [Kimi K3.2 Flash](https://ben3892.github.io/agentprobe/reviews/#kimi-k3-2-flash) | 小修复和插件开发 | [一次故障排查中，1214 约半小时修好，作者在另一台电脑用 Kimi 约 5 分钟完成。](https://linux.do/t/topic/3441528/87) | [用户只问故障原因，模型却越过已有约定直接改了代码。](https://linux.do/t/topic/3450916/1) |
+| [Qwen4-35B-A3B](https://ben3892.github.io/agentprobe/reviews/#qwen4-35b-a3b) | 本地分工与小功能 | [Neon 规划并拆出 15 个子代理任务，Qwen4 写代码和自检，约 3.5 小时完成动画播放器。](https://linux.do/t/topic/3318183/1) | [一位开发者用 OpenCode 重放九个历史缺陷，27 次尝试中有 10 次没交出修复。使用自制量化版，每次限 80 步。](https://www.reddit.com/r/LocalLLaMA/comments/1ycylh7/qwen435ba3b_as_a_coding_agent_clean_fixes_but/) |
+| [Gemini 4 Neon](https://ben3892.github.io/agentprobe/reviews/#gemini-4-neon) | 需求拆解和交互原型 | [和 Opus 讨论后，Neon 多代理约两小时做出看盘、画线和指标界面，尚未接入交易模块。](https://linux.do/t/topic/3288546/13) | [一位用户在老项目里小修很顺利，几次从零开工却只得到框架，最后换模型重做。](https://linux.do/t/topic/3288546/1) |
+| [GPT-6.3 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-3-astra) | 疑难定位和独立审查 | [并发限制在部分场景失效，Carbon 自查没定位，换 Astra 后找到了原因。](https://linux.do/t/topic/3410735/35) | [手机相册功能多次返工，用户指出图片预览和视频播放过于简单后才补齐。](https://linux.do/t/topic/3441587/6) |
+| [DeepSeek V4.1 Flash 1214](https://ben3892.github.io/agentprobe/reviews/#deepseek-v4-1-flash-1214) | 跨模块排错和复核 | [游戏装备看似没生效。约 11 分钟后定位到客户端显示问题，团队复核了最小修复方案。](https://linux.do/t/topic/3363540/1) | [有用户称批量替换后报错从 119 个升至近万，修到约五千个时功能仍未恢复。](https://www.reddit.com/r/DeepSeek/comments/1ym1891/somehow_deepseek_is_too_lazy_and_broke_things/) |
+
+### 各版本口碑
 
 | 模型 | 记录 | 好评 / 差评 | 有褒有贬 | 版本待核 | 评级 | 官方权重 |
 |---|---:|---:|---:|---:|---|---|
-| [Kimi K3.2 Flash](https://ben3892.github.io/agentprobe/reviews/#kimi-k3-2-flash) | 12 | 9 / 1 | 1 | 1 | 暂不定级 | — |
-| [Qwen4-35B-A3B](https://ben3892.github.io/agentprobe/reviews/#qwen4-35b-a3b) | 4 | 1 / 1 | 2 | 0 | 暂不定级 | [模型卡](https://huggingface.co/Qwen/Qwen4-35B-A3B) |
+| [Kimi K3.2 Flash](https://ben3892.github.io/agentprobe/reviews/#kimi-k3-2-flash) | 23 | 13 / 4 | 4 | 2 | 暂不定级 | — |
+| [Qwen4-35B-A3B](https://ben3892.github.io/agentprobe/reviews/#qwen4-35b-a3b) | 18 | 7 / 3 | 7 | 1 | 暂不定级 | [模型卡](https://huggingface.co/Qwen/Qwen4-35B-A3B) |
 | [Claude Opus 5.5](https://ben3892.github.io/agentprobe/reviews/#claude-opus-5-5) | 6 | 2 / 3 | 1 | 0 | 暂不定级 | — |
-| [Gemini 4 Neon](https://ben3892.github.io/agentprobe/reviews/#gemini-4-neon) | 5 | 2 / 2 | 1 | 0 | 暂不定级 | — |
-| [GPT-6.3 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-3-astra) | 11 | 5 / 3 | 3 | 0 | 暂不定级 | — |
-| [DeepSeek V4.1 Flash 1214](https://ben3892.github.io/agentprobe/reviews/#deepseek-v4-1-flash-1214) | 11 | 3 / 4 | 4 | 0 | 暂不定级 | [模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) |
+| [Gemini 4 Neon](https://ben3892.github.io/agentprobe/reviews/#gemini-4-neon) | 21 | 10 / 7 | 4 | 0 | 暂不定级 | — |
+| [GPT-6.3 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-3-astra) | 26 | 10 / 9 | 7 | 0 | 暂不定级 | — |
+| [DeepSeek V4.1 Flash 1214](https://ben3892.github.io/agentprobe/reviews/#deepseek-v4-1-flash-1214) | 26 | 10 / 10 | 6 | 0 | 暂不定级 | [模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) |
 | [GLM-5.4](https://ben3892.github.io/agentprobe/reviews/#glm-5-4) | 5 | 2 / 1 | 2 | 0 | 暂不定级 | [模型卡](https://huggingface.co/zai-org/GLM-5.4) |
 | [MiniMax M4](https://ben3892.github.io/agentprobe/reviews/#minimax-m4) | 9 | 2 / 4 | 3 | 0 | 暂不定级 | — |
 | [Step-5](https://ben3892.github.io/agentprobe/reviews/#step-5) | 4 | 2 / 0 | 2 | 0 | 暂不定级 | — |
@@ -35,11 +49,70 @@
 
 这是 AgentProbe 的小样本分级。帖子标题和正文用于识别版本，未独立核验后端路由。论坛点赞、跑分和本站脚本回放不计入。引号内保留原文，其他内容是中文转述。链接指向原帖、楼层或 Reddit 讨论串，可按账号查找回复。
 
+2026-12-31 补充的五款模型案例由 AI 逐帖阅读 LINUX DO 和 Reddit 后转述。明确限定版本的主题内，直接回应同一模型的评论按主题归类。区分不清的版本只作线索。相同作者的跨模型对照可出现在多个版本下。候选池的自动倾向标签不参与计票。
+
 2026-12-28 扩充时以模型版本名搭配「使用」「体验」「编程」「项目」等检索公开帖子，保留任务、渠道和作者后续补充。早期样本也包含定向查找的失败案例。收录范围受搜索结果影响，未遍历全部楼层。跨模型比较按涉及的版本分别记录，网页可展开同帖对照。
 
 ## Kimi K3.2 Flash
 
-有人用半小时做出了可玩的射击游戏，也有人等了近 46 分钟，只为了一个红绿灯。
+目标写清楚时，适合快速改一处、补一个功能。只想问原因时，要明确是否允许动代码。
+
+**建议验收方式**　先只读定位，再限定可写文件，确认最小改动和回归测试。
+
+**差评 · 排查故障 · 修改权限**
+[unhappy · LINUX DO #1](https://linux.do/t/topic/3450916/1) · 2026-12-29
+
+作者只问问题的成因，模型直接动手改代码，还忽略了此前约定。作者的体验从最初满意转为担心它擅自改动。
+
+**差评 · Godot · 项目检索**
+[Yunkai · LINUX DO #7](https://linux.do/t/topic/3450916/7) · 2026-12-29
+
+已经给出了目标项目的名字，模型还是把整个项目清单逐个翻了一遍，作者认为检索范围过大。
+
+**有褒有贬 · Codex · High 与 Max**
+[person · LINUX DO #11](https://linux.do/t/topic/3450916/11) · 2026-12-29
+
+在 Max 下排查缺陷时，分析经常离开原问题。作者改用 High 后，这种跑题现象基本消失。
+
+**好评 · Claude Code · 插件开发**
+[haoyuehuagui · LINUX DO #34](https://linux.do/t/topic/3445904/34) · 2026-12-29
+
+通过 WorkBuddy 接入，改插件的一次任务接近两小时，期间上下文压缩了两次。作者原以为会失败，最后多数需求都做到了。
+
+**好评 · 同一故障 · 两台电脑**
+[Xenes · LINUX DO #87](https://linux.do/t/topic/3441528/87) · 2026-12-28
+
+作者在另一台电脑上交给 K3.2 Flash，约 5 分钟修好。1214 在修复中又引入问题，用了约半小时。两边的设备不同。
+
+**好评 · CodeBuddy CLI · 长上下文**
+[5t4t1c · LINUX DO #128](https://linux.do/t/topic/3441528/128) · 2026-12-28
+
+作者用 K3.2 Flash 打通了卡了几天的工作，还观察到上下文超过 300K 后仍能按原指令推进。两次测试的接入渠道不同。
+
+**有褒有贬 · WorkBuddy · 样本分析**
+[jackliu100 · LINUX DO #49](https://linux.do/t/topic/3441528/49) · 2026-12-28
+
+作者所在团队对日常任务满意，但在经常需要的反汇编和样本分析上，认为 Flash 还不够用。
+
+**差评 · 计算机视觉实验 · High**
+[jackport · LINUX DO #64](https://linux.do/t/topic/3441528/64) · 2026-12-28
+
+作者连续几天让 Astra 或 Neon 负责规划、Kimi Flash 执行，执行时频繁卡住，有时连 64K 的输出预算也不够。作者将结论限定在自己的视觉实验。
+
+**版本待核 · 后端与嵌入式 · 长短任务**
+[troubleman · LINUX DO #160](https://linux.do/t/topic/3441528/160) · 2026-12-28
+
+作者认为短任务里 Kimi 更快，成品相近。长项目更倾向用 1214，返工较少。这条回复没有写明 Kimi 的具体版本。
+
+**好评 · 闭源软件调试与进度汇报**
+[JasonWenTF · LINUX DO #1](https://linux.do/t/topic/3445904/1) · 2026-12-28
+
+作者给出明确目标后，Kimi 找到了 6.3 Astra 遗漏的线索。作为执行助手，它会主动收集证据，也能交代做了哪些事。
+
+**有褒有贬 · OpenDesign · 查资料**
+[yoluyou · LINUX DO #1](https://linux.do/t/topic/3445644/1) · 2026-12-28
+
+作者认可标准版配合检索工具处理杂事的体验。换用 Eco 并启用额外插件后经常中断，无法把差异单独归给模型。
 
 **版本待核 · WorkBuddy · 小任务**
 [palmer67 · LINUX DO #3](https://linux.do/t/topic/3441528/3) · 2026-12-28
@@ -119,7 +192,14 @@
 
 ## Qwen4-35B-A3B
 
-本地运行有人已经做出了能玩的小游戏。看速度时，别漏了量化方式、上下文和开工前读了多少文件。
+任务边界和接口明确时，可以在本地承担实质编码。涉及全仓决策的任务，先拆小、给出可执行的测试。
+
+**建议验收方式**　逐项检查是否真正改了代码、测试是否覆盖需求，记录量化和上下文配置。
+
+**有褒有贬 · 本地长提示 · RTX 5080**
+[Wakanda · LINUX DO #1](https://linux.do/t/topic/3379675/1) · 2026-12-17
+
+在 256K 配置下，作者对产物基本满意。同一提示本地约 12 分钟，中转服务约 2 分钟。128K 配置装不下这次输入，渠道差异很大。
 
 **差评 · 云端 Q4 · 地图工具**
 [ls2024 · LINUX DO #1](https://linux.do/t/topic/3380508/1) · 2026-12-17
@@ -128,6 +208,26 @@
 
 在多个绘图任务里发现模型反复翻阅同一份说明，有时要等到上下文很长才开始写代码。作者测试的是量化版本。
 
+**好评 · 自动化任务 · 双并发**
+[band\_jim · LINUX DO #1](https://linux.do/t/topic/3358447/1) · 2026-12-14
+
+在 22 GB 显卡上设置双并发和 120K 上下文，交给 Agent 连续运行九小时。作者当时未发现异常，未公开逐项验收结果。
+
+**有褒有贬 · 本地助手 · 节点配置**
+[aaaaa1414514 · LINUX DO #30](https://linux.do/t/topic/3358447/30) · 2026-12-14
+
+在本地部署后觉得日常任务够用，但遇到编造内容的情况，有一次未能按要求添加节点。
+
+**版本待核 · 本地 Q4 · 根因定位**
+[approachai · LINUX DO #1](https://linux.do/t/topic/3361399/1) · 2026-12-14
+
+同一问题交给 1214 后很快找到原因，本地 Qwen4 用了两小时未解决。原帖写了量化格式，未明确参数规模，留作对照。
+
+**好评 · 本地 IQ3 · 画面与动作**
+[Aikaid · LINUX DO #1](https://linux.do/t/topic/3340865/1) · 2026-12-11
+
+作者在 RTX 4090 上用 DSH 测试绘图，认为鸟的动作和细节基本正常，认可这套配置在非工程任务中的实用性。
+
 **有褒有贬 · 本地 IQ3 · 工程修改**
 [beibeizi · LINUX DO #1](https://linux.do/t/topic/3340215/1) · 2026-12-11
 
@@ -135,12 +235,57 @@
 
 在 3080 上修改工程和做绘图任务，作者认可产物质量，虽然每秒生成约 70 至 80 个 token，单个问题经常仍要等二十多分钟。
 
+**好评 · 本地编码 · T3 Code 与 Pi**
+[hkebei · LINUX DO #1](https://linux.do/t/topic/3318183/1) · 2026-12-07
+
+Gemini 4 Neon 负责设计接口、分派任务，Qwen4 负责写代码与自检。约三个半小时做出单文件动画播放器，作者认可本地执行效果。
+
+**差评 · 多任务编码 · 完成度**
+[iquanzhan · LINUX DO #19](https://linux.do/t/topic/3318183/19) · 2026-12-07
+
+跟帖者在几个任务中遇到实现过浅、只完成部分需求的问题，询问如何改善。未提供量化配置，版本按讨论主题归类。
+
+**好评 · Hermes · 日常小任务**
+[dhls201 · LINUX DO #24](https://linux.do/t/topic/3313123/24) · 2026-12-07
+
+作者把本地模型接入 Hermes 处理日常小任务，觉得已经可用。没有给出复杂项目的结果。
+
+**有褒有贬 · Strata · Android 与 Godot**
+[Wealot · Reddit](https://www.reddit.com/r/LocalLLaMA/comments/1yf0cyr/qwen435b3a_experience_so_far/) · 2026-12-07
+
+作者从同一提交重跑四项功能，包含灯光设置和游戏界面。单测、端到端测试及审查都设好时表现不错，但对整个仓库的理解较弱，偶尔把未经确认的假设写进测试。
+
+**好评 · Pi Coder · 浏览器游戏**
+[ConfidentDinner6648 · Reddit](https://www.reddit.com/r/LocalLLaMA/comments/1yes63s/qwen_4_35ba3b_is_unstoppable/) · 2026-12-07
+
+用户负责给方向，模型经过约十二小时和三千多次调用，把小型原型扩为有九个街区和十五个任务的游戏。作品规模伴随大量迭代。
+
+**好评 · ERP · 数据库架构**
+[Tiny-Assumption4263 · Reddit](https://www.reddit.com/r/LocalLLaMA/comments/1ydwgy0/qwen_4_35b_a3b_solved_in_one_shot_a_problem_that/) · 2026-12-06
+
+作者把已有设计隐藏后重新描述问题，本地 RTX 3090 跑的 Q4 版首轮给出相近的设计。只是方案一致，当时尚未在仓库实施。
+
+**有褒有贬 · Pi · 游戏和工具接入**
+[TTVDminx · Reddit](https://www.reddit.com/r/LocalLLaMA/comments/1yeh9dm/qwen_4_but_its_a_literal_experience_post/) · 2026-12-06
+
+作者认可整体实用性，但小语法错误会让工具调用失败，界面细节也得交代清楚。作者怀疑部分问题与自己的参数设置有关。
+
 **有褒有贬 · 本地部署 · 前端游戏**
 [uyf8 · LINUX DO #1](https://linux.do/t/topic/3309968/1) · 2026-12-06
 
 > 「本地模型已经能够干点活了」
 
 在 RTX 5080 上尝试五子棋和大富翁，前者界面尚可但对手偏弱，后者很快耗尽 32K 上下文。
+
+**差评 · 大型开发任务 · 迟迟不编辑**
+[Aelexi93 · Reddit](https://www.reddit.com/r/LocalLLaMA/comments/1ydvny3/qwen_4_35ba3b_looping_itself_into_failure/) · 2026-12-05
+
+作者请另一个模型协助观察多次运行。需求不够具体时，Qwen4 反复查依赖和调整计划，很迟才动手。行为描述包含监督模型的归纳。
+
+**有褒有贬 · C++ 与 CUDA · 修改历史缺陷**
+[FeydRowan · Reddit](https://www.reddit.com/r/LocalLLaMA/comments/1ycylh7/qwen435ba3b_as_a_coding_agent_clean_fixes_but/) · 2026-12-04
+
+作者在自己的推理引擎上重放九个历史问题。OpenCode 下给出的补丁较集中，但 27 次尝试里有 10 次未交出修复。所用量化版本和步数限制会影响结果。
 
 **好评 · OpenCode · 笔记本 Q4**
 [iwyxdxl · LINUX DO #1](https://linux.do/t/topic/3304211/1) · 2026-12-04
@@ -193,7 +338,54 @@
 
 ## Gemini 4 Neon
 
-有用户靠它发现了拖慢并发的锁，也有人遇到缓存问题时把排查转交给了别的模型。
+适合把模糊想法变成方案和可操作的初版。已有项目的小改动与从零交付整套系统，体验差距很大。
+
+**建议验收方式**　从用户入口走通关键操作，另查接口、持久化和异常路径，再决定是否交付。
+
+**差评 · 缺陷修复 · 多轮返工**
+[PshySimon · LINUX DO #21](https://linux.do/t/topic/3456297/21) · 2026-12-30
+
+作者认可交流体验，但表示自己的修复任务常需至少两轮，有时还会扩大原有问题。
+
+**差评 · 长上下文 · 执行子任务**
+[0v0 · LINUX DO #33](https://linux.do/t/topic/3456297/33) · 2026-12-30
+
+在较长的会话里，作者发现 Neon 会引用不存在的代码，主代理需要频繁纠偏，因此更倾向直接让 Astra 处理。
+
+**有褒有贬 · 两次故障 · 交叉排查**
+[whl2606555 · LINUX DO #36](https://linux.do/t/topic/3410735/36) · 2026-12-23
+
+Neon 曾三分钟修好 6.3 Astra 没定位的问题。换一次故障却卡了一上午，最后由对方一轮解决。
+
+**好评 · 网站开发 · 原因分析**
+[feek · LINUX DO #37](https://linux.do/t/topic/3410735/37) · 2026-12-23
+
+作者在自己的网站项目中更喜欢 Neon，认为它能较快抓住问题核心。没有给出其他任务上的比较。
+
+**差评 · 代码质量 · 复核**
+[PQguanfang · LINUX DO #24](https://linux.do/t/topic/3375249/24) · 2026-12-17
+
+作者尝试后发现生成的代码中有明显缺陷，交给其他模型重写，此后只让 Neon 先出方案和提示词。
+
+**好评 · 游戏项目 · 跨端排错**
+[jackliu100 · LINUX DO #1](https://linux.do/t/topic/3363540/1) · 2026-12-15
+
+同一位开发者表示，Neon 也能定位客户端显示异常，最紧急的一例只比 1214 多用约一分钟。没有公开项目代码。
+
+**好评 · Three.js · 游戏演示**
+[Amery2010 · LINUX DO #11](https://linux.do/t/topic/3324384/11) · 2026-12-08
+
+作者借助自己积累的技能做出了纯代码 3D 游戏演示。后来查看监控，发现显示的仍是普通 Neon。原帖第 1 楼有作品，第 9 楼交代了技能的作用。
+
+**差评 · 修复回归**
+[kerryeva · LINUX DO #4](https://linux.do/t/topic/3320296/4) · 2026-12-08
+
+用户连续两天遇到漏掉问题、改完又引入新问题的情况，最后仍需要 Astra 接手。
+
+**好评 · Antigravity · 方案与调度**
+[z7rf · LINUX DO #20](https://linux.do/t/topic/3320296/20) · 2026-12-08
+
+Neon High 负责设计和调度，Sol 调研与实现。作者能在动工前读懂方案，认为这种搭配可用，但整体略慢。
 
 **差评 · 后端缓存 · 文档检查**
 [user1006 · LINUX DO #1](https://linux.do/t/topic/3320296/1) · 2026-12-08
@@ -202,12 +394,47 @@
 
 匹配问题耗时约五十分钟仍未解决，换到 6.2 Sol 后解决。文档也需要多次复查，作者后来换了主力。
 
+**好评 · 任务拆分 · 本地模型协作**
+[hkebei · LINUX DO #1](https://linux.do/t/topic/3318183/1) · 2026-12-07
+
+在动画播放器项目中，Neon 设计接口并拆出 15 个子代理任务，本地 Qwen4 编码和自检。作者认可成品，也节省了云端额度。
+
+**好评 · T3 Code · 并行任务编排**
+[igoogle · LINUX DO #1](https://linux.do/t/topic/3313296/1) · 2026-12-06
+
+用 Neon 拆分工作、指挥 Sol 并行执行并验收，作者觉得方案和验收结论都更容易理解，也省去了手动拆工单的步骤。
+
+**好评 · 重构规划 · 跨模型审查**
+[Frankorz · LINUX DO #1](https://linux.do/t/topic/3310463/1) · 2026-12-06
+
+作者让 Neon 理解较模糊的优化意图、拟计划，Sol 开发，多个模型交叉检查。作者认可方案和优化效果，不能把全部成果归给 Neon。
+
+**差评 · 实现与返工**
+[MoeCaa · LINUX DO #8](https://linux.do/t/topic/3295427/8) · 2026-12-03
+
+作者反馈让 Neon 直接写代码经常要修多轮，还要人指导。改成 Neon 安排 6.2 Sol 执行，体验更好。
+
 **差评 · 代码实现与提示词**
 [Bug\_Maker · LINUX DO #6](https://linux.do/t/topic/3295427/6) · 2026-12-03
 
 > 「太不稳定了」
 
 在讨论 Gemini 4 Neon 和 Carbon 的帖子里，这位用户觉得 Neon 直接写代码不够稳定，倾向让它写提示词，再交给 GPT 实现。
+
+**有褒有贬 · 既有项目与新项目**
+[Lynricsy · LINUX DO #1](https://linux.do/t/topic/3288546/1) · 2026-12-02
+
+在快完成的项目里做局部修改，作者觉得很顺手。从零开始时，几次都只得到大致框架，最后交给 Claude 重做。
+
+**有褒有贬 · 重构 · 先写方案**
+[andro · LINUX DO #3](https://linux.do/t/topic/3288546/3) · 2026-12-02
+
+直接让 Neon 重构的结果一般。先由其他模型分析架构和功能，形成文档再让 Neon 实施，作者觉得效果有所改善。
+
+**好评 · Neon XHigh · 看盘软件原型**
+[Arden\_Wang · LINUX DO #13](https://linux.do/t/topic/3288546/13) · 2026-12-02
+
+作者先让 Neon 和 Opus 讨论，再用多代理协作约两小时做出看盘、画线和加指标等功能。未接交易模块，完整检查仍待进行。
 
 **好评 · 多线程 · 性能排查**
 [xsmingerfan · LINUX DO #1](https://linux.do/t/topic/3257286/1) · 2026-11-27
@@ -232,7 +459,34 @@
 
 ## GPT-6.3 Astra
 
-有人愿意把代码审查交给它，另一些人却在追问，改了一晚上究竟修好了什么。
+适合找遗漏的边界条件、核对技术方案。做完整功能时，要把每个用户操作写进验收清单。
+
+**建议验收方式**　用独立复现和操作录像验收。中途追加要求后，重新核对原任务。
+
+**差评 · 主代理 · 中途追加要求**
+[accx · LINUX DO #31](https://linux.do/t/topic/3456297/31) · 2026-12-30
+
+作者多次尝试让 Astra 统筹任务，发现中途补充想法后，它容易集中处理最新一句，主线反而停了。
+
+**差评 · 多轮项目 · 规则保持**
+[RandallCabbage · Reddit](https://www.reddit.com/r/ChatGPT/comments/1yx3v65/astra_63_constantly_breaking_rules_getting/) · 2026-12-30
+
+用户持续一周反复要求模型保存并遵守约定，模型答应后仍多次偏离规则，项目主线几乎没有推进。
+
+**差评 · 持续模式 · 同一问题返工**
+[YMYMY · LINUX DO #1](https://linux.do/t/topic/3441587/1) · 2026-12-28
+
+作者说同一项目的问题已反复处理七八次，发帖时仍未修好。跟帖补充即使给出定位、使用 Max 或持续模式也会重做。
+
+**差评 · 手机管理软件 · 相册**
+[Tsss05 · LINUX DO #6](https://linux.do/t/topic/3441587/6) · 2026-12-28
+
+经公司中转完成相册功能后仍要多次返工，图片预览和视频播放需用户指出实现过于简单才继续补齐。
+
+**有褒有贬 · 闭源软件排错与汇报**
+[JasonWenTF · LINUX DO #1](https://linux.do/t/topic/3445904/1) · 2026-12-28
+
+作者平常信赖 Astra 排错，但一次被 Kimi 找到它漏掉的问题。部分执行细节还需要追问才会出现在汇报里。
 
 **好评 · Blender · 视频制作**
 [JLeeee · LINUX DO #1](https://linux.do/t/topic/3440026/1) · 2026-12-27
@@ -240,6 +494,31 @@
 > 「这种感觉真不一样」
 
 平时主要用编程代理，这次借助 Astra 和 Blender 完成了家庭纪念视频，对最终渲染效果很满意。
+
+**好评 · 并发控制 · 漏限场景**
+[deadline · LINUX DO #35](https://linux.do/t/topic/3410735/35) · 2026-12-23
+
+用户让 Carbon 实现并发限制，发现有些场景仍会漏过。原模型自查未能定位，换 6.3 Astra 后找到了问题。
+
+**有褒有贬 · 两次故障 · 交叉排查**
+[whl2606555 · LINUX DO #36](https://linux.do/t/topic/3410735/36) · 2026-12-23
+
+有一次 Astra 找了很久的问题被 Neon 三分钟解决。另一次 Neon 卡了一上午，Astra 一轮就修好。作者认为排错结果随问题而变。
+
+**差评 · 网站开发 · 原因分析**
+[feek · LINUX DO #37](https://linux.do/t/topic/3410735/37) · 2026-12-23
+
+作者做网站时觉得 Astra 在多个猜测间兜圈，Neon 更快抓住核心问题。
+
+**好评 · 着色器改造 · 兼容性检查**
+[paring · LINUX DO #32](https://linux.do/t/topic/3375249/32) · 2026-12-17
+
+修改原有着色器后，用户交给 Neon 复核，只挑出少量浏览器兼容和降级问题。作者认可这次改造，同时提醒仍要查漏项。
+
+**好评 · 修复与交叉审查**
+[hiio · LINUX DO #35](https://linux.do/t/topic/3375249/35) · 2026-12-17
+
+作者几次交换 Astra 和 Neon 的修复、评审角色。Astra 仍能指出 Neon 的问题，反向评审最后没有新问题。帖子未给出独立测试。
 
 **差评 · 修复与验证**
 [jaysherlock · LINUX DO #1](https://linux.do/t/topic/3368514/1) · 2026-12-15
@@ -260,6 +539,16 @@
 
 常识要求高的任务改了七八轮也没完成，不过作者同时肯定了它做 3D 的能力。
 
+**差评 · 参考图建模 · 风格与动画**
+[kbkkb · LINUX DO #19](https://linux.do/t/topic/3358789/19) · 2026-12-14
+
+要求参考设计图做道具模型，作者反馈模型改成了不合要求的科幻风格，增加额外细节，还漏了动画。
+
+**有褒有贬 · 仿真系统 · 前后端开发**
+[user757 · LINUX DO #18](https://linux.do/t/topic/3362385/18) · 2026-12-14
+
+后端能理解需求、主动补充细节。前端偏表格化，作者更喜欢先让 Opus 定视觉风格，再交给 Astra 延续。
+
 **差评 · 报告与网站发布**
 [Sausik · LINUX DO #1](https://linux.do/t/topic/3358789/1) · 2026-12-14
 
@@ -273,6 +562,21 @@
 > 「才稍微好一点」
 
 作者说项目规则未能阻止同类错误重现，增加不继承上下文的独立子代理做验收后略有改善，仍不满意。
+
+**好评 · 单句需求 · 3D 塔防原型**
+[mrslimslim · LINUX DO #1](https://linux.do/t/topic/3354101/1) · 2026-12-13
+
+作者用一句话生成了一款可在线体验的塔防原型，认可初版完成度。作者仍计划继续打磨，未报告商业交付。
+
+**好评 · 科研 · 基金选题**
+[Zanen · LINUX DO #1](https://linux.do/t/topic/3347186/1) · 2026-12-12
+
+让 6.3 Astra 重新分析其他模型已有的选题材料，作者认为它给出了新的解释角度，也说清楚了结论适用的范围。
+
+**有褒有贬 · 论文审阅与改写 · Work**
+[sddpljx · LINUX DO #21](https://linux.do/t/topic/3347186/21) · 2026-12-12
+
+能发现作者自己容易漏看的小错误。改写时却增加过多限定词，偶尔缺主语，作者认为不宜直接作为论文定稿。
 
 **好评 · 代码审查**
 [Silversun · LINUX DO #2](https://linux.do/t/topic/3350065/2) · 2026-12-12
@@ -309,7 +613,29 @@
 
 ## DeepSeek V4.1 Flash 1214
 
-有人夸输出速度快，也有人改一个按钮等了半小时。工具、任务和等待时间值得一起看。
+有日志、复现步骤和验收条件时，值得拿来追根因、做第二轮审查。批量修改要分批验收。
+
+**建议验收方式**　先复现，再小批修改。保留回归用例，按实际行为验收。
+
+**差评 · 同一故障 · 两台电脑**
+[Xenes · LINUX DO #87](https://linux.do/t/topic/3441528/87) · 2026-12-28
+
+作者说 1214 每修一处又带出新问题，约半小时后才修好。另一台电脑上 K3.2 Flash 约 5 分钟完成，不能排除环境差异。
+
+**好评 · 代码复核 · 工作项目**
+[kevin210 · LINUX DO #118](https://linux.do/t/topic/3441528/118) · 2026-12-28
+
+复核 GPT-6.1 Sol Ultra 的交付时找到了作者确认存在的问题。此后作者也把目标明确的规划、编码和审查整段交给 1214。
+
+**好评 · 后端与嵌入式 · 长项目**
+[troubleman · LINUX DO #160](https://linux.do/t/topic/3441528/160) · 2026-12-28
+
+作者在短任务上没看到明显质量差距，认为 Kimi 更快。大型项目里则更愿意用 1214，觉得更能跟住主线，返工更少。
+
+**差评 · WorkBuddy · 首轮交付**
+[itorash · LINUX DO #161](https://linux.do/t/topic/3441528/161) · 2026-12-28
+
+作者觉得 1214 的首轮结果很少能直接接受，需要自己检查。这个感受没有给出具体通过次数。
 
 **差评 · WorkBuddy · 按钮修复**
 [palmer67 · LINUX DO #18](https://linux.do/t/topic/3441528/18) · 2026-12-28
@@ -330,12 +656,47 @@
 
 同一需求下，它额外做了数据导出，但用了 35 分 12 秒。作者猜测与频繁调用工具有关，帖子没有提供调用日志。
 
+**好评 · 日常编程与设计沟通**
+[capsid · Reddit](https://www.reddit.com/r/DeepSeek/comments/1ysmcsm/just_tried_deepseek_flash_41_1214_after_a_couple/) · 2026-12-24
+
+长期用其他快速模型的开发者换到 1214 后，觉得代码和设计更容易理解，接受纠正时也会提出反对意见，已将它用于日常开发。
+
+**差评 · OpenCode Go 接 Claude Code**
+[spideyy\_nerd · Reddit](https://www.reddit.com/r/opencode/comments/1yn8la0/deepseek_on_an_infinite_loop/) · 2026-12-17
+
+作者多次遇到任务循环一小时以上仍未完成，提到已经试过降低思考档位。未隔离服务商和客户端的影响。
+
 **差评 · T3 Code · 实现子代理**
 [Amamiya · LINUX DO #1](https://linux.do/t/topic/3378622/1) · 2026-12-17
 
 > 「更快更便宜的deepseek-flash反而更慢更贵」
 
 用 Ollama 接入后，生成速度虽高，类似开发任务却平均要等约 15 分钟。作者认为耗时和 token 消耗都超出预期，也提醒这只是个人估计。
+
+**好评 · Hermes · 并行工具调用**
+[LUNRlover · Reddit](https://www.reddit.com/r/DeepSeek/comments/1ymlwjj/hermes_deepseek_v41_flash_1214_is_the_goat/) · 2026-12-16
+
+作者从 1017 切到 1214，认可并行工具调用和缓存命中带来的成本体验，称现有编程任务都能处理。未公开具体任务清单。
+
+**差评 · 批量修改 · 回归风险**
+[morikomorizz · Reddit](https://www.reddit.com/r/DeepSeek/comments/1ym1891/somehow_deepseek_is_too_lazy_and_broke_things/) · 2026-12-16
+
+用户说模型用正则批量改动数百个文件，错误数从 119 上升到近一万。再次处理虽减少了报错，功能逻辑仍未恢复。原帖未附可复现仓库。
+
+**好评 · 游戏客户端 · 跨端排错**
+[jackliu100 · LINUX DO #1](https://linux.do/t/topic/3363540/1) · 2026-12-15
+
+约 11 分钟追到装备实际生效、客户端显示却没更新的原因。作者称团队人工复核了问题和最小修复方案。项目代码未公开。
+
+**差评 · Blender · 限时建模**
+[W1nge · LINUX DO #8](https://linux.do/t/topic/3365073/8) · 2026-12-15
+
+同样给了半小时，作者认为建模效果明显落后于其用 GPT-6.1 Terra 得到的结果。
+
+**有褒有贬 · 前端小工具与问答**
+[xiaoso · LINUX DO #23](https://linux.do/t/topic/3365073/23) · 2026-12-15
+
+作者发现简单问答的思考用时缩短，普通任务仍等得久，部分前端结果甚至退步。作者也提醒单次生成有波动。
 
 **有褒有贬 · 多种编程工具 · Max**
 [markh4 · LINUX DO #1](https://linux.do/t/topic/3364322/1) · 2026-12-15
@@ -362,6 +723,26 @@
 > 「全对还很快」
 
 让模型画青蛙骑单车，对画面准确度和完成速度都满意。
+
+**好评 · Claude Code · Low 建模**
+[San\_Shu · LINUX DO #7](https://linux.do/t/topic/3362370/7) · 2026-12-14
+
+同一提示下，Claude Code 用时 56 分钟，DSH 用时 52 分钟。作者认可前者的成品完整度和较低开销，也提到低档的建模精细度有限。
+
+**好评 · 根因定位 · 本地量化对照**
+[approachai · LINUX DO #1](https://linux.do/t/topic/3361399/1) · 2026-12-14
+
+作者称 1214 很快找到了根因，本地 Qwen4 量化版花了两小时仍未解决。帖子没有公开问题细节或补丁。
+
+**差评 · 仿真系统 · 多模块界面**
+[user757 · LINUX DO #18](https://linux.do/t/topic/3362385/18) · 2026-12-14
+
+在元件旋转任务中，标签遮住了元件，还需纠正画法和按钮布局。作者更喜欢 Astra 和 Opus 在多模块交互上的处理。
+
+**有褒有贬 · 自有工作流 · 用量**
+[has · LINUX DO #15](https://linux.do/t/topic/3362385/15) · 2026-12-14
+
+作者在自有工作流上消耗约一亿 token 后，认为表达变清楚了，任务效果提升有限，用量依旧偏高。
 
 **好评 · 更新初体验**
 [huofenghuang · LINUX DO #11](https://linux.do/t/topic/3360871/11) · 2026-12-14

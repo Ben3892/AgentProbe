@@ -114,6 +114,34 @@ input,select{font-size:16px}article .head{padding:10px 12px;gap:8px}.vote{gap:5p
 .body{padding:13px}.meta{font-size:12px}.meta span:last-child{margin-left:0}
 blockquote{font-size:16px}.top a{font-size:13px}.brand{font-size:17px}
 }
+.guide{margin-top:16px;position:relative}
+.guide[hidden],#overview[hidden]{display:none}
+.level{display:flex;align-items:center;gap:9px;font-weight:650;font-size:17px}
+.level span{color:#9ee3d0;font-size:12px;letter-spacing:.06em;border:1px solid #568b86;padding:1px 6px;border-radius:4px}
+.evidence{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.evidence a{display:flex;flex-direction:column;align-items:start;gap:5px;color:var(--ink);background:#102637bf;border:1px solid #395970;padding:12px 14px;border-radius:6px;font-size:14px}
+.evidence a:hover{background:#112a3c;text-decoration:none;border-color:#7da6c2}
+.evidence b,.evidence small{font-size:12px}
+.evidence small{margin-top:auto;overflow-wrap:anywhere;color:#bbd5e6}
+.guard{font-size:14px;color:#d7e9f4}
+.guard b{color:#9ee3d0;margin-right:9px}
+#overview{margin:0 0 18px;background:#162939}
+#overview summary{padding:11px 16px;font-size:14px;font-weight:600;color:#a9dcff}
+#overview>p{padding:0 16px 12px}
+#matrix{margin:0 16px 12px}
+.option{padding:11px 0;display:grid;grid-template-columns:1fr 1.35fr 1.35fr;gap:18px;align-items:start;border-top:1px solid #30495b;font-size:14px;color:#d7e3ee}
+.option strong,.option b{display:block;font-weight:600}
+.option strong{color:var(--blue)}
+.option small{color:#addbcc}
+.option b{font-size:12px;margin-bottom:3px}
+.option a:hover{text-decoration:underline}
+.option .example{color:#d7e3ee}
+@media(max-width:720px){
+.evidence,.option{grid-template-columns:1fr;gap:7px}
+.option small{display:block}.option b{display:inline;margin-right:8px}
+.evidence a{padding:11px 13px}.level{font-size:16px}
+.guide{margin-top:13px}
+}
 </style>
 </head>
 <body>
@@ -122,8 +150,13 @@ blockquote{font-size:16px}.top a{font-size:13px}.brand{font-size:17px}
 <a href="https://github.com/Ben3892/AgentProbe/tree/main/reviews">数据与原帖 ↗</a>
 </div></header>
 <main class="wrap">
-<div class="intro row"><div><h1>模型口碑</h1><p>从社区用户的实际任务，看看他们喜欢什么、又遇到了什么问题。</p></div><div class="stamp" id="stamp"></div></div>
+<div class="intro row"><div><h1>模型口碑</h1><p>从真实使用反馈看任务能做到哪一步，哪里还需要人接手。</p></div><div class="stamp" id="stamp"></div></div>
 <noscript>此页需要 JavaScript。<a href="https://github.com/Ben3892/AgentProbe/tree/main/reviews">阅读纯文本版和原帖</a></noscript>
+<details id="overview">
+<summary id="compareHeading">按任务选模型</summary>
+<p id="compareNote"></p>
+<div id="matrix"></div>
+</details>
 <div class="layout">
 <aside>
 <div class="eyebrow">选择模型</div>
@@ -136,6 +169,7 @@ blockquote{font-size:16px}.top a{font-size:13px}.brand{font-size:17px}
 <div>
 <section class="hero" aria-labelledby="name">
 <div class="row" id="titleRow"><h2 id="name"></h2><a class="weight" id="weights" hidden target="_blank" rel="noopener noreferrer">官方权重 ↗</a></div><p id="brief"></p>
+<div class="guide" id="guide" hidden></div>
 <div class="stats" id="stats"></div>
 <div id="footnote"></div>
 </section>
@@ -151,7 +185,7 @@ blockquote{font-size:16px}.top a{font-size:13px}.brand{font-size:17px}
 <div id="feed"></div>
 </section>
 </div></div>
-<footer>AgentProbe · 社区口碑独立于<a href="https://ben3892.github.io/agentprobe/">行为回放</a>。论坛点赞和脚本演示均不计分。</footer>
+<footer>AgentProbe · 2026-12-31 新增案例由 AI 逐帖转述。社区口碑独立于<a href="https://ben3892.github.io/agentprobe/">行为回放</a>。论坛点赞和脚本演示均不计分。</footer>
 </main>
 <script>
 "use strict";
@@ -177,6 +211,35 @@ $("rules").textContent = "色块各代表一条记录。蓝色为好评，橙色
 const normalize = value => value.toLowerCase().replace(/[.\s-]/g, "");
 const tally = s => `<span class="tally"><span class="positive">好评 <b>${s.positive}</b></span>
   <span class="negative">差评 <b>${s.negative}</b></span></span>`;
+const focusModels = data.models.filter(m=>m.guide);
+const target = 'target="_blank" rel="noopener noreferrer"';
+function evidenceLink(example, success, compact) {
+  const label = success ? "做到哪一步" : "哪里会卡住";
+  const author = esc(example.author);
+  return `<a class="example" href="${esc(example.url)}" ${target} aria-label="${label} · ${author} 的原帖">
+    <b class="${success?'positive':'negative'}">${label}</b><span>${esc(example.text)}</span>
+    ${compact?"":`<small>${author} · 原帖 ↗</small>`}</a>`;
+}
+$("overview").hidden=!focusModels.length;
+$("compareHeading").textContent=`按任务选模型　${focusModels.length} 款对照 · 交付案例与局限`;
+$("compareNote").textContent="选择模型看完整评论，点案例进入原帖。"+data.guideNote;
+$("matrix").innerHTML=focusModels.map(m=>`<div class="option">
+  <a href="#${m.id}"><strong>${esc(m.name)}</strong><small>${esc(m.guide.role)}</small></a>
+  ${evidenceLink(m.guide.success,true,true)}${evidenceLink(m.guide.limit,false,true)}</div>`).join("");
+$("matrix").onclick=e=>{
+  const link=e.target.closest('a[href^="#"]');
+  if (link) {
+    $("overview").open=false;
+    if (link.hash===location.hash || (!location.hash && link.hash==="#"+model.id))
+      $("name").scrollIntoView({block:"start"});
+  }
+};
+function renderGuide(g) {
+  $("guide").hidden=!g;
+  $("guide").innerHTML=g?`<div class="level"><span>适合先试</span>${esc(g.role)}</div>
+    <div class="evidence">${evidenceLink(g.success,true,false)}${evidenceLink(g.limit,false,false)}</div>
+    <p class="guard"><b>怎么验收</b>${esc(g.check)}</p>`:"";
+}
 function renderNav() {
   const q = $("modelSearch").value.trim().toLowerCase();
   const needle = normalize(q);
@@ -299,9 +362,10 @@ function selectModel() {
   document.title=model.name+" · 模型口碑 · AgentProbe";
   $("name").textContent=model.name;
   $("brief").textContent=model.brief;
+  renderGuide(model.guide);
   $("stats").innerHTML=summary(model.all,"全部评价",model.reviews.length+" 条记录")+
     summary(model.recent,"近 7 天",data.start.slice(5)+" 至 "+data.as_of.slice(5));
-  $("footnote").textContent=`人工选样 · 有褒有贬 ${model.all.mixed} 条、版本待核 ${model.all.unverified} 条未计分。好评与差评合计满 ${data.minVotes} 条才显示好评率。`;
+  $("footnote").textContent=`社区选样 · 有褒有贬 ${model.all.mixed} 条、版本待核 ${model.all.unverified} 条未计分。好评与差评合计满 ${data.minVotes} 条才显示好评率。`;
   reset();
   if (window.scrollY && $("name").getBoundingClientRect().top < 0)
     $("name").scrollIntoView({block:"start"});

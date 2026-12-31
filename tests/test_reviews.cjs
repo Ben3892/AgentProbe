@@ -41,6 +41,16 @@ for (const m of models) {
   assert.equal(get("weights").hidden, !m.weights);
   if (m.weights) assert.equal(get("weights").href, "https://huggingface.co/" + m.weights);
   else assert.equal(get("weights").href, undefined);
+  assert.equal(get("guide").hidden, !m.guide);
+  if (m.guide) {
+    assert.ok(get("matrix").innerHTML.includes("#"+m.id));
+    assert.ok(get("guide").innerHTML.includes(m.guide.role));
+    for (const example of [m.guide.success,m.guide.limit]) {
+      assert.ok(get("guide").innerHTML.includes(example.url));
+      assert.ok(get("matrix").innerHTML.includes(example.url));
+      assert.ok(m.reviews.some(r=>r.author===example.author && r.url===example.url));
+    }
+  } else assert.equal(get("guide").innerHTML, "");
   assert.equal(count(), m.reviews.length);
   assert.ok(get("stats").innerHTML.includes(m.all.label));
   if (m.all.n < 30) assert.doesNotMatch(get("stats").innerHTML, /\d%/);

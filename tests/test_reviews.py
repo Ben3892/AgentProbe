@@ -71,6 +71,24 @@ class Reviews(unittest.TestCase):
         other = entry(url="https://www.reddit.com/r/learn/comments/abc/a_thread/")
         self.assertEqual(prepare(catalog(entry(), other))["models"][0]["all"]["n"], 2)
 
+    def test_guide_examples_require_real_distinct_sources_with_consistent_verdicts(self):
+        good = entry()
+        bad = entry(author="Bob", url="https://linux.do/t/topic/123/2", verdict="negative")
+        data = catalog(good, bad)
+        guide = dict(role="review", check="verify", success=dict(author=good["author"], url=good["url"], text="A"),
+                     limit=dict(author=bad["author"], url=bad["url"], text="B"))
+        data["models"][0]["guide"] = guide
+        self.assertEqual(prepare(data)["models"][0]["all"]["n"], 2)
+        for update in [dict(author="Oscar"), dict(url="https://linux.do/t/topic/999/1"),
+                       dict(url="javascript:alert(1)"), dict(text=""), guide["limit"]]:
+            data["models"][0]["guide"] = dict(guide, success=dict(guide["success"], **update))
+            with self.assertRaises(ValueError):
+                prepare(data)
+        data["models"][0]["guide"] = guide
+        bad["verdict"] = "unverified"
+        with self.assertRaises(ValueError):
+            prepare(data)
+
     def test_build_reproducible_and_safe(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

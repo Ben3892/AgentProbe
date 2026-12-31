@@ -19,18 +19,32 @@
 北京时间每天 06:17 计划运行。候选先核对原帖，工程故障和服务问题单列，自动标签不计票。
 
 <!-- reviews:start -->
-快照 2026-12-28 · 18 个版本 · 107 条记录 · [浏览评论与原帖](reviews/) · [在线筛选](https://ben3892.github.io/agentprobe/reviews/) · [离线页面](web/reviews.html)
+快照 2026-12-31 · 18 个版本 · 178 条记录 · [浏览评论与原帖](reviews/) · [在线筛选](https://ben3892.github.io/agentprobe/reviews/) · [离线页面](web/reviews.html)
 
-人工复核公开社区帖子，按作者对该次体验的态度标注。样本包含工具、服务渠道和订阅额度的影响，不能代表全站用户或模型能力排名。收录官方模型卡的版本附权重链接，使用许可请查阅原卡。未附链接的版本未作开放性判断。少于 30 条明确好评或差评的版本暂不定级。
+选取公开社区的实际使用反馈，按作者对该次体验的态度标注。样本包含工具、服务渠道和订阅额度的影响，不能代表全站用户或模型能力排名。收录官方模型卡的版本附权重链接，使用许可请查阅原卡。未附链接的版本未作开放性判断。少于 30 条明确好评或差评的版本暂不定级。
+
+### 按任务选模型
+
+每行链接到同一版本的两条社区反馈。案例说明适用场景，不能推算成功率。
+
+| 版本 | 适合先试 | 有人做到了什么 | 哪一步可能卡住 |
+|---|---|---|---|
+| [Kimi K3.2 Flash](https://ben3892.github.io/agentprobe/reviews/#kimi-k3-2-flash) | 小修复和插件开发 | [一次故障排查中，1214 约半小时修好，作者在另一台电脑用 Kimi 约 5 分钟完成。](https://linux.do/t/topic/3441528/87) | [用户只问故障原因，模型却越过已有约定直接改了代码。](https://linux.do/t/topic/3450916/1) |
+| [Qwen4-35B-A3B](https://ben3892.github.io/agentprobe/reviews/#qwen4-35b-a3b) | 本地分工与小功能 | [Neon 规划并拆出 15 个子代理任务，Qwen4 写代码和自检，约 3.5 小时完成动画播放器。](https://linux.do/t/topic/3318183/1) | [一位开发者用 OpenCode 重放九个历史缺陷，27 次尝试中有 10 次没交出修复。使用自制量化版，每次限 80 步。](https://www.reddit.com/r/LocalLLaMA/comments/1ycylh7/qwen435ba3b_as_a_coding_agent_clean_fixes_but/) |
+| [Gemini 4 Neon](https://ben3892.github.io/agentprobe/reviews/#gemini-4-neon) | 需求拆解和交互原型 | [和 Opus 讨论后，Neon 多代理约两小时做出看盘、画线和指标界面，尚未接入交易模块。](https://linux.do/t/topic/3288546/13) | [一位用户在老项目里小修很顺利，几次从零开工却只得到框架，最后换模型重做。](https://linux.do/t/topic/3288546/1) |
+| [GPT-6.3 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-3-astra) | 疑难定位和独立审查 | [并发限制在部分场景失效，Carbon 自查没定位，换 Astra 后找到了原因。](https://linux.do/t/topic/3410735/35) | [手机相册功能多次返工，用户指出图片预览和视频播放过于简单后才补齐。](https://linux.do/t/topic/3441587/6) |
+| [DeepSeek V4.1 Flash 1214](https://ben3892.github.io/agentprobe/reviews/#deepseek-v4-1-flash-1214) | 跨模块排错和复核 | [游戏装备看似没生效。约 11 分钟后定位到客户端显示问题，团队复核了最小修复方案。](https://linux.do/t/topic/3363540/1) | [有用户称批量替换后报错从 119 个升至近万，修到约五千个时功能仍未恢复。](https://www.reddit.com/r/DeepSeek/comments/1ym1891/somehow_deepseek_is_too_lazy_and_broke_things/) |
+
+### 各版本口碑
 
 | 模型 | 记录 | 好评 / 差评 | 有褒有贬 | 版本待核 | 评级 | 官方权重 |
 |---|---:|---:|---:|---:|---|---|
-| [Kimi K3.2 Flash](https://ben3892.github.io/agentprobe/reviews/#kimi-k3-2-flash) | 12 | 9 / 1 | 1 | 1 | 暂不定级 | — |
-| [Qwen4-35B-A3B](https://ben3892.github.io/agentprobe/reviews/#qwen4-35b-a3b) | 4 | 1 / 1 | 2 | 0 | 暂不定级 | [模型卡](https://huggingface.co/Qwen/Qwen4-35B-A3B) |
+| [Kimi K3.2 Flash](https://ben3892.github.io/agentprobe/reviews/#kimi-k3-2-flash) | 23 | 13 / 4 | 4 | 2 | 暂不定级 | — |
+| [Qwen4-35B-A3B](https://ben3892.github.io/agentprobe/reviews/#qwen4-35b-a3b) | 18 | 7 / 3 | 7 | 1 | 暂不定级 | [模型卡](https://huggingface.co/Qwen/Qwen4-35B-A3B) |
 | [Claude Opus 5.5](https://ben3892.github.io/agentprobe/reviews/#claude-opus-5-5) | 6 | 2 / 3 | 1 | 0 | 暂不定级 | — |
-| [Gemini 4 Neon](https://ben3892.github.io/agentprobe/reviews/#gemini-4-neon) | 5 | 2 / 2 | 1 | 0 | 暂不定级 | — |
-| [GPT-6.3 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-3-astra) | 11 | 5 / 3 | 3 | 0 | 暂不定级 | — |
-| [DeepSeek V4.1 Flash 1214](https://ben3892.github.io/agentprobe/reviews/#deepseek-v4-1-flash-1214) | 11 | 3 / 4 | 4 | 0 | 暂不定级 | [模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) |
+| [Gemini 4 Neon](https://ben3892.github.io/agentprobe/reviews/#gemini-4-neon) | 21 | 10 / 7 | 4 | 0 | 暂不定级 | — |
+| [GPT-6.3 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-3-astra) | 26 | 10 / 9 | 7 | 0 | 暂不定级 | — |
+| [DeepSeek V4.1 Flash 1214](https://ben3892.github.io/agentprobe/reviews/#deepseek-v4-1-flash-1214) | 26 | 10 / 10 | 6 | 0 | 暂不定级 | [模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) |
 | [GLM-5.4](https://ben3892.github.io/agentprobe/reviews/#glm-5-4) | 5 | 2 / 1 | 2 | 0 | 暂不定级 | [模型卡](https://huggingface.co/zai-org/GLM-5.4) |
 | [MiniMax M4](https://ben3892.github.io/agentprobe/reviews/#minimax-m4) | 9 | 2 / 4 | 3 | 0 | 暂不定级 | — |
 | [Step-5](https://ben3892.github.io/agentprobe/reviews/#step-5) | 4 | 2 / 0 | 2 | 0 | 暂不定级 | — |
