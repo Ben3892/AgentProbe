@@ -6,8 +6,9 @@ import json
 import os
 from pathlib import Path
 from urllib.error import HTTPError
+from urllib.parse import urlencode
 
-from . import audit, sources
+from . import ability, audit, sources
 from .build import md, prepare, summarize
 from .intake import candidate, compile_names, digest, group, identity
 
@@ -54,6 +55,13 @@ def collect(today, previous, watch, catalog, ignored, connectors=None):
     for name, feed in connectors.items():
         start = (date.fromisoformat(cursors[name]) - timedelta(days=2) if name in cursors
                  else today - timedelta(days=29))
+        # Backfill newly searchable aliases once. Only mark the revision on success.
+        revision = None
+        if name in ("Hacker News", "GitHub Issues"):
+            revision = digest("aliases-v1", *sources.search_terms(watch),
+                              *(watch["repositories"] if name == "GitHub Issues" else []))
+            if previous.get("sources", {}).get(name, {}).get("revision") != revision:
+                start = min(start, today - timedelta(days=29))
         since = max(cutoff, start.isoformat())
         info = stats[name] = dict(since=since, queries=0, scanned=0, matched=0, capped=0,
                                   errors=[], status="skipped")
@@ -78,6 +86,8 @@ def collect(today, previous, watch, catalog, ignored, connectors=None):
         else:
             info["status"] = "ok"
             cursors[name] = today.isoformat()
+            if revision:
+                info["revision"] = revision
 
     unique, fingerprints = {}, set()
     excluded = duplicates = 0
@@ -156,6 +166,17 @@ def report(state, catalog, run):
             status = labels[checks.get(row["id"], "unchecked")]
             lines.append(f'| {row["models"][0]} | {", ".join(row["tasks"])} | {row["sentiment"]} | '
                          f'{status} | [{row["source"]} · {row["day"]}]({row["url"]}) | {row["id"]} |')
+    lines.extend(["", "## 重点版本补样", "", "下列链接打开英文检索页，需阅读原帖。每版先收集 50 条明确评价。"
+                  "案例数单独统计，含有褒有贬的任务报告。", "",
+                  "| 版本 | 明确评价 | 待补 | 已标任务案例 | 第一人称待核组 | 手动检索 |", "|---|---:|---:|---:|---:|---|"])
+    for model in catalog["models"]:
+        if "guide" not in model:
+            continue
+        votes = model["all"]["n"]
+        pending = sum(b[0]["lane"] == "experience" and b[0]["models"] == [model["id"]] for b in groups)
+        query = urlencode({"q": '"' + model["name"] + '"', "sort": "new", "type": "comments"})
+        lines.append(f'| {md(model["name"])} | {votes} | {max(0, ability.GOAL - votes)} | '
+                     f'{model["ability"]["count"]} | {pending} | [Reddit 回复](https://www.reddit.com/search/?{query}) |')
     for lane, label in LANES.items():
         lines += ["", f"## {label} · {counts[lane]} 组"]
         if not counts[lane]:

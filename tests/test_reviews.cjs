@@ -42,6 +42,27 @@ for (const m of models) {
   if (m.weights) assert.equal(get("weights").href, "https://huggingface.co/" + m.weights);
   else assert.equal(get("weights").href, undefined);
   assert.equal(get("guide").hidden, !m.guide);
+  assert.equal(get("dimensions").hidden, !m.ability.count);
+  const stats = get("stats").innerHTML;
+  if (m.ability.level) {
+    assert.ok(get("profile").innerHTML.includes("<strong>"+m.ability.level+"</strong>"));
+    get("support").onclick();
+    assert.equal(count(),m.ability.support);
+    assert.ok(!get("caseFilter").hidden);
+    get("caseFilter").onclick();
+    for (const [key, counts] of Object.entries(m.ability.facets)) {
+      const expected = Object.values(counts).reduce((a,b)=>a+b,0);
+      if(!expected) continue;
+      get("axis-"+key).onclick();
+      assert.equal(count(),expected);
+      assert.equal(get("axis-"+key)["aria-pressed"],"true");
+      get("btn-negative").onclick();
+      assert.equal(count(),m.reviews.filter(r=>r.case?.facets[key]&&r.verdict==="negative").length);
+      get("axis-"+key).onclick();
+      assert.equal(count(), m.reviews.length);
+    }
+    assert.equal(get("stats").innerHTML,stats);
+  } else assert.ok(get("profile").innerHTML.includes("证据不足"));
   if (m.guide) {
     assert.ok(get("matrix").innerHTML.includes("#"+m.id));
     assert.ok(get("guide").innerHTML.includes(m.guide.role));

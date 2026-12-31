@@ -197,6 +197,22 @@
           "url": "https://linux.do/t/topic/3406214/1",
           "summary": "用 Codex 试了几个小任务，觉得整体效果不错。按作者记录，鹈鹕测试花约五分钟，占五小时额度的 1%。",
           "quote": "整体看起来不错"
+        },
+        {
+          "date": "2026-12-24",
+          "author": "Katcloudz",
+          "verdict": "positive",
+          "task": "项目构建",
+          "url": "https://www.reddit.com/r/opencode/comments/1ysooou/kimi_k32flash_is_out_december_month_of_the_flash/",
+          "summary": "用在自己的项目中，作者觉得 Kimi 更容易给出满意的构建结果，近期优先使用它。未列验收细节。"
+        },
+        {
+          "date": "2026-12-29",
+          "author": "EvolvingDior",
+          "verdict": "negative",
+          "task": "OpenRouter · 长命令成本",
+          "url": "https://www.reddit.com/r/DeepSeek/comments/1yw2qh2/kimi_32_flash_api_released_today_anyone_try_it/",
+          "summary": "作者说长命令容易超过其渠道的缓存时长，重复支付上下文费用，有限试用中也没看到足以抵消成本的优势。"
         }
       ],
       "guide": {
@@ -212,7 +228,126 @@
           "text": "用户只问故障原因，模型却越过已有约定直接改了代码。"
         },
         "check": "先只读定位，再限定可写文件，确认最小改动和回归测试。"
-      }
+      },
+      "assessments": [
+        {
+          "author": "unhappy",
+          "url": "https://linux.do/t/topic/3450916/1",
+          "facets": {
+            "instructions": "limit"
+          },
+          "basis": "用户只授权分析，模型越过了修改边界。"
+        },
+        {
+          "author": "Yunkai",
+          "url": "https://linux.do/t/topic/3450916/7",
+          "facets": {
+            "instructions": "limit"
+          },
+          "basis": "已指明目标，检索仍扩展到整个清单。"
+        },
+        {
+          "author": "person",
+          "url": "https://linux.do/t/topic/3450916/11",
+          "facets": {
+            "reasoning": "mixed"
+          },
+          "basis": "同一排错场景下，思考档位改变了分析跑偏的程度。"
+        },
+        {
+          "author": "haoyuehuagui",
+          "url": "https://linux.do/t/topic/3445904/34",
+          "facets": {
+            "coding": "strength",
+            "endurance": "strength",
+            "reliability": "mixed"
+          },
+          "basis": "跨两次上下文压缩仍能推进插件修改，剩余需求未确认完成。"
+        },
+        {
+          "author": "Xenes",
+          "url": "https://linux.do/t/topic/3441528/87",
+          "tier": "C",
+          "facets": {
+            "coding": "strength",
+            "reliability": "strength"
+          },
+          "basis": "单点故障得到修复，两台机器耗时不作横向比较。"
+        },
+        {
+          "author": "5t4t1c",
+          "url": "https://linux.do/t/topic/3441528/128",
+          "facets": {
+            "instructions": "strength",
+            "endurance": "strength"
+          },
+          "basis": "用户报告长上下文中仍能遵守指令，任务细节不足以定档。"
+        },
+        {
+          "author": "jackliu100",
+          "url": "https://linux.do/t/topic/3441528/49",
+          "facets": {
+            "reasoning": "limit"
+          },
+          "basis": "样本分析是用户明确指出的短板。"
+        },
+        {
+          "author": "jackport",
+          "url": "https://linux.do/t/topic/3441528/64",
+          "facets": {
+            "endurance": "limit",
+            "reliability": "limit"
+          },
+          "basis": "即使上游已规划好任务，执行阶段仍会卡住。"
+        },
+        {
+          "author": "JasonWenTF",
+          "url": "https://linux.do/t/topic/3445904/1",
+          "tier": "C",
+          "facets": {
+            "reasoning": "strength"
+          },
+          "basis": "有明确目标后找到遗漏线索，未覆盖完整修复。"
+        },
+        {
+          "author": "Kar_tolina",
+          "url": "https://www.reddit.com/r/opencode/comments/1ytfilb/kimi_k32_flash_vs_hy41_flash_vs_deepseek_v41/",
+          "tier": "B",
+          "facets": {
+            "coding": "strength",
+            "instructions": "strength"
+          },
+          "basis": "交付可用的仪表盘和联动筛选，有可检查的功能。"
+        },
+        {
+          "author": "xian30",
+          "url": "https://linux.do/t/topic/3422878/1",
+          "facets": {
+            "instructions": "limit",
+            "endurance": "limit"
+          },
+          "basis": "只需检查局部建模，反复改动并扩大范围。"
+        },
+        {
+          "author": "littlepear404",
+          "url": "https://linux.do/t/topic/3423569/1",
+          "tier": "B",
+          "facets": {
+            "coding": "strength",
+            "reliability": "mixed"
+          },
+          "basis": "首版包含射击、换弹和结算，设置项仍需追问。"
+        },
+        {
+          "author": "York_Ji",
+          "url": "https://linux.do/t/topic/3418112/1",
+          "facets": {
+            "coding": "strength",
+            "reasoning": "strength"
+          },
+          "basis": "跨工具完成了界面和求解任务，缺少逐项验收记录。"
+        }
+      ]
     },
     {
       "id": "qwen4-35b-a3b",
@@ -367,6 +502,62 @@
           "url": "https://linux.do/t/topic/3304211/1",
           "summary": "在 RTX 4060 笔记本上做网页赛车，第一版地面闪烁、左右键反了，指出问题后第二轮修好。作者对本地跑出的效果满意。",
           "quote": "提示后第二轮修好"
+        },
+        {
+          "date": "2026-12-17",
+          "author": "NotHerBot",
+          "verdict": "mixed",
+          "task": "本地 IQ3 · 分步执行",
+          "url": "https://www.reddit.com/r/LocalLLM/comments/1ynca8r/running_qwen435ba3b_as_a_local_agent_executor/",
+          "summary": "另一个模型规划并检查，Qwen 在 3060 上做窄任务。多步工具调用大多能跑通，偶尔仍出错。"
+        },
+        {
+          "date": "2026-12-17",
+          "author": "codepoet82",
+          "verdict": "mixed",
+          "task": "本地量化 · 工具调用",
+          "url": "https://www.reddit.com/r/LocalLLM/comments/1ynca8r/running_qwen435ba3b_as_a_local_agent_executor/",
+          "summary": "这位用户认为 Q4_K_XL 在自己的环境里较正常。IQ3_XXS 生成更快，遇到循环和工具调用故障后，做完整件事反而更慢。"
+        },
+        {
+          "date": "2026-12-05",
+          "author": "Material-Database-24",
+          "verdict": "mixed",
+          "task": "本地 High · 打断重复调用",
+          "url": "https://www.reddit.com/r/LocalLLM/comments/1ydr5uc/qwen4_35ba3b_does_have_some_issues/",
+          "summary": "反复调用同一工具直到耗尽上下文，提醒后常能继续，难题可能再次陷入循环。用户对几次纠偏后的最终解法很满意。"
+        },
+        {
+          "date": "2026-12-06",
+          "author": "SoloGamingRO",
+          "verdict": "mixed",
+          "task": "OpenCode · Python 遥测优化",
+          "url": "https://www.reddit.com/r/LocalLLM/comments/1yekyjt/qwen435ba3b_excellent_coding_intelligence_but/",
+          "summary": "能识别排序、去重和内存方面的优化机会及边界条件，但反复讨论已经决定的方案，迟迟不实施。使用 IQ4_XS 和高推理档。"
+        },
+        {
+          "date": "2026-12-05",
+          "author": "SirMilles",
+          "verdict": "mixed",
+          "task": "Godot · 本地通宵运行",
+          "url": "https://www.reddit.com/r/LocalLLaMA/comments/1ydbzor/i_let_qwen4_run_overnight_on_my_5070_ti_387/",
+          "summary": "作者自建了检查点、质检和恢复流程。约八个半小时集成了 20 个里程碑，另有 21 个搁置，后者消耗了约六成生成量。"
+        },
+        {
+          "date": "2026-12-04",
+          "author": "_Geolm_",
+          "verdict": "negative",
+          "task": "Metal 与着色器 · OpenCode",
+          "url": "https://www.reddit.com/r/MacLocalLLM/comments/1ycymvu/my_thought_on_qwen435b_no_benchmark_just_my/",
+          "summary": "作者认可速度和工具调用，但看图找问题、遵守项目规则都不理想，还出现未经同意就修改的情况，最后换回原模型。"
+        },
+        {
+          "date": "2026-12-04",
+          "author": "TechnoRhythmic",
+          "verdict": "positive",
+          "task": "llama.cpp · 中型项目长会话",
+          "url": "https://www.reddit.com/r/Qwen_AI/comments/1yd2dv1/the_qwait_was_worth_it/",
+          "summary": "在 M1 Ultra 上用 Q4 跑中型项目，超过 25 万上下文仍能给出大多可用的结果。部分问题需要多给指导，用户依然认可效率。"
         }
       ],
       "guide": {
@@ -382,7 +573,208 @@
           "text": "一位开发者用 OpenCode 重放九个历史缺陷，27 次尝试中有 10 次没交出修复。使用自制量化版，每次限 80 步。"
         },
         "check": "逐项检查是否真正改了代码、测试是否覆盖需求，记录量化和上下文配置。"
-      }
+      },
+      "assessments": [
+        {
+          "author": "band_jim",
+          "url": "https://linux.do/t/topic/3358447/1",
+          "facets": {
+            "endurance": "strength"
+          },
+          "basis": "报告了长时运行，未提供逐项功能验收。"
+        },
+        {
+          "author": "aaaaa1414514",
+          "url": "https://linux.do/t/topic/3358447/30",
+          "facets": {
+            "instructions": "limit",
+            "reliability": "limit"
+          },
+          "basis": "曾编造内容并漏掉要求的节点。"
+        },
+        {
+          "author": "Aikaid",
+          "url": "https://linux.do/t/topic/3340865/1",
+          "tier": "C",
+          "facets": {
+            "instructions": "strength"
+          },
+          "basis": "完成指定动作和绘图细节，范围较小。"
+        },
+        {
+          "author": "hkebei",
+          "url": "https://linux.do/t/topic/3318183/1",
+          "tier": "C",
+          "facets": {
+            "coding": "strength",
+            "endurance": "strength"
+          },
+          "basis": "在其他模型负责设计和分派的前提下持续实现子任务。"
+        },
+        {
+          "author": "iquanzhan",
+          "url": "https://linux.do/t/topic/3318183/19",
+          "facets": {
+            "instructions": "limit",
+            "reliability": "limit"
+          },
+          "basis": "只落实了部分需求。"
+        },
+        {
+          "author": "Wealot",
+          "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yf0cyr/qwen435b3a_experience_so_far/",
+          "tier": "C",
+          "facets": {
+            "coding": "strength",
+            "reasoning": "mixed",
+            "reliability": "mixed"
+          },
+          "basis": "有测试和审查约束的子任务可用，但会把假设带进测试。"
+        },
+        {
+          "author": "ConfidentDinner6648",
+          "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yes63s/qwen_4_35ba3b_is_unstoppable/",
+          "facets": {
+            "coding": "strength",
+            "endurance": "strength"
+          },
+          "basis": "在用户持续指方向的情况下扩展了游戏，介入量不明。"
+        },
+        {
+          "author": "Tiny-Assumption4263",
+          "url": "https://www.reddit.com/r/LocalLLaMA/comments/1ydwgy0/qwen_4_35b_a3b_solved_in_one_shot_a_problem_that/",
+          "tier": "C",
+          "facets": {
+            "reasoning": "strength"
+          },
+          "basis": "给出了符合已有设计的方案，尚未交付实现。"
+        },
+        {
+          "author": "TTVDminx",
+          "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yeh9dm/qwen_4_but_its_a_literal_experience_post/",
+          "facets": {
+            "reliability": "limit"
+          },
+          "basis": "工具调用会因语法错误失败。"
+        },
+        {
+          "author": "Aelexi93",
+          "url": "https://www.reddit.com/r/LocalLLaMA/comments/1ydvny3/qwen_4_35ba3b_looping_itself_into_failure/",
+          "facets": {
+            "endurance": "limit"
+          },
+          "basis": "需求较模糊时，重复查依赖，迟迟未进入实现。"
+        },
+        {
+          "author": "FeydRowan",
+          "url": "https://www.reddit.com/r/LocalLLaMA/comments/1ycylh7/qwen435ba3b_as_a_coding_agent_clean_fixes_but/",
+          "facets": {
+            "coding": "mixed",
+            "reliability": "mixed"
+          },
+          "basis": "重放历史问题时，既有集中的补丁，也有未产出补丁的轮次。"
+        },
+        {
+          "author": "ls2024",
+          "url": "https://linux.do/t/topic/3380508/1",
+          "facets": {
+            "endurance": "limit"
+          },
+          "basis": "反复读说明，迟迟没有开始写代码。"
+        },
+        {
+          "author": "beibeizi",
+          "url": "https://linux.do/t/topic/3340215/1",
+          "tier": "C",
+          "facets": {
+            "coding": "strength"
+          },
+          "basis": "已有工程上的局部修改获得认可。"
+        },
+        {
+          "author": "uyf8",
+          "url": "https://linux.do/t/topic/3309968/1",
+          "facets": {
+            "coding": "mixed",
+            "endurance": "limit"
+          },
+          "basis": "游戏界面可用，复杂任务中上下文吃紧。"
+        },
+        {
+          "author": "iwyxdxl",
+          "url": "https://linux.do/t/topic/3304211/1",
+          "tier": "B",
+          "facets": {
+            "coding": "strength",
+            "reliability": "mixed"
+          },
+          "basis": "做出了网页赛车，控制方向和画面问题第二轮才修好。"
+        },
+        {
+          "author": "NotHerBot",
+          "url": "https://www.reddit.com/r/LocalLLM/comments/1ynca8r/running_qwen435ba3b_as_a_local_agent_executor/",
+          "tier": "C",
+          "facets": {
+            "instructions": "strength",
+            "reliability": "mixed"
+          },
+          "basis": "上游负责规划与检查，切小步骤后多数能执行。"
+        },
+        {
+          "author": "codepoet82",
+          "url": "https://www.reddit.com/r/LocalLLM/comments/1ynca8r/running_qwen435ba3b_as_a_local_agent_executor/",
+          "facets": {
+            "reliability": "mixed"
+          },
+          "basis": "不同量化下循环与工具调用表现有差异。"
+        },
+        {
+          "author": "Material-Database-24",
+          "url": "https://www.reddit.com/r/LocalLLM/comments/1ydr5uc/qwen4_35ba3b_does_have_some_issues/",
+          "facets": {
+            "endurance": "limit",
+            "reliability": "mixed"
+          },
+          "basis": "能在用户打断后继续，难题会再次陷入循环。"
+        },
+        {
+          "author": "SoloGamingRO",
+          "url": "https://www.reddit.com/r/LocalLLM/comments/1yekyjt/qwen435ba3b_excellent_coding_intelligence_but/",
+          "facets": {
+            "reasoning": "strength",
+            "endurance": "limit"
+          },
+          "basis": "能找到优化机会，却会重复分析已经决策的部分。"
+        },
+        {
+          "author": "SirMilles",
+          "url": "https://www.reddit.com/r/LocalLLaMA/comments/1ydbzor/i_let_qwen4_run_overnight_on_my_5070_ti_387/",
+          "facets": {
+            "coding": "strength",
+            "endurance": "mixed",
+            "reliability": "mixed"
+          },
+          "basis": "按自建流程集成了部分里程碑，仍有过半里程碑搁置。"
+        },
+        {
+          "author": "_Geolm_",
+          "url": "https://www.reddit.com/r/MacLocalLLM/comments/1ycymvu/my_thought_on_qwen435b_no_benchmark_just_my/",
+          "facets": {
+            "instructions": "limit",
+            "reliability": "limit"
+          },
+          "basis": "遇到忽略仓库规则、未经允许修改的情况。"
+        },
+        {
+          "author": "TechnoRhythmic",
+          "url": "https://www.reddit.com/r/Qwen_AI/comments/1yd2dv1/the_qwait_was_worth_it/",
+          "facets": {
+            "endurance": "strength",
+            "coding": "strength"
+          },
+          "basis": "长会话中仍能产出可用代码，没有逐项交付清单。"
+        }
+      ]
     },
     {
       "id": "claude-opus-5-5",
@@ -620,6 +1012,54 @@
           "url": "https://linux.do/t/topic/3201498/1",
           "summary": "在不含导出渲染的情况下约 16 分钟完成一段动画。作者认为用时比 Carbon 少，效果相近。",
           "quote": "称不上惊艳但是还行"
+        },
+        {
+          "date": "2026-12-30",
+          "author": "edoardo04ita",
+          "verdict": "negative",
+          "task": "Antigravity · 车辆网格模型",
+          "url": "https://www.reddit.com/r/google_antigravity/comments/1yxev0z/anyone_had_any_luck_with_gemini_and_3d_modelling/",
+          "summary": "High 配合 MCP 和专用技能做车辆模型小改动，试了几天，几类指定的修改仍未达到预期。"
+        },
+        {
+          "date": "2026-12-30",
+          "author": "Nokoro1",
+          "verdict": "mixed",
+          "task": "三维建模 · 网格与 CAD",
+          "url": "https://www.reddit.com/r/google_antigravity/comments/1yxev0z/anyone_had_any_luck_with_gemini_and_3d_modelling/",
+          "summary": "同帖用户对两类任务的评价相反，认为有机形态的网格建模效果差，CAD 建模却很好。没有附上可比较的项目条件。"
+        },
+        {
+          "date": "2026-12-03",
+          "author": "drountcacula",
+          "verdict": "positive",
+          "task": "长文档 · 政策比对",
+          "url": "https://www.reddit.com/r/GeminiAI/comments/1yc967s/gemini_neon_cooks/",
+          "summary": "作者报告约两小时完成上千页政策材料的比对和协调工作。遇到不一致处，模型通过简短问题让作者确认。未公布逐条准确率。"
+        },
+        {
+          "date": "2026-12-14",
+          "author": "SourBlueDream",
+          "verdict": "positive",
+          "task": "文档生成 · 范围扩大",
+          "url": "https://www.reddit.com/r/google_antigravity/comments/1yl1m1q/neon_is_just_so_pleasant_and_competent_to_work/",
+          "summary": "原本只想生成一份文档，最后收到一个应用。虽然交付范围超出原请求，作者觉得这款工具会很实用。"
+        },
+        {
+          "date": "2026-12-14",
+          "author": "Sea_Local2557",
+          "verdict": "positive",
+          "task": "移动端 · 报告查看方案",
+          "url": "https://www.reddit.com/r/google_antigravity/comments/1yl1m1q/neon_is_just_so_pleasant_and_competent_to_work/",
+          "summary": "这位用户得到的是轻量建议，把 HTML 报告放到 iCloud，再在手机主屏幕添加快捷方式。用户认可这种低维护成本的处理。"
+        },
+        {
+          "date": "2026-12-26",
+          "author": "_rick_sanchez_c_137_",
+          "verdict": "positive",
+          "task": "语音工作流 · 多代理修复",
+          "url": "https://www.reddit.com/r/AntigravityGoogle/comments/1yu0scc/neon_mogs_astra_63_hard_its_not_even_a_joke/",
+          "summary": "用户把语音活动检测和轮次判断问题交给 Neon 与 Helium 代理协作，报告很快完成修复，还能切换供应商和本地模型。无法拆分各代理贡献。"
         }
       ],
       "guide": {
@@ -635,7 +1075,179 @@
           "text": "一位用户在老项目里小修很顺利，几次从零开工却只得到框架，最后换模型重做。"
         },
         "check": "从用户入口走通关键操作，另查接口、持久化和异常路径，再决定是否交付。"
-      }
+      },
+      "assessments": [
+        {
+          "author": "PshySimon",
+          "url": "https://linux.do/t/topic/3456297/21",
+          "facets": {
+            "reliability": "limit"
+          },
+          "basis": "修复时有扩大原问题的风险。"
+        },
+        {
+          "author": "0v0",
+          "url": "https://linux.do/t/topic/3456297/33",
+          "facets": {
+            "endurance": "limit",
+            "reliability": "limit"
+          },
+          "basis": "对话拉长后出现不存在的代码引用。"
+        },
+        {
+          "author": "whl2606555",
+          "url": "https://linux.do/t/topic/3410735/36",
+          "facets": {
+            "reasoning": "mixed",
+            "reliability": "mixed"
+          },
+          "basis": "两次故障定位结果相反。"
+        },
+        {
+          "author": "PQguanfang",
+          "url": "https://linux.do/t/topic/3375249/24",
+          "facets": {
+            "coding": "limit",
+            "reliability": "limit"
+          },
+          "basis": "错误实现最后由其他模型重写。"
+        },
+        {
+          "author": "jackliu100",
+          "url": "https://linux.do/t/topic/3363540/1",
+          "tier": "C",
+          "facets": {
+            "reasoning": "strength"
+          },
+          "basis": "定位客户端显示故障，未报告独立落地修复。"
+        },
+        {
+          "author": "Amery2010",
+          "url": "https://linux.do/t/topic/3324384/11",
+          "tier": "B",
+          "facets": {
+            "coding": "strength"
+          },
+          "basis": "有可查看的纯代码游戏演示，使用了作者积累的技能。"
+        },
+        {
+          "author": "kerryeva",
+          "url": "https://linux.do/t/topic/3320296/4",
+          "facets": {
+            "reliability": "limit"
+          },
+          "basis": "一次修复又引入新问题。"
+        },
+        {
+          "author": "z7rf",
+          "url": "https://linux.do/t/topic/3320296/20",
+          "tier": "C",
+          "facets": {
+            "reasoning": "strength"
+          },
+          "basis": "项目拆解可读，编码另有执行者。"
+        },
+        {
+          "author": "hkebei",
+          "url": "https://linux.do/t/topic/3318183/1",
+          "tier": "C",
+          "facets": {
+            "reasoning": "strength"
+          },
+          "basis": "明确了接口并拆分任务，实现交给另一个模型。"
+        },
+        {
+          "author": "igoogle",
+          "url": "https://linux.do/t/topic/3313296/1",
+          "tier": "C",
+          "facets": {
+            "reasoning": "strength",
+            "reliability": "strength"
+          },
+          "basis": "用户认可规划和验收，无法据此判断独立开发。"
+        },
+        {
+          "author": "MoeCaa",
+          "url": "https://linux.do/t/topic/3295427/8",
+          "facets": {
+            "coding": "limit",
+            "reliability": "limit"
+          },
+          "basis": "多次纠偏后，用户将直接编码交给其他模型。"
+        },
+        {
+          "author": "Lynricsy",
+          "url": "https://linux.do/t/topic/3288546/1",
+          "facets": {
+            "coding": "mixed",
+            "endurance": "limit"
+          },
+          "basis": "局部修改较顺利，从零开发多次只搭出框架。"
+        },
+        {
+          "author": "user1006",
+          "url": "https://linux.do/t/topic/3320296/1",
+          "facets": {
+            "reasoning": "limit",
+            "reliability": "limit"
+          },
+          "basis": "后端匹配问题最终需要换模型。"
+        },
+        {
+          "author": "xsmingerfan",
+          "url": "https://linux.do/t/topic/3257286/1",
+          "tier": "B",
+          "facets": {
+            "reasoning": "strength",
+            "coding": "strength"
+          },
+          "basis": "找出限制性能的锁，用户报告修改后有效。加速倍数未复现。"
+        },
+        {
+          "author": "lindaniel",
+          "url": "https://linux.do/t/topic/3201498/1",
+          "tier": "B",
+          "facets": {
+            "instructions": "strength"
+          },
+          "basis": "用户确认动效制作完成，未包含导出渲染。"
+        },
+        {
+          "author": "edoardo04ita",
+          "url": "https://www.reddit.com/r/google_antigravity/comments/1yxev0z/anyone_had_any_luck_with_gemini_and_3d_modelling/",
+          "facets": {
+            "instructions": "limit"
+          },
+          "basis": "多次车辆网格修改未达到指定效果。"
+        },
+        {
+          "author": "drountcacula",
+          "url": "https://www.reddit.com/r/GeminiAI/comments/1yc967s/gemini_neon_cooks/",
+          "tier": "B",
+          "facets": {
+            "reasoning": "strength",
+            "endurance": "strength"
+          },
+          "basis": "长篇政策比对有明确产出，分歧处由用户裁决。"
+        },
+        {
+          "author": "SourBlueDream",
+          "url": "https://www.reddit.com/r/google_antigravity/comments/1yl1m1q/neon_is_just_so_pleasant_and_competent_to_work/",
+          "facets": {
+            "instructions": "limit"
+          },
+          "basis": "用户喜欢新应用，交付范围却超出了最初的文档需求。"
+        },
+        {
+          "author": "_rick_sanchez_c_137_",
+          "url": "https://www.reddit.com/r/AntigravityGoogle/comments/1yu0scc/neon_mogs_astra_63_hard_its_not_even_a_joke/",
+          "facets": {
+            "coding": "strength",
+            "reliability": "strength"
+          },
+          "basis": "多代理共同修复语音工作流，无法归到单一执行者。"
+        }
+      ]
     },
     {
       "id": "gpt-6-3-astra",
@@ -858,6 +1470,46 @@
           "url": "https://linux.do/t/topic/3348071/3",
           "summary": "和 Opus 5.5 对照后，作者更认可 6.3 Astra 对原始需求的理解，认为它能沿着用户的思路持续推进。",
           "quote": "按照你的思路往前推进"
+        },
+        {
+          "date": "2026-12-26",
+          "author": "_rick_sanchez_c_137_",
+          "verdict": "negative",
+          "task": "语音工作流 · 接口联调",
+          "url": "https://www.reddit.com/r/AntigravityGoogle/comments/1yu0scc/neon_mogs_astra_63_hard_its_not_even_a_joke/",
+          "summary": "作者已讨论过语音活动检测等需求，但 Astra 的实现仍没接好检测逻辑，轮次判断也有问题，改用其他模型处理。"
+        },
+        {
+          "date": "2026-12-28",
+          "author": "solidsnakex37",
+          "verdict": "mixed",
+          "task": "游戏设计 · 图形问题",
+          "url": "https://www.reddit.com/r/codex/comments/1yvrv5k/what_do_you_find_astra_63_is_best_at/",
+          "summary": "用户喜欢它提出的点子，但常碰到实现跟不上描述的情况。一次图形问题花三小时没解决，后续由别的模型修好。"
+        },
+        {
+          "date": "2026-12-14",
+          "author": "Flimsy_Complaint490",
+          "verdict": "negative",
+          "task": "系统开发 · 验收遗漏",
+          "url": "https://www.reddit.com/r/codex/comments/1yksw5b/i_found_astra_63_cannot_follow_the_instructions/",
+          "summary": "作者说模型写出了整套系统，却没运行它，也没执行自己计划中的验收步骤。留下大量待排查错误后仍宣称完成。"
+        },
+        {
+          "date": "2026-12-13",
+          "author": "jc9442",
+          "verdict": "mixed",
+          "task": "空间分析 · 连续迭代",
+          "url": "https://www.reddit.com/r/codex/comments/1yk7qqx/i_spent_1b_tokens_and_95_usage_in_2_days_with/",
+          "summary": "用户认可阅读代码和搭建基础设施的效率，空间分析也有可用结果。但遇到难题，容易沿着原思路打转，长时间使用后表现下滑。"
+        },
+        {
+          "date": "2026-12-12",
+          "author": "Small_Editor_3693",
+          "verdict": "positive",
+          "task": "Unreal 与 Blender · 射击游戏",
+          "url": "https://www.reddit.com/r/codex/comments/1yiu3b4/asked_astra_63_in_persistent_mode_to_make_a/",
+          "summary": "用户对首批第三人称射击游戏的建模效果满意，发帖时仍准备让代理继续运行。只据此记录首轮体验。"
         }
       ],
       "guide": {
@@ -873,7 +1525,198 @@
           "text": "手机相册功能多次返工，用户指出图片预览和视频播放过于简单后才补齐。"
         },
         "check": "用独立复现和操作录像验收。中途追加要求后，重新核对原任务。"
-      }
+      },
+      "assessments": [
+        {
+          "author": "accx",
+          "url": "https://linux.do/t/topic/3456297/31",
+          "facets": {
+            "endurance": "limit",
+            "instructions": "limit"
+          },
+          "basis": "中途补充信息后，主线需求容易被挤掉。"
+        },
+        {
+          "author": "RandallCabbage",
+          "url": "https://www.reddit.com/r/ChatGPT/comments/1yx3v65/astra_63_constantly_breaking_rules_getting/",
+          "facets": {
+            "instructions": "limit",
+            "endurance": "limit"
+          },
+          "basis": "反复提醒仍未能长期维持项目规则。"
+        },
+        {
+          "author": "YMYMY",
+          "url": "https://linux.do/t/topic/3441587/1",
+          "facets": {
+            "reliability": "limit"
+          },
+          "basis": "同一故障多次纠正仍未修好。"
+        },
+        {
+          "author": "Tsss05",
+          "url": "https://linux.do/t/topic/3441587/6",
+          "facets": {
+            "coding": "limit",
+            "reliability": "limit"
+          },
+          "basis": "相册的预览和播放仍需返工，用户走的是中转渠道。"
+        },
+        {
+          "author": "deadline",
+          "url": "https://linux.do/t/topic/3410735/35",
+          "tier": "B",
+          "facets": {
+            "reasoning": "strength",
+            "coding": "strength"
+          },
+          "basis": "找到并发限制漏过的场景，未展示后续全量回归。"
+        },
+        {
+          "author": "feek",
+          "url": "https://linux.do/t/topic/3410735/37",
+          "facets": {
+            "reasoning": "limit"
+          },
+          "basis": "多个猜测间来回切换，未能及时收敛。"
+        },
+        {
+          "author": "paring",
+          "url": "https://linux.do/t/topic/3375249/32",
+          "tier": "B",
+          "facets": {
+            "coding": "strength",
+            "reliability": "mixed"
+          },
+          "basis": "完成既有着色器改造，复核还发现兼容性边界。"
+        },
+        {
+          "author": "kbkkb",
+          "url": "https://linux.do/t/topic/3358789/19",
+          "facets": {
+            "instructions": "limit"
+          },
+          "basis": "风格与指定参考不符，另有动画遗漏。"
+        },
+        {
+          "author": "user757",
+          "url": "https://linux.do/t/topic/3362385/18",
+          "facets": {
+            "instructions": "strength",
+            "coding": "mixed"
+          },
+          "basis": "后端主动补足细节，前端风格仍需另行指导。"
+        },
+        {
+          "author": "mrslimslim",
+          "url": "https://linux.do/t/topic/3354101/1",
+          "tier": "B",
+          "facets": {
+            "coding": "strength",
+            "instructions": "strength"
+          },
+          "basis": "从一句话到可玩的塔防原型，未覆盖完整产品周期。"
+        },
+        {
+          "author": "Zanen",
+          "url": "https://linux.do/t/topic/3347186/1",
+          "tier": "C",
+          "facets": {
+            "reasoning": "strength"
+          },
+          "basis": "对已有选题材料补充了新思路。"
+        },
+        {
+          "author": "sddpljx",
+          "url": "https://linux.do/t/topic/3347186/21",
+          "tier": "C",
+          "facets": {
+            "reasoning": "strength",
+            "instructions": "mixed"
+          },
+          "basis": "能发现疏漏，改写结果仍有表达问题。"
+        },
+        {
+          "author": "JLeeee",
+          "url": "https://linux.do/t/topic/3440026/1",
+          "tier": "B",
+          "facets": {
+            "instructions": "strength"
+          },
+          "basis": "用户借助 Blender 完成了目标视频。"
+        },
+        {
+          "author": "jaysherlock",
+          "url": "https://linux.do/t/topic/3368514/1",
+          "facets": {
+            "reliability": "limit"
+          },
+          "basis": "长时间修测后无法给出让用户信服的证据。"
+        },
+        {
+          "author": "Sausik",
+          "url": "https://linux.do/t/topic/3358789/1",
+          "facets": {
+            "instructions": "limit",
+            "reliability": "limit"
+          },
+          "basis": "结题报告漏掉功能，仍需追查记录。"
+        },
+        {
+          "author": "0all",
+          "url": "https://linux.do/t/topic/3358789/12",
+          "facets": {
+            "instructions": "limit",
+            "reliability": "limit"
+          },
+          "basis": "原有规则未阻止同类错误反复出现。"
+        },
+        {
+          "author": "mumuhaha487",
+          "url": "https://linux.do/t/topic/3348071/1",
+          "facets": {
+            "instructions": "strength",
+            "endurance": "strength"
+          },
+          "basis": "用户报告能持续围绕需求推进，缺少可复查的成果。"
+        },
+        {
+          "author": "_rick_sanchez_c_137_",
+          "url": "https://www.reddit.com/r/AntigravityGoogle/comments/1yu0scc/neon_mogs_astra_63_hard_its_not_even_a_joke/",
+          "facets": {
+            "coding": "limit",
+            "instructions": "limit"
+          },
+          "basis": "语音检测与轮次判断未按讨论结果接通。"
+        },
+        {
+          "author": "solidsnakex37",
+          "url": "https://www.reddit.com/r/codex/comments/1yvrv5k/what_do_you_find_astra_63_is_best_at/",
+          "facets": {
+            "endurance": "limit",
+            "reliability": "limit"
+          },
+          "basis": "图形任务长时间运行后仍需换模型。"
+        },
+        {
+          "author": "Flimsy_Complaint490",
+          "url": "https://www.reddit.com/r/codex/comments/1yksw5b/i_found_astra_63_cannot_follow_the_instructions/",
+          "facets": {
+            "instructions": "limit",
+            "reliability": "limit"
+          },
+          "basis": "未按自定验收条件运行系统却宣称完成。"
+        },
+        {
+          "author": "jc9442",
+          "url": "https://www.reddit.com/r/codex/comments/1yk7qqx/i_spent_1b_tokens_and_95_usage_in_2_days_with/",
+          "facets": {
+            "reasoning": "mixed",
+            "endurance": "limit"
+          },
+          "basis": "常规分析可用，难题上会反复沿用原思路。"
+        }
+      ]
     },
     {
       "id": "deepseek-v4-1-flash-1214",
@@ -1095,6 +1938,38 @@
           "task": "个人项目",
           "url": "https://linux.do/t/topic/3360963/5",
           "summary": "花了几元试跑个人项目，除了变快，暂时没感到其他明显变化。"
+        },
+        {
+          "date": "2026-12-17",
+          "author": "Electronic_Wave5135",
+          "verdict": "negative",
+          "task": "约十万上下文 · 对话创作",
+          "url": "https://www.reddit.com/r/SillyTavernAI/comments/1ymxf0p/deepseek_1214_creative_writing_stupid_dialogs/",
+          "summary": "作者让角色讨论一场游戏的规则和输赢条件，反复解释仍得不到合理对话。相比 1017，重复台词有所减少。"
+        },
+        {
+          "date": "2026-12-27",
+          "author": "TheQAGuyNZ",
+          "verdict": "positive",
+          "task": "OpenCode Go · 仓库优化",
+          "url": "https://www.reddit.com/r/opencode/comments/1yv44l1/maxed_out_my_weekly_usage_in_go_10_using_deepseek/",
+          "summary": "在 High 档用了一周，作者对资料调研、分析和项目优化的效果很满意，也认可套餐性价比。没有给出优化前后的验证数据。"
+        },
+        {
+          "date": "2026-12-28",
+          "author": "ConsiderationNo9952",
+          "verdict": "positive",
+          "task": "项目规则 · 技能执行",
+          "url": "https://www.reddit.com/r/opencode/comments/1yv44l1/maxed_out_my_weekly_usage_in_go_10_using_deepseek/",
+          "summary": "这位用户在使用 1214 时，觉得遵守项目指令文件和技能要求的表现略有进步。没有说明对照版本或具体改动。"
+        },
+        {
+          "date": "2026-12-16",
+          "author": "Psychological_Cry920",
+          "verdict": "negative",
+          "task": "自托管 · 日常任务循环",
+          "url": "https://www.reddit.com/r/LocalLLaMA/comments/1ym3hhc/anyone_noticed_deepseekv41flash1214_loop_way_more/",
+          "summary": "作者表示在日常小任务中比上个版本更容易陷入长循环，跟帖说明使用朋友的量化部署，尚未排除推理配置影响。"
         }
       ],
       "weights": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
@@ -1111,7 +1986,150 @@
           "text": "有用户称批量替换后报错从 119 个升至近万，修到约五千个时功能仍未恢复。"
         },
         "check": "先复现，再小批修改。保留回归用例，按实际行为验收。"
-      }
+      },
+      "assessments": [
+        {
+          "author": "Xenes",
+          "url": "https://linux.do/t/topic/3441528/87",
+          "tier": "C",
+          "facets": {
+            "coding": "strength",
+            "reliability": "limit"
+          },
+          "basis": "最终修复了故障，但期间带出新问题。"
+        },
+        {
+          "author": "kevin210",
+          "url": "https://linux.do/t/topic/3441528/118",
+          "tier": "C",
+          "facets": {
+            "reasoning": "strength",
+            "reliability": "strength"
+          },
+          "basis": "找到他人交付中的真实问题，后续整段开发未列验收结果。"
+        },
+        {
+          "author": "troubleman",
+          "url": "https://linux.do/t/topic/3441528/160",
+          "facets": {
+            "endurance": "strength",
+            "reliability": "strength"
+          },
+          "basis": "用户在大型项目中报告持续性好、返工少。"
+        },
+        {
+          "author": "itorash",
+          "url": "https://linux.do/t/topic/3441528/161",
+          "facets": {
+            "reliability": "limit"
+          },
+          "basis": "作者通常无法直接接受首轮结果。"
+        },
+        {
+          "author": "spideyy_nerd",
+          "url": "https://www.reddit.com/r/opencode/comments/1yn8la0/deepseek_on_an_infinite_loop/",
+          "facets": {
+            "endurance": "limit"
+          },
+          "basis": "报告多次长时间循环，未排除服务因素。"
+        },
+        {
+          "author": "morikomorizz",
+          "url": "https://www.reddit.com/r/DeepSeek/comments/1ym1891/somehow_deepseek_is_too_lazy_and_broke_things/",
+          "facets": {
+            "coding": "limit",
+            "reliability": "limit"
+          },
+          "basis": "批量修改后错误数激增。"
+        },
+        {
+          "author": "jackliu100",
+          "url": "https://linux.do/t/topic/3363540/1",
+          "tier": "B",
+          "facets": {
+            "reasoning": "strength",
+            "coding": "strength",
+            "reliability": "strength"
+          },
+          "basis": "跨端定位显示异常并给出最小修复方案，作者称团队复核过。"
+        },
+        {
+          "author": "San_Shu",
+          "url": "https://linux.do/t/topic/3362370/7",
+          "tier": "B",
+          "facets": {
+            "instructions": "strength"
+          },
+          "basis": "用户认可完成的模型，低思考档仍有细节局限。"
+        },
+        {
+          "author": "approachai",
+          "url": "https://linux.do/t/topic/3361399/1",
+          "tier": "C",
+          "facets": {
+            "reasoning": "strength"
+          },
+          "basis": "找到故障根因，缺少后续修复细节。"
+        },
+        {
+          "author": "user757",
+          "url": "https://linux.do/t/topic/3362385/18",
+          "facets": {
+            "instructions": "limit"
+          },
+          "basis": "元件标注遮挡，布局需要用户纠正。"
+        },
+        {
+          "author": "palmer67",
+          "url": "https://linux.do/t/topic/3441528/18",
+          "facets": {
+            "instructions": "limit"
+          },
+          "basis": "小改动扩展到请求之外。"
+        },
+        {
+          "author": "logic443355",
+          "url": "https://linux.do/t/topic/3428394/1",
+          "facets": {
+            "reasoning": "strength"
+          },
+          "basis": "查找厂家文件核对针脚，用户不满意耗时。"
+        },
+        {
+          "author": "Kar_tolina",
+          "url": "https://www.reddit.com/r/opencode/comments/1ytfilb/kimi_k32_flash_vs_hy41_flash_vs_deepseek_v41/",
+          "tier": "B",
+          "facets": {
+            "coding": "strength"
+          },
+          "basis": "仪表盘增加了导出功能，耗时另计。"
+        },
+        {
+          "author": "dmsun_lnxd0",
+          "url": "https://linux.do/t/topic/3364395/1",
+          "facets": {
+            "instructions": "limit"
+          },
+          "basis": "在后端任务中有跳过步骤的反馈。"
+        },
+        {
+          "author": "Electronic_Wave5135",
+          "url": "https://www.reddit.com/r/SillyTavernAI/comments/1ymxf0p/deepseek_1214_creative_writing_stupid_dialogs/",
+          "facets": {
+            "reasoning": "limit",
+            "instructions": "limit"
+          },
+          "basis": "多轮说明后仍没有写清角色之间的输赢规则。"
+        },
+        {
+          "author": "Psychological_Cry920",
+          "url": "https://www.reddit.com/r/LocalLLaMA/comments/1ym3hhc/anyone_noticed_deepseekv41flash1214_loop_way_more/",
+          "facets": {
+            "endurance": "limit"
+          },
+          "basis": "自托管量化环境里日常小任务也出现长循环。"
+        }
+      ]
     },
     {
       "id": "glm-5-4",

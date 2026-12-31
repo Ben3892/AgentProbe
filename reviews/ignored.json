@@ -1,1 +1,86 @@
-[]
+{
+  "7cdabc1ca2ec994ccede1975": {
+    "candidate_id": "7cdabc1ca2ec994ccede1975",
+    "source": "Hacker News",
+    "snapshot_sha256": "9c2c24d314b4f43b86e8d83fdec6cee18cdfef8c4fcabace5cace5a27d6cdb4f",
+    "snapshot_day": "2026-12-31",
+    "reviewed_at": "2026-12-31T08:19:16Z",
+    "fingerprint": "306cb3150e0d1566b0624237",
+    "check": "matched",
+    "method": "ignore",
+    "decision": "ignore",
+    "decision_sha256": "b2c7d7f453b05dde2eedd82bc03da8dc2901c630de5813401a707af3ee3e8089"
+  },
+  "b8e3931c75d5cc3ab7771714": {
+    "candidate_id": "b8e3931c75d5cc3ab7771714",
+    "source": "Hacker News",
+    "snapshot_sha256": "9c2c24d314b4f43b86e8d83fdec6cee18cdfef8c4fcabace5cace5a27d6cdb4f",
+    "snapshot_day": "2026-12-31",
+    "reviewed_at": "2026-12-31T08:19:16Z",
+    "fingerprint": "f571228b7500aa3c59ce2671",
+    "check": "unchecked",
+    "method": "ignore",
+    "decision": "ignore",
+    "decision_sha256": "c86dd41ad7baf3d859fcbeee50c3f59515a1f8939db63091dfd130870595789b"
+  },
+  "e2c2cdda4e19174f3e99fde7": {
+    "candidate_id": "e2c2cdda4e19174f3e99fde7",
+    "source": "Hacker News",
+    "snapshot_sha256": "9c2c24d314b4f43b86e8d83fdec6cee18cdfef8c4fcabace5cace5a27d6cdb4f",
+    "snapshot_day": "2026-12-31",
+    "reviewed_at": "2026-12-31T08:19:16Z",
+    "fingerprint": "3f6e3db1b071758f7f31cc0c",
+    "check": "unchecked",
+    "method": "ignore",
+    "decision": "ignore",
+    "decision_sha256": "22bf8f94fd5153bcecb60e5118cbebe4c2f8c865abca16d496a0f69e7449fe5c"
+  },
+  "91e47eef35d8b4f6722fdc44": {
+    "candidate_id": "91e47eef35d8b4f6722fdc44",
+    "source": "Hacker News",
+    "snapshot_sha256": "9c2c24d314b4f43b86e8d83fdec6cee18cdfef8c4fcabace5cace5a27d6cdb4f",
+    "snapshot_day": "2026-12-31",
+    "reviewed_at": "2026-12-31T08:19:16Z",
+    "fingerprint": "37fad2b84c77601a417ca087",
+    "check": "unchecked",
+    "method": "ignore",
+    "decision": "ignore",
+    "decision_sha256": "a40f8e77fd427245462f4ed5b6274ecb244af7c32edde5484176dae74cd73c91"
+  },
+  "e398701ee8689ee997cebb4c": {
+    "candidate_id": "e398701ee8689ee997cebb4c",
+    "source": "Hacker News",
+    "snapshot_sha256": "9c2c24d314b4f43b86e8d83fdec6cee18cdfef8c4fcabace5cace5a27d6cdb4f",
+    "snapshot_day": "2026-12-31",
+    "reviewed_at": "2026-12-31T08:19:16Z",
+    "fingerprint": "051d52a35fb743b23f3127cc",
+    "check": "unchecked",
+    "method": "ignore",
+    "decision": "ignore",
+    "decision_sha256": "20193fb02aed9c80028251d1d23af4095623e31ae32a113896945bf0a49f2809"
+  },
+  "74888764508497904008e5cf": {
+    "candidate_id": "74888764508497904008e5cf",
+    "source": "Hacker News",
+    "snapshot_sha256": "9c2c24d314b4f43b86e8d83fdec6cee18cdfef8c4fcabace5cace5a27d6cdb4f",
+    "snapshot_day": "2026-12-31",
+    "reviewed_at": "2026-12-31T08:19:17Z",
+    "fingerprint": "e8ce1f103d3edc4f54602107",
+    "check": "unchecked",
+    "method": "ignore",
+    "decision": "ignore",
+    "decision_sha256": "5784c0091aeeb6e59c6734a3466b69a30c5f2d5c2c26cd444e08204b645fffa4"
+  },
+  "921e833386f00fcca974545a": {
+    "candidate_id": "921e833386f00fcca974545a",
+    "source": "Hacker News",
+    "snapshot_sha256": "9c2c24d314b4f43b86e8d83fdec6cee18cdfef8c4fcabace5cace5a27d6cdb4f",
+    "snapshot_day": "2026-12-31",
+    "reviewed_at": "2026-12-31T08:19:17Z",
+    "fingerprint": "bda022055c74aac8548303ea",
+    "check": "unchecked",
+    "method": "ignore",
+    "decision": "ignore",
+    "decision_sha256": "2926d290959723a8140d1d3510b6ec69cd163946bb7ba350d2035ce570c61b9a"
+  }
+}

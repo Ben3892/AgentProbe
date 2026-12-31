@@ -102,8 +102,10 @@ def candidate(post, patterns):
         return None
     flags = classify(body)
     source = post["source"]
+    # Comparisons with versions outside the watchlist can invert the target sentiment.
+    other = re.search(r"\b(?:opus[ .-]*5\.6|fable|sonnet|carbon|hydrogen|glimmer|muse.ember)\b", body, re.I)
     # A parent name or a multi-model post is insufficient for single-model polarity.
-    if not explicit or len(models) != 1 or len(set(inherited) - set(models)):
+    if other or not explicit or len(models) != 1 or len(set(inherited) - set(models)):
         lane = "attribution"
     elif flags["service"]:
         lane = "service"

@@ -21,6 +21,64 @@ def catalog(*rows):
 
 
 class Reviews(unittest.TestCase):
+    def annotated(self, *tiers, verdict="mixed"):
+        data = catalog(*(entry(url=f"https://linux.do/t/topic/{i+1}/1", author=f"user{i}",
+                               verdict=verdict) for i in range(len(tiers))))
+        m = data["models"][0]
+        m["assessments"] = [
+            dict(url=r["url"], author=r["author"], basis="Concrete outcome", tier=t,
+                 facets={"reliability": "limit" if t == "D" else "strength"},
+                 **({"validation": "External acceptance"} if t in ("S", "A") else {}))
+            for r, t in zip(m["reviews"], tiers)]
+        return data
+
+    def test_ability_independent_of_popularity(self):
+        for tiers, expected in [((), None), (("S",), None), (("S", "S"), "S"),
+                                (("S", "A", "B"), "A"), (("A", "B"), "B"), (("B", "C"), "C"),
+                                (("D", "D"), "D"), (("C", "D", "D"), None)]:
+            data = self.annotated(*tiers)
+            result = prepare(data)["models"][0]
+            self.assertEqual(result["ability"]["level"], expected)
+            self.assertEqual(result["all"]["n"], 0)
+            self.assertEqual(len(result["ability"]["facets"]), 5)
+            self.assertFalse(any("case" in r for r in data["models"][0]["reviews"]))
+        data = self.annotated(*(["B"] * 30), verdict="negative")
+        model = prepare(data)["models"][0]
+        self.assertEqual((model["all"]["rate"], model["ability"]["level"]), (0, "B"))
+        del data["models"][0]["assessments"]
+        self.assertIsNone(prepare(data)["models"][0]["ability"]["level"])
+
+    def test_ability_requires_distinct_topics_and_authors(self):
+        for urls in [("https://linux.do/t/topic/11/1", "https://linux.do/t/topic/11/2"),
+                     ("https://www.reddit.com/r/a/comments/abc/title/",
+                      "https://www.reddit.com/r/a/comments/abc/title/xyz/")]:
+            data = self.annotated("B", "B")
+            for key in ("reviews", "assessments"):
+                for r, link in zip(data["models"][0][key], urls):
+                    r["url"] = link
+            self.assertIsNone(prepare(data)["models"][0]["ability"]["level"])
+        for key in ("reviews", "assessments"):
+            data["models"][0][key][1].update(author="User0", url="https://linux.do/t/topic/12/1")
+        self.assertIsNone(prepare(data)["models"][0]["ability"]["level"])
+
+    def test_ability_rejects_unsupported_claims(self):
+        for change in [dict(author="someone"), dict(url="https://linux.do/t/topic/999/1"),
+                       dict(tier="A"), dict(tier="S"), dict(tier="D"), dict(tier="SS"),
+                       dict(facets={"coding": "limit"}), dict(facets={"invented": "strength"}),
+                       dict(facets={"coding": "great"}), dict(basis=" "), dict(facets={})]:
+            data = self.annotated("B")
+            data["models"][0]["assessments"][0].update(change)
+            with self.assertRaises(ValueError):
+                prepare(data)
+        with self.assertRaises(ValueError):
+            prepare(catalog(entry(case={"tier": "S"})))
+        with self.assertRaises(ValueError):
+            prepare(self.annotated("B", verdict="unverified"))
+        data = self.annotated("B")
+        data["models"][0]["assessments"] *= 2
+        with self.assertRaises(ValueError):
+            prepare(data)
+
     def test_thresholds(self):
         for n, yes, label in [
             (0, 0, "评价不足"), (6, 4, "评价不足"), (29, 29, "评价不足"),

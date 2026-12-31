@@ -1,5 +1,6 @@
 """Bounded, read-only connectors for public posts. No user-provided URLs are fetched."""
 from datetime import datetime, timezone
+from itertools import zip_longest
 import json
 import re
 import time
@@ -51,16 +52,28 @@ def github_post(raw, url, title):
                 author=user.get("login"), bot=user.get("type", user.get("__typename")) == "Bot")
 
 
+def search_terms(watch, *, normalized=False):
+    """Keep canonical queries first. Search each alias once per source."""
+    seen = set()
+    for group in zip_longest(*watch["models"].values()):
+        for alias in group:
+            if alias:
+                term = alias.replace("-", " ") if normalized else alias
+                if term.casefold() not in seen:
+                    seen.add(term.casefold())
+                    yield term
+
+
 def issues(watch, since, stats, token, fetch=request, pause=time.sleep):
     repos = {r.lower(): r for r in watch["repositories"]}
     seen = set()
     api = "https://api.github.com"
     # Keep issue searches below GitHub's per-minute search budget.
-    for i, aliases in enumerate(watch["models"].values()):
+    for i, term in enumerate(search_terms(watch)):
         if i:
             pause(2.1 if token else 6.1)
         q = " ".join(f"repo:{repo}" for repo in repos.values())
-        query = f'"{aliases[0]}" in:title,body,comments is:issue is:public updated:>={since} {q}'
+        query = f'"{term}" in:title,body,comments is:issue is:public updated:>={since} {q}'
         result = fetch(api + "/search/issues", dict(q=query, sort="updated", order="desc",
                                                     per_page=8), token)
         stats["queries"] += 1
@@ -139,7 +152,7 @@ def hn(watch, since, stats, patterns, fetch=request):
     base = "https://hn.algolia.com/api/v1/"
     timestamp = int(datetime.fromisoformat(since).replace(tzinfo=timezone.utc).timestamp())
     seen = set()
-    expanded = 0
+    expanded = set()
 
     def post(item, title):
         key = number(item.get("objectID") or item["id"])
@@ -150,8 +163,8 @@ def hn(watch, since, stats, patterns, fetch=request):
                    author=item["author"], day=item["created_at"][:10], context=title,
                    body=item.get("comment_text") or item.get("story_text") or item.get("text"))
 
-    for aliases in watch["models"].values():
-        params = dict(query=aliases[0].replace("-", " "), tags="(story,comment)",
+    for term in search_terms(watch, normalized=True):
+        params = dict(query=term, tags="(story,comment)",
                       numericFilters=f"created_at_i>={timestamp}", hitsPerPage=80)
         result = fetch(base + "search_by_date", params)
         stats["queries"] += 1
@@ -162,11 +175,14 @@ def hn(watch, since, stats, patterns, fetch=request):
             yield from post(hit, title)
             if "story" not in hit.get("_tags", []) or not mentions(plain(title), patterns):
                 continue
-            if expanded >= 12:
+            story = number(hit["objectID"])
+            if story in expanded:
+                continue
+            if len(expanded) >= 12:
                 stats["capped"] += 1
                 continue
-            expanded += 1
-            pending = list(fetch(base + "items/" + number(hit["objectID"]))["children"])
+            expanded.add(story)
+            pending = list(fetch(base + "items/" + story)["children"])
             while pending:
                 child = pending.pop()
                 yield from post(child, title)

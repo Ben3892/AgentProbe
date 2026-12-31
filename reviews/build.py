@@ -5,7 +5,7 @@ from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
 
-from . import audit
+from . import ability, audit
 from .intake import digest
 
 SITE = "https://ben3892.github.io/agentprobe/reviews/"
@@ -14,7 +14,7 @@ MIN_VOTES = 30
 RULES = (
     "每个平台的同一账号对同一版本只收一条，合并追评。好评率为好评数除以好评与差评之和，"
     "百分比向下取整。有褒有贬、版本待核的记录只展示。近 7 天含快照当天，按原帖日期统计。"
-    f"少于 {MIN_VOTES} 条明确好评或差评时只展示条数，暂不定级。30 至 99 条为初步评价。"
+    f"少于 {MIN_VOTES} 条明确好评或差评时只展示条数，口碑暂不定级。30 至 99 条为初步评价。"
     "好评率 80% 起为好评，70% 起为多半好评，40% 起为褒贬不一，20% 起为多半差评，其余为差评。"
     "至少 100 条且达到 80% 或低于 20% 时分别为特别好评、特别差评。"
     "至少 500 条且达到 95% 或低于 5% 时分别为好评如潮、差评如潮。"
@@ -114,8 +114,8 @@ def prepare(data, ignored=()):
         names.add(model["name"].casefold())
         rows, accounts, floors = [], set(), set()
         for row in model["reviews"]:
-            if not isinstance(row, dict):
-                raise ValueError("Invalid catalog review")
+            if not isinstance(row, dict) or "case" in row:
+                raise ValueError("Invalid catalog review or precomputed case")
             require_text(row, ("date", "author", "verdict", "task", "url", "summary"))
             day = date.fromisoformat(row["date"])
             if day > snapshot or day.isoformat() != row["date"] or row["verdict"] not in LABELS:
@@ -141,13 +141,16 @@ def prepare(data, ignored=()):
             rows.append(dict(row, platform=platform, recent=row["date"] >= start))
         if "guide" in model:
             validate_guide(model["guide"], rows)
+        profile = ability.assess(model.get("assessments", []), rows)
+        public = {k: v for k, v in model.items() if k != "assessments"}
         rows.sort(key=lambda r: r["date"], reverse=True)
-        models.append(dict(model, reviews=rows, all=summarize(rows),
+        models.append(dict(public, reviews=rows, ability=profile, all=summarize(rows),
                            recent=summarize(r for r in rows if r["recent"])))
     if not models:
         raise ValueError("No models in catalog")
     return dict(models=models, as_of=snapshot.isoformat(), start=start, labels=LABELS,
-                rules=RULES, note=NOTE, guideNote=GUIDE_NOTE, minVotes=MIN_VOTES)
+                facets=ability.FACETS, signals=ability.SIGNALS, levels=ability.LEVELS,
+                method=ability.METHOD, goal=ability.GOAL, rules=RULES, note=NOTE, guideNote=GUIDE_NOTE, minVotes=MIN_VOTES)
 
 
 def md(text):
@@ -155,15 +158,15 @@ def md(text):
 
 
 def summary_table(data):
-    lines = ["| 模型 | 记录 | 好评 / 差评 | 有褒有贬 | 版本待核 | 评级 | 官方权重 |",
-             "|---|---:|---:|---:|---:|---|---|"]
+    lines = ["| 模型 | 记录 | 好评 / 差评 | 有褒有贬 | 版本待核 | 口碑 | 能力初评 | 官方权重 |",
+             "|---|---:|---:|---:|---:|---|---|---|"]
     for model in data["models"]:
         stats = model["all"]
         rating = "暂不定级" if stats["rate"] is None else f"{stats['label']} {stats['rate']}%"
         weights = f"[模型卡](https://huggingface.co/{model['weights']})" if "weights" in model else "—"
         lines.append(f"| [{md(model['name'])}]({SITE}#{model['id']}) | {len(model['reviews'])} "
                      f"| {stats['positive']} / {stats['negative']} "
-                     f"| {stats['mixed']} | {stats['unverified']} | {rating} | {weights} |")
+                     f"| {stats['mixed']} | {stats['unverified']} | {rating} | {model['ability']['level'] or '待补证据'} | {weights} |")
     return "\n".join(lines)
 
 
@@ -171,23 +174,39 @@ def guide_table(data):
     focus = [m for m in data["models"] if "guide" in m]
     if not focus:
         return ""
-    lines = ["### 按任务选模型", "", "每行链接到同一版本的两条社区反馈。案例说明适用场景，不能推算成功率。", "",
-             "| 版本 | 适合先试 | 有人做到了什么 | 哪一步可能卡住 |",
-             "|---|---|---|---|"]
+    lines = ["### 按任务选模型", "", "每行展示一组用户报告的成果与局限。能力由 AI 按任务标注，未做统一环境复现。点击版本可筛选定级依据和五维表现。", "",
+             "| 版本 | 能力初评 | 适合先试 | 有人做到了什么 | 哪一步可能卡住 |",
+             "|---|---|---|---|---|"]
     for model in focus:
         guide = model["guide"]
         good, bad = guide["success"], guide["limit"]
-        lines.append(f"| [{md(model['name'])}]({SITE}#{model['id']}) | {md(guide['role'])} "
+        lines.append(f"| [{md(model['name'])}]({SITE}#{model['id']}) | {model['ability']['level'] or '待补证据'} | {md(guide['role'])} "
                      f"| [{md(good['text'])}]({good['url']}) | [{md(bad['text'])}]({bad['url']}) |")
+    lines.extend(["", ability.METHOD, "", "　".join(f"**{k}** {v}" for k, v in ability.LEVELS.items())])
+    return "\n".join(lines) + "\n\n"
+
+
+def dimension_table(data):
+    lines = ["### 五维任务证据", "", "依次为做到了 / 有得有失 / 遇到问题的案例数，— 表示未收录。"
+             "点版本查看分项原帖。目标为每版 50–100 条明确评价，能力证据另外标注。", "",
+             "| 版本 | " + " | ".join(ability.FACETS.values()) + " | 明确评价 |",
+             "|---|" + "---:|" * (len(ability.FACETS) + 1)]
+    for m in data["models"]:
+        if not m["ability"]["count"]:
+            continue
+        cells = [" / ".join(map(str, counts.values())) if any(counts.values()) else "—"
+                 for counts in m["ability"]["facets"].values()]
+        lines.append(f"| [{md(m['name'])}]({SITE}#{m['id']}) | " + " | ".join(cells)
+                     + f" | {m['all']['n']} / {ability.GOAL} |")
     return "\n".join(lines) + "\n\n"
 
 
 def markdown(data):
-    blocks = ["# 模型口碑 · 社区评论", f"[交互筛选]({SITE}) · [原始数据](catalog.json) · "
+    blocks = ["# 模型能力与口碑 · 社区评论", f"[交互筛选]({SITE}) · [原始数据](catalog.json) · "
               f"[返回 AgentProbe](../README.md) · 快照 {data['as_of']}",
               "[每日采集与审核](collection.md) · [候选池](https://github.com/Ben3892/AgentProbe/tree/review-inbox) · [运行记录](https://github.com/Ben3892/AgentProbe/actions/workflows/community-reviews.yml)",
-              NOTE, f"少于 {MIN_VOTES} 条明确好评或差评的版本暂不定级。",
-              guide_table(data) + "### 各版本口碑\n\n" + summary_table(data), "## 怎么读这些评价", RULES,
+              NOTE, f"少于 {MIN_VOTES} 条明确好评或差评的版本暂不定口碑等级。",
+              guide_table(data) + dimension_table(data) + "### 各版本口碑\n\n" + summary_table(data), "## 怎么读这些评价", RULES,
               "这是 AgentProbe 的小样本分级。帖子标题和正文用于识别版本，未独立核验后端路由。"
               "论坛点赞、跑分和本站脚本回放不计入。引号内保留原文，其他内容是中文转述。"
               "链接指向原帖、楼层或 Reddit 讨论串，可按账号查找回复。",
@@ -210,11 +229,17 @@ def markdown(data):
             if "quote" in row:
                 blocks.append(f"> 「{md(row['quote'])}」")
             blocks.append(md(row["summary"]))
+            if "case" in row:
+                case = row["case"]
+                marks = " · ".join(ability.FACETS[k] + " " + ability.SIGNALS[v] for k, v in case["facets"].items())
+                level = "单例 " + case["tier"] if case.get("tier") else "观察"
+                blocks.append(f"*{level} · {marks}*　{md(case['basis'])}" + md(case.get("validation", "")))
     blocks.extend(["## 更新方法", "编辑 [catalog.json](catalog.json) 的快照日期、模型简介和评论。"
                    "如有可核验的官方权重，可在模型的 `weights` 字段填入 Hugging Face 的 `组织名/仓库名`。"
                    "每条都应有作者、发帖日期、任务、原帖链接、转述和倾向，可选一小段原文。"
                    "以具体使用经历为主，保留反例和后续更正。正负倾向用 `positive`、`negative`，"
                    "难以归类用 `mixed`，版本不确定用 `unverified`。",
+                   "能力案例按[五维证据说明](collection.md#五维证据与口碑)关联已有评论，不能直接填写总等级。",
                    "在仓库根目录运行 `python3 build.py` 更新两个 README 和 [独立网页](../web/reviews.html)，"
                    "再运行 `python3 -m unittest`。发布时将该 HTML 同步至个人站的 `agentprobe/reviews/index.html`。"])
     return "\n\n".join(blocks) + "\n"
@@ -234,10 +259,10 @@ def build(root: Path):
     count = sum(len(m["reviews"]) for m in data["models"])
     intro = (f"\n快照 {data['as_of']} · {len(data['models'])} 个版本 · {count} 条记录 · "
              f"[浏览评论与原帖](reviews/) · [在线筛选]({SITE}) · [离线页面](web/reviews.html)\n\n"
-             f"{NOTE}少于 {MIN_VOTES} 条明确好评或差评的版本暂不定级。\n\n")
+             f"{NOTE}少于 {MIN_VOTES} 条明确好评或差评的版本暂不定口碑等级。\n\n")
     overview = guide_table(data)
     if overview:
-        intro += overview + "### 各版本口碑\n\n"
+        intro += overview + dimension_table(data) + "### 各版本口碑\n\n"
     updated = readme.partition(START)[0] + START + intro + summary_table(data) + "\n" + END + readme.partition(END)[2]
     (root / "web/reviews.html").write_text(template.replace("__CATALOG__", payload), encoding="utf8")
     (folder / "README.md").write_text(markdown(data), encoding="utf8")

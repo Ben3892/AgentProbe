@@ -6,7 +6,9 @@
     "google-gemini/gemini-cli",
     "ggml-org/llama.cpp",
     "QwenLM/qwen-code",
-    "MoonshotAI/kimi-cli"
+    "MoonshotAI/kimi-cli",
+    "Aider-AI/aider",
+    "cline/cline"
   ],
   "discussion_repositories": [
     "openai/codex",
@@ -20,10 +22,15 @@
     "kimi-k3-2-flash": [
       "Kimi K3.2 Flash",
       "K3.2 Flash",
-      "K3.2F"
+      "K3.2F",
+      "Kimi K3.2-Flash",
+      "Kimi 3.2 Flash"
     ],
     "qwen4-35b-a3b": [
-      "Qwen4-35B-A3B"
+      "Qwen4-35B-A3B",
+      "Qwen4 35B A3B",
+      "Qwen 4 35B A3B",
+      "Qwen4 35BA3B"
     ],
     "claude-opus-5-5": [
       "Opus 5.5",
@@ -31,18 +38,24 @@
     ],
     "gemini-4-neon": [
       "Gemini 4 Neon",
-      "Gemini Neon"
+      "Gemini Neon",
+      "Gemini 4.0 Neon"
     ],
     "gpt-6-3-astra": [
       "gpt-6.3-astra",
       "6.3 Astra",
-      "Astra 6.3"
+      "Astra 6.3",
+      "GPT6.3 Astra",
+      "ChatGPT 6.3 Astra"
     ],
     "deepseek-v4-1-flash-1214": [
       "DeepSeek-V4.1-Flash-1214",
       "DS 1214",
       "DeepSeek 1214",
-      "V4.1 Flash 1214"
+      "V4.1 Flash 1214",
+      "DeepSeek 4.1 Flash 1214",
+      "DS 4.1 F 1214",
+      "DeepSeek V4.1 1214"
     ],
     "glm-5-4": [
       "GLM-5.4"

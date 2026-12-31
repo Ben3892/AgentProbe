@@ -39,6 +39,28 @@ class Collection(unittest.TestCase):
                      "GPT 6.2", "Grok 4.80", "GLM-5.4-Flash", "MiniMax M4 Preview"):
             self.assertEqual(mentions(text, PATTERNS), [])
 
+    def test_alias_queries_and_comparisons(self):
+        for name in ("DS 4.1 F 1214", "Qwen 4 35B A3B", "Gemini 4.0 Neon", "GPT6.3 Astra", "Kimi 3.2 Flash"):
+            self.assertIn(name, list(sources.search_terms(WATCH, normalized=True)))
+        for name in ("Gemini 4", "Qwen4", "Kimi 3.2", "DS 4.1 F 1017", "Astra 6.30"):
+            self.assertEqual(mentions(name, PATTERNS), [])
+        comparison = post(body="I tried Opus 5.6 on coding, it failed. Astra 6.3 solved it.")
+        self.assertEqual(candidate(comparison, PATTERNS)["lane"], "attribution")
+
+    def test_alias_revision_backfills_once_and_retries(self):
+        def feed(since, stats):
+            return []
+        def broken(since, stats):
+            raise TimeoutError()
+        def get(previous, f):
+            return collect(DAY, previous, WATCH, CATALOG, (), {"Hacker News": f})
+        state = get(dict(schema=1, cursors={"Hacker News": DAY.isoformat()}), broken)
+        state = get(state, feed)
+        self.assertEqual(state["sources"]["Hacker News"]["since"], "2026-11-29")
+        state = get(state, feed)
+        self.assertEqual(state["sources"]["Hacker News"]["since"], "2026-12-26")
+        self.assertIn("Reddit 回复", report(state, CATALOG, "")[0])
+
     def test_boundaries(self):
         for change in [dict(bot=True), dict(author="x[bot]"), dict(author=""),
                        dict(body="> Kimi K3.2 Flash is great\nNothing to add"),
@@ -122,6 +144,25 @@ class Connectors(unittest.TestCase):
         self.stats = dict(queries=0, capped=0, errors=[])
         self.watch = dict(WATCH, models={"glm-5-4": ["GLM-5.4"]},
                           discussion_repositories=["openai/codex"], v2ex_nodes=["openai"])
+
+    def test_alias_recall_deduplicates_expansions(self):
+        watch = dict(self.watch, models={"glm-5-4": ["GLM-5.4", "GLM 5.4", "GLM5.4"]})
+        queries, expansions = [], []
+        def fetch(url, params=None):
+            if params:
+                queries.append(params["query"])
+                return dict(nbHits=1, hits=[dict(author="one", created_at="2026-12-26", objectID="10",
+                                                title="GLM-5.4", _tags=["story"])])
+            expansions.append(url)
+            return dict(children=[])
+        results = list(sources.hn(watch, "2026-12-01", self.stats, PATTERNS, fetch))
+        self.assertEqual((queries, len(results), len(expansions)), (["GLM 5.4", "GLM5.4"], 1, 1))
+        queries.clear()
+        def github(url, params, token):
+            queries.append(params["q"].split('"')[1])
+            return dict(items=[], total_count=0)
+        list(sources.issues(watch, "2026-12-01", self.stats, None, github, lambda _: None))
+        self.assertEqual(queries, watch["models"]["glm-5-4"])
 
     def test_hn_nested_replies(self):
         def fetch(url, params=None):

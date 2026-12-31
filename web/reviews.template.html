@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>模型口碑 · AgentProbe</title>
+<title>模型能力与口碑 · AgentProbe</title>
 <style>
 :root{--bg:#101923;--line:#2a4051;--ink:#edf5fa;--muted:#a4bacb;--blue:#74caff;--warm:#ff9879;--gold:#ebc382;--panel:#182939;--soft:#233b4e}
 *{box-sizing:border-box}
@@ -142,6 +142,34 @@ blockquote{font-size:16px}.top a{font-size:13px}.brand{font-size:17px}
 .evidence a{padding:11px 13px}.level{font-size:16px}
 .guide{margin-top:13px}
 }
+#profile{margin:18px 0 13px;position:relative}
+.dual{display:grid;grid-template-columns:1.28fr 1fr;border-block:1px solid #4c6a7e;padding:14px 0;gap:18px}
+.dual>div{min-width:0}.dual>div+div{border-left:1px solid #496679;padding-left:18px}
+.dual small,.dual b{display:block}.dual small{color:#c5d8e5}
+.dual b{font-size:19px;line-height:1.4;margin:3px 0}
+.dual .abilityLabel{color:#9ce5d2}.dual .abilityLabel strong{font-size:26px;line-height:1}
+.dual button{background:none;padding:0;font-size:13px;color:#a5e8d6;border:0;text-decoration:underline;text-underline-offset:3px}
+.dual button:hover{color:white}.dual button[aria-pressed=true]{font-weight:700}
+#dimensions{margin:15px 0 0;position:relative}
+#dimensions .row{font-size:14px;flex-wrap:wrap;gap:3px}
+.axes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:7px}
+.axes button{padding:8px 3px;border-color:#406078;font-size:14px;line-height:1.4}
+.axes button[aria-pressed=true]{border-color:#96e3d0;background:#224a54}
+.axes button:disabled{cursor:default;color:var(--muted)}
+.axes .signs{display:block;font-size:13px;color:#7c9daf;margin-top:4px}
+.signs b{font-weight:600}
+#method summary{padding-block:7px}#method p b{color:#9ee3d0;margin-right:8px}
+#caseFilter{display:block;padding:6px 12px;color:#9ee3d0;margin:10px 0 0;border-color:#4b8279}
+#caseFilter[hidden],#dimensions[hidden]{display:none}
+#reviewsHeading{scroll-margin:18px}
+.case{margin-top:12px;padding:9px 12px;color:#c3d9e7;font-size:13px;line-height:1.65;border-left:2px solid #6db6ad;background:#142432;overflow-wrap:anywhere}
+.case b,.grade{font-size:13px;color:#9ee3d0}.case span{margin-left:10px;display:inline-block}
+@media(max-width:580px){
+.dual{grid-template-columns:1fr;gap:9px;padding:10px 0}
+.dual>div+div{padding:8px 0 0;border-left:0;border-top:1px solid #446075}
+.dual b{font-size:17px}.axes{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.axes button{font-size:13px}.axes .signs{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -150,7 +178,7 @@ blockquote{font-size:16px}.top a{font-size:13px}.brand{font-size:17px}
 <a href="https://github.com/Ben3892/AgentProbe/tree/main/reviews">数据与原帖 ↗</a>
 </div></header>
 <main class="wrap">
-<div class="intro row"><div><h1>模型口碑</h1><p>从真实使用反馈看任务能做到哪一步，哪里还需要人接手。</p></div><div class="stamp" id="stamp"></div></div>
+<div class="intro row"><div><h1>模型能力与口碑</h1><p>看用户交付了什么，遇到哪些问题，再看他们是否推荐。</p></div><div class="stamp" id="stamp"></div></div>
 <noscript>此页需要 JavaScript。<a href="https://github.com/Ben3892/AgentProbe/tree/main/reviews">阅读纯文本版和原帖</a></noscript>
 <details id="overview">
 <summary id="compareHeading">按任务选模型</summary>
@@ -169,6 +197,9 @@ blockquote{font-size:16px}.top a{font-size:13px}.brand{font-size:17px}
 <div>
 <section class="hero" aria-labelledby="name">
 <div class="row" id="titleRow"><h2 id="name"></h2><a class="weight" id="weights" hidden target="_blank" rel="noopener noreferrer">官方权重 ↗</a></div><p id="brief"></p>
+<div id="profile"></div>
+<div id="dimensions"></div>
+<details id="method"></details>
 <div class="guide" id="guide" hidden></div>
 <div class="stats" id="stats"></div>
 <div id="footnote"></div>
@@ -180,12 +211,13 @@ blockquote{font-size:16px}.top a{font-size:13px}.brand{font-size:17px}
 <select id="source" aria-label="评论来源"><option value="">全部来源</option><option>LINUX DO</option><option>Reddit</option><option>Hacker News</option><option>V2EX</option></select>
 <select id="period" aria-label="评论时间范围"><option value="all">全部时间</option><option value="recent">近 7 天</option></select>
 </div></div>
+<button hidden id="caseFilter" aria-controls="feed"></button>
 <div id="filters" class="tags" role="group" aria-label="评论倾向"></div>
 <p id="status" role="status"></p>
 <div id="feed"></div>
 </section>
 </div></div>
-<footer>AgentProbe · 2026-12-31 新增案例由 AI 逐帖转述。社区口碑独立于<a href="https://ben3892.github.io/agentprobe/">行为回放</a>。论坛点赞和脚本演示均不计分。</footer>
+<footer>AgentProbe · 2026-12-31 新增案例由 AI 逐帖转述并标注，能力初评未做独立复现。社区口碑独立于<a href="https://ben3892.github.io/agentprobe/">行为回放</a>。论坛点赞和脚本演示均不计分。</footer>
 </main>
 <script>
 "use strict";
@@ -211,6 +243,52 @@ $("rules").textContent = "色块各代表一条记录。蓝色为好评，橙色
 const normalize = value => value.toLowerCase().replace(/[.\s-]/g, "");
 const tally = s => `<span class="tally"><span class="positive">好评 <b>${s.positive}</b></span>
   <span class="negative">差评 <b>${s.negative}</b></span></span>`;
+const signClass={strength:"positive",mixed:"mixed",limit:"negative"};
+const gradeLabel=m=>m.ability.level ? "能力 "+m.ability.level : "能力待核";
+const repLabel=s=>s.rate===null ? "口碑待定" : s.label+" "+percent(s);
+const evidenceKeys=Object.keys(data.facets);
+let axis="";
+$("method").innerHTML=`<summary>能力初评 S–D 怎么判？</summary><p>${esc(data.method)}</p>
+  <p>${Object.entries(data.levels).map(([k,v])=>`<b>${k}</b>${esc(v)}`).join("<br>")}</p>`;
+function showCases(key) {
+  axis=axis===key?"":key;
+  filter="all";
+  $("query").value=$("source").value="";
+  $("period").value="all";
+  renderFeed();
+  $("reviewsHeading").scrollIntoView?.({block:"start"});
+}
+function renderProfile() {
+  const a=model.ability, s=model.all;
+  const next={A:"S",B:"A",C:"B"}[a.level];
+  const higher=next ? model.reviews.filter(r=>r.case?.supports && r.case.tier!==a.level).length : 0;
+  const shortfall=next ? `<small>${next} 档及以上 ${higher} 例，尚缺独立佐证</small>` : "";
+  const goal=model.guide ? ` · 采样目标 ${data.goal}–100 票` : "";
+  const gap=s.n<data.minVotes?`距口碑定级还差 ${data.minVotes-s.n} 票`:`好评 ${s.positive} · 差评 ${s.negative}`;
+  $("profile").innerHTML=`<div class="dual"><div><small>任务能力 · 社区案例初评</small>
+    <b class="abilityLabel">${a.level?`<strong>${a.level}</strong>　${esc(data.levels[a.level])}`:"证据不足"}</b>
+    ${a.support?`<button id="support" aria-pressed="false" aria-controls="feed">查看 ${a.support} 条定级依据 ↓</button>`:
+    "<small>待补不同作者、不同主题的交付证据</small>"}${shortfall}</div>
+    <div><small>社区口碑 · Steam 式</small><b class="${tone(s)}">${repLabel(s)}</b>
+    <small>${s.n} 条明确评价${goal}</small><small>${gap}</small></div></div>`;
+  if(a.support) $("support").onclick=()=>showCases("support");
+  $("dimensions").hidden=!a.count;
+  $("dimensions").innerHTML=`<div class="row"><b>五维表现 · ${a.count} 条案例</b>
+    <small>点维度看原帖　<span class="positive">做到</span> / <span class="mixed">有得有失</span> / <span class="negative">遇阻</span></small></div>
+    <div class="axes">${evidenceKeys.map(k=>{
+      const counts=Object.entries(a.facets[k]);
+      const present=counts.some(([,n])=>n);
+      const label=data.facets[k]+" "+counts.map(([v,n])=>data.signals[v]+" "+n+" 条").join("，");
+      return `<button id="axis-${k}" aria-label="${label}" aria-pressed="false" aria-controls="feed" ${present?"":"disabled"}>
+        ${data.facets[k]}<span class="signs">${present?counts.map(([v,n])=>`<b class="${signClass[v]}">${n}</b>`).join(" / "):"暂无记录"}</span></button>`;
+    }).join("")}</div>`;
+  for(const k of evidenceKeys) $("axis-"+k).onclick=()=>showCases(k);
+}
+function caseNote(c) {
+  if (!c) return "";
+  const tags=Object.entries(c.facets).map(([k,v])=>`<span class="${signClass[v]}">${data.facets[k]} · ${data.signals[v]}</span>`).join("");
+  return `<div class="case"><b>${c.tier?"单例 "+c.tier:"观察"}${c.supports?" · 定级依据":""}</b>${tags}<br>${esc(c.basis)}${esc(c.validation||"")}</div>`;
+}
 const focusModels = data.models.filter(m=>m.guide);
 const target = 'target="_blank" rel="noopener noreferrer"';
 function evidenceLink(example, success, compact) {
@@ -221,10 +299,10 @@ function evidenceLink(example, success, compact) {
     ${compact?"":`<small>${author} · 原帖 ↗</small>`}</a>`;
 }
 $("overview").hidden=!focusModels.length;
-$("compareHeading").textContent=`按任务选模型　${focusModels.length} 款对照 · 交付案例与局限`;
+$("compareHeading").textContent=`按任务选模型　${focusModels.length} 款对照 · 能力初评与口碑`;
 $("compareNote").textContent="选择模型看完整评论，点案例进入原帖。"+data.guideNote;
 $("matrix").innerHTML=focusModels.map(m=>`<div class="option">
-  <a href="#${m.id}"><strong>${esc(m.name)}</strong><small>${esc(m.guide.role)}</small></a>
+  <a href="#${m.id}"><strong>${esc(m.name)}</strong><small>${gradeLabel(m)} · ${repLabel(m.all)}</small><br><small>${esc(m.guide.role)}</small></a>
   ${evidenceLink(m.guide.success,true,true)}${evidenceLink(m.guide.limit,false,true)}</div>`).join("");
 $("matrix").onclick=e=>{
   const link=e.target.closest('a[href^="#"]');
@@ -250,14 +328,14 @@ function renderNav() {
   const current = choices.includes(model);
   $("picker").disabled = !choices.length;
   $("picker").innerHTML = (current ? "" : '<option value="" disabled selected>请选择模型</option>') +
-    choices.map(m => `<option value="${m.id}">${esc(m.name)} · ${m.reviews.length} 条</option>`).join("");
+    choices.map(m => `<option value="${m.id}">${esc(m.name)} · ${gradeLabel(m)} · ${m.reviews.length} 条</option>`).join("");
   $("picker").value = current ? model.id : "";
   $("nav").innerHTML = choices.map(m => {
     const s=m.all;
     const score = s.rate===null ? (s.n ? tally(s) : (s.unverified ? "版本待核" : "暂无明确倾向")) :
       `<span class="${tone(s)}">${s.label} ${percent(s)}</span>`;
     return `<a href="#${m.id}" class="model" id="link-${m.id}" ${m===model?'aria-current="page"':""}>
-      <b>${esc(m.name)}${m.weights?'<span class="badge">权重</span>':""}</b>
+      <b>${esc(m.name)}${m.ability.level?` <span class="grade">· ${m.ability.level}</span>`:""}${m.weights?'<span class="badge">权重</span>':""}</b>
       <div class="row">${score}<small>${m.reviews.length} 条</small></div></a>`;
   }).join("");
   revealModel();
@@ -310,17 +388,22 @@ function card(r) {
     <div class="vote ${v}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${glyph}"/></svg>${labels[v]}</div>
     <span class="task">${esc(r.task)}</span>
     <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" aria-label="查看 ${esc(r.author)} 的原帖">原帖 ↗</a></div>
-    <div class="body">${excerpt}<p>${esc(r.summary)}</p>
+    <div class="body">${excerpt}<p>${esc(r.summary)}</p>${caseNote(r.case)}
     <div class="meta"><b>${esc(r.author)}</b><span>${esc(platform)}</span><time>${r.date}</time>
     <span>${r.quote ? "原文摘录 · " : ""}${["Reddit","Hacker News"].includes(r.platform)?"中文译述":"内容转述"}${["mixed","unverified"].includes(v)?" · 不计分":""}</span>
     </div>${comparisons(r)}</div></article>`;
 }
 function renderFeed() {
   const q = $("query").value.trim().toLowerCase();
+  $("caseFilter").hidden=!axis;
+  $("caseFilter").textContent=(axis==="support"?"定级依据":data.facets[axis]||"")+"　清除 ×";
+  if(model.ability.support) $("support").setAttribute("aria-pressed",String(axis==="support"));
+  for(const key of evidenceKeys) $("axis-"+key).setAttribute("aria-pressed",String(axis===key));
   const rows = model.reviews.filter(r =>
+    (!axis || (axis==="support" ? r.case?.supports : r.case?.facets[axis])) &&
     (!$("source").value || r.platform === $("source").value) &&
     ($("period").value === "all" || r.recent) &&
-    [r.author,r.summary,r.task,r.quote || ""].some(t => t.toLowerCase().includes(q)));
+    [r.author,r.summary,r.task,r.quote || "",r.case?.basis || ""].some(t => t.toLowerCase().includes(q)));
   const selected = rows.filter(r => filter === "all" || r.verdict === filter);
   for (const [key,label] of Object.entries(labels)) {
     const n = key === "all" ? rows.length : rows.filter(r => r.verdict===key).length;
@@ -333,7 +416,9 @@ function renderFeed() {
     '<div class="empty">没有符合条件的评论。<br><button id="clear">清除筛选</button></div>';
   if (!selected.length) $("clear").onclick = reset;
 }
+$("caseFilter").onclick=()=>{axis="";renderFeed();};
 function reset() {
+  axis="";
   filter="all";
   $("source").value="";
   $("query").value="";
@@ -359,11 +444,12 @@ function selectModel() {
   if (model.weights) $("weights").href="https://huggingface.co/"+model.weights;
   else $("weights").removeAttribute("href");
   revealModel();
-  document.title=model.name+" · 模型口碑 · AgentProbe";
+  document.title=model.name+" · 模型能力与口碑 · AgentProbe";
   $("name").textContent=model.name;
   $("brief").textContent=model.brief;
+  renderProfile();
   renderGuide(model.guide);
-  $("stats").innerHTML=summary(model.all,"全部评价",model.reviews.length+" 条记录")+
+  $("stats").innerHTML=summary(model.all,"口碑 · 全部评价",model.reviews.length+" 条记录")+
     summary(model.recent,"近 7 天",data.start.slice(5)+" 至 "+data.as_of.slice(5));
   $("footnote").textContent=`社区选样 · 有褒有贬 ${model.all.mixed} 条、版本待核 ${model.all.unverified} 条未计分。好评与差评合计满 ${data.minVotes} 条才显示好评率。`;
   reset();
