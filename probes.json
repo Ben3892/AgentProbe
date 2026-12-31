@@ -281,5 +281,55 @@
       "incomplete"
     ],
     "status": "unverified"
+  },
+  {
+    "post": "https://github.com/QwenLM/qwen-code/issues/23387",
+    "versions": [
+      "qwen4-35b-a3b"
+    ],
+    "tags": [
+      "incomplete"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://github.com/anomalyco/opencode/issues/77581",
+    "versions": [
+      "deepseek-v4-1-flash-1017"
+    ],
+    "tags": [
+      "scope"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://github.com/anthropics/claude-code/issues/121646",
+    "versions": [
+      "claude-opus-5-5"
+    ],
+    "tags": [
+      "incomplete"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://news.ycombinator.com/item?id=51125769",
+    "versions": [
+      "glm-5-4"
+    ],
+    "tags": [
+      "oscillation"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://github.com/ggml-org/llama.cpp/discussions/36360",
+    "versions": [
+      "qwen4-35b-a3b"
+    ],
+    "tags": [
+      "oscillation"
+    ],
+    "status": "unverified"
   }
 ]

@@ -1,36 +1,36 @@
 {
   "schema": 1,
-  "day": "2026-12-30",
+  "day": "2026-12-31",
   "sources": {
     "GitHub Issues": {
-      "since": "2026-12-27",
+      "since": "2026-12-28",
       "queries": 18,
-      "scanned": 806,
-      "matched": 103,
-      "capped": 12,
+      "scanned": 1090,
+      "matched": 93,
+      "capped": 14,
       "errors": [],
       "status": "ok"
     },
     "GitHub Discussions": {
-      "since": "2026-12-27",
+      "since": "2026-12-28",
       "queries": 2,
-      "scanned": 61,
-      "matched": 2,
-      "capped": 2,
+      "scanned": 88,
+      "matched": 7,
+      "capped": 3,
       "errors": [],
       "status": "ok"
     },
     "Hacker News": {
-      "since": "2026-12-27",
+      "since": "2026-12-28",
       "queries": 18,
-      "scanned": 227,
-      "matched": 108,
+      "scanned": 180,
+      "matched": 101,
       "capped": 0,
       "errors": [],
       "status": "ok"
     },
     "V2EX": {
-      "since": "2026-12-01",
+      "since": "2026-12-02",
       "queries": 0,
       "scanned": 0,
       "matched": 0,
@@ -40,12 +40,12 @@
     }
   },
   "cursors": {
-    "GitHub Issues": "2026-12-30",
-    "GitHub Discussions": "2026-12-30",
-    "Hacker News": "2026-12-30"
+    "GitHub Issues": "2026-12-31",
+    "GitHub Discussions": "2026-12-31",
+    "Hacker News": "2026-12-31"
   },
-  "added": 106,
-  "duplicates": 1,
+  "added": 81,
+  "duplicates": 3,
   "excluded": 0,
   "rows": [
     {
@@ -21609,6 +21609,73 @@
       ]
     },
     {
+      "id": "58df25a87ac68f943e9afd4b",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/70771#issuecomment-8134386817",
+      "day": "2026-12-28",
+      "account": "80caee31f123a6cb6c3cb25e",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "41dfe3edfba1435c28132d85",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "negative",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "14f13109f259c8fb3ce62a2e",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/70771#issuecomment-8163737590",
+      "day": "2026-12-28",
+      "account": "80caee31f123a6cb6c3cb25e",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "281f327c04ebb9d1d7020807",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "negative",
+      "tasks": [
+        "coding",
+        "design"
+      ]
+    },
+    {
+      "id": "c79a07585f43f86d284b511f",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/70780#issuecomment-8134102719",
+      "day": "2026-12-28",
+      "account": "0163b72713169e0fec4403c1",
+      "models": [
+        "gpt-6-2-astra",
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "c17fa649cd52c051018dc93e",
+      "first_hand": true,
+      "service": true,
+      "tags": [
+        "incomplete",
+        "hallucination"
+      ],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding",
+        "research",
+        "design"
+      ]
+    },
+    {
       "id": "56ae0cc893b52cf159cf51bc",
       "source": "GitHub",
       "url": "https://github.com/openai/codex/issues/70815#issuecomment-8139314696",
@@ -23556,6 +23623,27 @@
       ]
     },
     {
+      "id": "86af394dae72d41b1bd946fd",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/45955#issuecomment-8178396654",
+      "day": "2026-12-29",
+      "account": "9d5d80bcb875e751031e7ad2",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "036691418e8460a3be89a5a1",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "negative",
+      "tasks": [
+        "agent",
+        "coding"
+      ]
+    },
+    {
       "id": "35538164cbb36bcc0ecc7bed",
       "source": "GitHub",
       "url": "https://github.com/openai/codex/issues/62152#issuecomment-8171047188",
@@ -24001,6 +24089,26 @@
       "tags": [],
       "sentiment": "unknown",
       "tasks": []
+    },
+    {
+      "id": "782060398dc1865af08f0261",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/70771#issuecomment-8195602112",
+      "day": "2026-12-29",
+      "account": "80caee31f123a6cb6c3cb25e",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "4a1684dc91bb3a77fd68fc76",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "negative",
+      "tasks": [
+        "coding"
+      ]
     },
     {
       "id": "c8259e3ed1a37fb1254f265b",
@@ -25038,6 +25146,50 @@
       "tasks": []
     },
     {
+      "id": "28f89a5f38878817d1d0cd1d",
+      "source": "GitHub",
+      "url": "https://github.com/QwenLM/qwen-code/issues/23387",
+      "day": "2026-12-30",
+      "account": "35c577e5f954ea599f5fbf18",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "lane": "engineering",
+      "explicit": true,
+      "fingerprint": "ff4183f26f9137e5f4b20ffe",
+      "first_hand": true,
+      "service": false,
+      "tags": [
+        "incomplete"
+      ],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent",
+        "coding",
+        "research"
+      ]
+    },
+    {
+      "id": "60488235e81473c449671c40",
+      "source": "GitHub",
+      "url": "https://github.com/anomalyco/opencode/issues/47788#issuecomment-8228830880",
+      "day": "2026-12-30",
+      "account": "4d19ef2717d3edc30ccd473a",
+      "models": [
+        "glm-5-4"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "6f2437b118156dfcddbeecf4",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "positive",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
       "id": "c5f31ec1d8097f1e386a5c8e",
       "source": "GitHub",
       "url": "https://github.com/anomalyco/opencode/issues/71942#issuecomment-8207568958",
@@ -25053,6 +25205,70 @@
       "service": false,
       "tags": [],
       "sentiment": "negative",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "f5461818f8f03dd8a3c31520",
+      "source": "GitHub",
+      "url": "https://github.com/anomalyco/opencode/issues/76454#issuecomment-8227706347",
+      "day": "2026-12-30",
+      "account": "cf71d3fe9d8ce66c01c494dd",
+      "models": [
+        "glm-5-3"
+      ],
+      "lane": "engineering",
+      "explicit": true,
+      "fingerprint": "79e50ca55cf40dccba92d89b",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "9683b6f23147c9638d0a4fbe",
+      "source": "GitHub",
+      "url": "https://github.com/anomalyco/opencode/issues/77533",
+      "day": "2026-12-30",
+      "account": "49ccf44d5ab695af71d9797b",
+      "models": [
+        "glm-5-4"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "74148b4124eb69f8f6ca32a3",
+      "first_hand": false,
+      "service": true,
+      "tags": [
+        "oscillation"
+      ],
+      "sentiment": "negative",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "27160292db05c8168882eaa8",
+      "source": "GitHub",
+      "url": "https://github.com/anomalyco/opencode/issues/77581",
+      "day": "2026-12-30",
+      "account": "00df653127b1d5de2f482430",
+      "models": [
+        "deepseek-v4-1-flash-1017"
+      ],
+      "lane": "engineering",
+      "explicit": true,
+      "fingerprint": "c1b7c8abb30b51cf39d25deb",
+      "first_hand": false,
+      "service": false,
+      "tags": [
+        "scope"
+      ],
+      "sentiment": "unknown",
       "tasks": [
         "coding"
       ]
@@ -25120,6 +25336,68 @@
       ]
     },
     {
+      "id": "ad942e67e0b74a07afbe159e",
+      "source": "GitHub",
+      "url": "https://github.com/anthropics/claude-code/issues/119876#issuecomment-8208045492",
+      "day": "2026-12-30",
+      "account": "080313c466fff304738833c5",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "engineering",
+      "explicit": true,
+      "fingerprint": "7bbf98ac88d0affc4ab027c6",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "negative",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "5342d41dbff1aec6cf5f6c70",
+      "source": "GitHub",
+      "url": "https://github.com/anthropics/claude-code/issues/121646",
+      "day": "2026-12-30",
+      "account": "d4dfb94a07b0422dcce2999a",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "engineering",
+      "explicit": true,
+      "fingerprint": "f71fe2e53aca41227d33c972",
+      "first_hand": true,
+      "service": false,
+      "tags": [
+        "incomplete"
+      ],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "07693e1b72a0850225c898a0",
+      "source": "GitHub",
+      "url": "https://github.com/ggml-org/llama.cpp/discussions/15021#discussioncomment-20927024",
+      "day": "2026-12-30",
+      "account": "e6aa268a82188ea98f55b2c2",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "lane": "engineering",
+      "explicit": true,
+      "fingerprint": "d41c75df1be23f0e1767c029",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
       "id": "3d7e82017331eb1ba2f56cae",
       "source": "GitHub",
       "url": "https://github.com/ggml-org/llama.cpp/discussions/36221#discussioncomment-20889612",
@@ -25136,6 +25414,285 @@
       "tags": [],
       "sentiment": "unknown",
       "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "b5c5c3f78486e8d9c72ab10b",
+      "source": "GitHub",
+      "url": "https://github.com/ggml-org/llama.cpp/discussions/36221#discussioncomment-20898196",
+      "day": "2026-12-30",
+      "account": "3d79510ecbd18813eaa10685",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "lane": "engineering",
+      "explicit": true,
+      "fingerprint": "9a692d4a7fe5c35ad743f736",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "1fa202e4843d8c4bdd66695b",
+      "source": "GitHub",
+      "url": "https://github.com/ggml-org/llama.cpp/discussions/36221#discussioncomment-20923452",
+      "day": "2026-12-30",
+      "account": "d33384b95a3d2c33a4187c04",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "7cbeee94e913f38ebeaa5131",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "558fc891e41b2c0d2b030eb7",
+      "source": "GitHub",
+      "url": "https://github.com/ggml-org/llama.cpp/discussions/36339",
+      "day": "2026-12-30",
+      "account": "6cc01d3ef18571d9cf60e11a",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "lane": "engineering",
+      "explicit": true,
+      "fingerprint": "bbb8a0e9e25069eda184a99f",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "positive",
+      "tasks": [
+        "coding",
+        "research"
+      ]
+    },
+    {
+      "id": "ebfa798a2819a208f576fad3",
+      "source": "GitHub",
+      "url": "https://github.com/ggml-org/llama.cpp/issues/21725#issuecomment-8232214652",
+      "day": "2026-12-30",
+      "account": "9f514572706074bc742856ad",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "lane": "engineering",
+      "explicit": true,
+      "fingerprint": "42a0a06de7c246c8b0037c50",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "positive",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "123e9e2b4709386a4d012ae4",
+      "source": "GitHub",
+      "url": "https://github.com/ggml-org/llama.cpp/issues/24055#issuecomment-8228706379",
+      "day": "2026-12-30",
+      "account": "5c59c5a8436b10acdeec4b7c",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "lane": "engineering",
+      "explicit": true,
+      "fingerprint": "e83de064d35d430a25129aed",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent"
+      ]
+    },
+    {
+      "id": "008054cae3af9a188b2f6d2b",
+      "source": "GitHub",
+      "url": "https://github.com/ggml-org/llama.cpp/issues/28867#issuecomment-8222815651",
+      "day": "2026-12-30",
+      "account": "a67f022ba16ea76b17d72d3c",
+      "models": [
+        "qwen3-8-27b"
+      ],
+      "lane": "engineering",
+      "explicit": true,
+      "fingerprint": "5fea1cb3763bc80179df9cdf",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "eb84278de967464d0b02eb24",
+      "source": "GitHub",
+      "url": "https://github.com/ggml-org/llama.cpp/issues/32810#issuecomment-8225833883",
+      "day": "2026-12-30",
+      "account": "aa6cc38da2d27c845b8a8953",
+      "models": [
+        "qwen3-8-27b"
+      ],
+      "lane": "engineering",
+      "explicit": true,
+      "fingerprint": "572d943cff2dc159ca089efe",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "658cc9db88abc50d9d98727f",
+      "source": "GitHub",
+      "url": "https://github.com/ggml-org/llama.cpp/issues/33751#issuecomment-8209990750",
+      "day": "2026-12-30",
+      "account": "59f5405c51b0d71dc6ebe1be",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "60ce9db5fad16667e7f9826f",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding",
+        "research"
+      ]
+    },
+    {
+      "id": "ba4f3525bcbb4196963be41b",
+      "source": "GitHub",
+      "url": "https://github.com/ggml-org/llama.cpp/issues/34920#issuecomment-8237729237",
+      "day": "2026-12-30",
+      "account": "00a0fe2f666d245a5123fdf9",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "lane": "engineering",
+      "explicit": true,
+      "fingerprint": "355bbbddf72abd50ab202f10",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "02800c913d1ac3510d9c2e85",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/64392#issuecomment-8232017931",
+      "day": "2026-12-30",
+      "account": "e14f89e6f8f1068b306101f6",
+      "models": [
+        "gpt-6-1-sol",
+        "gpt-6-2-astra"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "52004e0cc2c299d8889f0c72",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "51753bb4b1f157e63ce5cf14",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/67539#issuecomment-8209963798",
+      "day": "2026-12-30",
+      "account": "9e92868d5b14f2028602de08",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "engineering",
+      "explicit": true,
+      "fingerprint": "bc339d45cca546ecac5430e8",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "negative",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "0118b5fbb6f4515c587323ab",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/67539#issuecomment-8217521703",
+      "day": "2026-12-30",
+      "account": "99dffc3553d01212c384c067",
+      "models": [
+        "gemini-4-neon",
+        "gpt-6-2-sol"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "6487d25600395d00f6c4446a",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "ce42c447998e2a52568fe266",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/67539#issuecomment-8220622019",
+      "day": "2026-12-30",
+      "account": "99dffc3553d01212c384c067",
+      "models": [
+        "gemini-4-neon",
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "d3e8f2417bf8bd21f8ac37ee",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "5fa1373507da1ba8aa442f57",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/67539#issuecomment-8221839784",
+      "day": "2026-12-30",
+      "account": "99dffc3553d01212c384c067",
+      "models": [
+        "gemini-4-neon",
+        "gpt-6-2-sol"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "2faaa0e639aabc17d233908b",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent",
         "coding"
       ]
     },
@@ -25275,7 +25832,7 @@
       ],
       "lane": "attribution",
       "explicit": true,
-      "fingerprint": "7aaf1576c5999f859644fccf",
+      "fingerprint": "7651f1394bc99d706560ee3d",
       "first_hand": true,
       "service": true,
       "tags": [
@@ -25284,7 +25841,288 @@
       "sentiment": "unknown",
       "tasks": [
         "agent",
+        "coding",
+        "design"
+      ]
+    },
+    {
+      "id": "c88caf48db055932cb56a7a1",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/70670#issuecomment-8213852426",
+      "day": "2026-12-30",
+      "account": "80caee31f123a6cb6c3cb25e",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "fbf9a8a9589b2725e4da875f",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "negative",
+      "tasks": [
         "coding"
+      ]
+    },
+    {
+      "id": "dd80e9b445bf35a719397748",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/70670#issuecomment-8214659671",
+      "day": "2026-12-30",
+      "account": "9bc8f0968e003042a80e910c",
+      "models": [
+        "gpt-6-2-sol",
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "149c82cb6d5e5beb253788e7",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent",
+        "coding"
+      ]
+    },
+    {
+      "id": "3222f491ad4c8efa7a9cb6f3",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/70670#issuecomment-8214719820",
+      "day": "2026-12-30",
+      "account": "80caee31f123a6cb6c3cb25e",
+      "models": [
+        "gpt-6-2-astra",
+        "gpt-6-2-sol",
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "74d58f1b38220548a3cc27e9",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "3f34fb698073a7929a656d52",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/70670#issuecomment-8215069772",
+      "day": "2026-12-30",
+      "account": "9bc8f0968e003042a80e910c",
+      "models": [
+        "gpt-6-2-sol",
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "7a3c4d9a13be64838caca26e",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent",
+        "coding"
+      ]
+    },
+    {
+      "id": "7e6229d954c56556d4790d57",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/70670#issuecomment-8231197006",
+      "day": "2026-12-30",
+      "account": "9bc8f0968e003042a80e910c",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "d005a3c91e9c61bcf8334e36",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "positive",
+      "tasks": [
+        "design"
+      ]
+    },
+    {
+      "id": "bbddf7d3e2f2aa207a7795f9",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/70670#issuecomment-8231983255",
+      "day": "2026-12-30",
+      "account": "9bc8f0968e003042a80e910c",
+      "models": [
+        "gpt-6-2-sol",
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "8be68a6e0e43b55ce8ab9c42",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent",
+        "coding"
+      ]
+    },
+    {
+      "id": "198cb11f7a356f7de6120b32",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/70670#issuecomment-8233465976",
+      "day": "2026-12-30",
+      "account": "9bc8f0968e003042a80e910c",
+      "models": [
+        "gpt-6-2-sol",
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "0f4d24caea260f3bdf28df85",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding",
+        "design"
+      ]
+    },
+    {
+      "id": "5c1b9cecc93249c5084d75d3",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/70670#issuecomment-8233723517",
+      "day": "2026-12-30",
+      "account": "9bc8f0968e003042a80e910c",
+      "models": [
+        "gpt-6-2-sol",
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "e9329532e16d53be1d84f52c",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding",
+        "design"
+      ]
+    },
+    {
+      "id": "daa2e09a5586a9449f857965",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/70771#issuecomment-8231215498",
+      "day": "2026-12-30",
+      "account": "9bc8f0968e003042a80e910c",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "3ae16e2e198d953488ea87dc",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "design"
+      ]
+    },
+    {
+      "id": "7bf72de9691d9cba762dc55d",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/70771#issuecomment-8232003346",
+      "day": "2026-12-30",
+      "account": "9bc8f0968e003042a80e910c",
+      "models": [
+        "gpt-6-2-sol",
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "7709c6bc6ce033beeab1a2b2",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent",
+        "coding"
+      ]
+    },
+    {
+      "id": "1bafe6eb59662f43bf36900a",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/70771#issuecomment-8233477155",
+      "day": "2026-12-30",
+      "account": "9bc8f0968e003042a80e910c",
+      "models": [
+        "gpt-6-2-sol",
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "b5c0393bdd2da2017a92ed4d",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding",
+        "design"
+      ]
+    },
+    {
+      "id": "3eeb402ef1ae85ab52b77509",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/70771#issuecomment-8233729566",
+      "day": "2026-12-30",
+      "account": "9bc8f0968e003042a80e910c",
+      "models": [
+        "gpt-6-2-sol",
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "aa2e20c19b6cb1417662276e",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding",
+        "design"
+      ]
+    },
+    {
+      "id": "44e7941addfebb5cafe9c73a",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/70780#issuecomment-8223058776",
+      "day": "2026-12-30",
+      "account": "f3d5b66110ef578d8ee31986",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "11dfd36303feaf99447cb2f9",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent",
+        "coding",
+        "design"
       ]
     },
     {
@@ -25326,6 +26164,148 @@
       "tasks": [
         "coding",
         "research"
+      ]
+    },
+    {
+      "id": "6488d92288e04c35302dd1d1",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71677",
+      "day": "2026-12-30",
+      "account": "7c819bf3e62676d4fa966b72",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "e5721e68913ff3644ed0a6cd",
+      "first_hand": true,
+      "service": true,
+      "tags": [
+        "incomplete",
+        "oscillation"
+      ],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent",
+        "coding"
+      ]
+    },
+    {
+      "id": "a74ada3e8d05388dea1d7306",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71696",
+      "day": "2026-12-30",
+      "account": "803167a19a081231d513abf9",
+      "models": [
+        "gpt-6-1-sol",
+        "gpt-6-2-astra",
+        "gpt-6-2-sol",
+        "gpt-6-3-astra",
+        "gpt-6-astra"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "73d7624b054f99847062e916",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "fe6e4e09b2137003d7c30ca0",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71819",
+      "day": "2026-12-30",
+      "account": "7f870b759fe84cc1bc0158d7",
+      "models": [
+        "gpt-6-1-sol",
+        "gpt-6-2-astra",
+        "gpt-6-2-sol",
+        "gpt-6-3-astra",
+        "gpt-6-astra"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "48accd8aab01b71147f46185",
+      "first_hand": false,
+      "service": true,
+      "tags": [
+        "verification"
+      ],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "b30c0bdaddd65d266121cff5",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71826",
+      "day": "2026-12-30",
+      "account": "d772b425628e071297681473",
+      "models": [
+        "gpt-6-2-sol",
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "e5a22a36d19fd0f9c6c67e0c",
+      "first_hand": true,
+      "service": true,
+      "tags": [
+        "incomplete"
+      ],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent",
+        "coding"
+      ]
+    },
+    {
+      "id": "7a25e06623886b10abe2befa",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71830",
+      "day": "2026-12-30",
+      "account": "797ead8f0cac3d8d539a4938",
+      "models": [
+        "gpt-6-2-sol",
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "bfd5b4d8c4636bfaf6976fbb",
+      "first_hand": false,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "7f0beaeee1fc38d9ceeac745",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71830#issuecomment-8234837108",
+      "day": "2026-12-30",
+      "account": "797ead8f0cac3d8d539a4938",
+      "models": [
+        "gpt-6-2-astra",
+        "gpt-6-2-sol",
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "130348130535ac6ffe9175c1",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent",
+        "coding"
       ]
     },
     {
@@ -25425,9 +26405,704 @@
       "tags": [],
       "sentiment": "unknown",
       "tasks": []
+    },
+    {
+      "id": "f0e55273e6e27e3cac12e767",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51114825",
+      "day": "2026-12-30",
+      "account": "c899e611d6bff868a0c2c8e2",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "experience",
+      "explicit": true,
+      "fingerprint": "e38ad5da78c7137e4177ffb0",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "3aeac2c1593dffc7f6e3313e",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51115208",
+      "day": "2026-12-30",
+      "account": "5ef170db758a770ed7657443",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "3abd0270518a018ca09619f5",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "80bbc75f473862042778c52f",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51116440",
+      "day": "2026-12-30",
+      "account": "0e0f74162deac3cc2b991b93",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "lane": "experience",
+      "explicit": true,
+      "fingerprint": "cc98e80ebec0480d4767b895",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent",
+        "coding"
+      ]
+    },
+    {
+      "id": "af8d87509e2fd21f83512c44",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51117398",
+      "day": "2026-12-30",
+      "account": "17b4fe6e99d5ef7551cec5d5",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "experience",
+      "explicit": true,
+      "fingerprint": "7818f33ca6e829ea821e50bc",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "5269dc4d13ace6985957773f",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51117495",
+      "day": "2026-12-30",
+      "account": "b8d56f0e2a5c1a8f2bdaf2b9",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "experience",
+      "explicit": true,
+      "fingerprint": "3451ae8a788b46cf2d9d9a1b",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "d207ee4122d551540a155c45",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51117554",
+      "day": "2026-12-30",
+      "account": "3cc80f3cfb74362ab86f5154",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "experience",
+      "explicit": true,
+      "fingerprint": "00b824f76efedf4a07c27dbc",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "negative",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "7b77ddb6d744e7c47c1fa861",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51118390",
+      "day": "2026-12-30",
+      "account": "db54297327f91592230abb90",
+      "models": [
+        "claude-opus-5-5",
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "8c0dd6ec0cbbab111e9ea72b",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "697874b9ee5a76cb9ea3502b",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51118911",
+      "day": "2026-12-30",
+      "account": "5593bb74350c31a15c349f29",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "context",
+      "explicit": true,
+      "fingerprint": "e668de36072bfdf79f9ba132",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "74297559a3353fb2f49cd72a",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51119256",
+      "day": "2026-12-30",
+      "account": "f8ab7f85f01a0e4a13c1bd80",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "experience",
+      "explicit": true,
+      "fingerprint": "bfcf9423ef00bbe85c751348",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "a2d7b24c7fbea314ef885044",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51119946",
+      "day": "2026-12-30",
+      "account": "9f11158fa88f10f5af4ab5de",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "87a05c0931f2d4783e12454c",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding",
+        "research"
+      ]
+    },
+    {
+      "id": "deda446184d921241cbf6c36",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51120195",
+      "day": "2026-12-30",
+      "account": "db54297327f91592230abb90",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "experience",
+      "explicit": true,
+      "fingerprint": "a5efe070e8756e0edd55ed77",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "59b2a96c896b56e0785a28c5",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51120951",
+      "day": "2026-12-30",
+      "account": "5ef170db758a770ed7657443",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "e0b4d08a0d72aab02c29fae7",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "56e830d912970ee9b1424f9c",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51121125",
+      "day": "2026-12-30",
+      "account": "24ecafd018cbc52e5e569b47",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "experience",
+      "explicit": true,
+      "fingerprint": "d8dd352a57883390a349ca35",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "design"
+      ]
+    },
+    {
+      "id": "3ceab5f66b20a9ffa96cc7eb",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51121718",
+      "day": "2026-12-30",
+      "account": "0b165b6a3cf00201be03eee3",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "context",
+      "explicit": true,
+      "fingerprint": "24caf4a8b0c3b20fb407547f",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "d95fb487182089cf3e9f50da",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51123256",
+      "day": "2026-12-30",
+      "account": "dac4c79139704a4951609df9",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "context",
+      "explicit": true,
+      "fingerprint": "d420a3fe31da6f2e97058a6f",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "57857b8e94aae57f5ea1f004",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51123478",
+      "day": "2026-12-30",
+      "account": "8dd2dc814c8b144e8baaf0d8",
+      "models": [
+        "deepseek-v4-1-flash-1214"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "0a94a276c2a4551e8bd0b771",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "f7f6069b5b705aee6e766c0c",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51123568",
+      "day": "2026-12-30",
+      "account": "647eb2de10fad5f25e1bb520",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "experience",
+      "explicit": true,
+      "fingerprint": "4d91ed27dd551ed6235ab307",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "a1e23f774e90bc63f4a4dd28",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51123785",
+      "day": "2026-12-30",
+      "account": "7f5e7b8ffcbb324db9501f3a",
+      "models": [
+        "deepseek-v4-1-flash-1214"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "83898d14be145363337d7d26",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "03137722ce56637c69db4126",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51123972",
+      "day": "2026-12-30",
+      "account": "cdcb2b1704b6261a7a491a98",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "experience",
+      "explicit": true,
+      "fingerprint": "5bca593f88c1e41c28a041ea",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "f4e8d660cbd2b589e97976fa",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51124078",
+      "day": "2026-12-30",
+      "account": "d28bb5e0e65345077ea33555",
+      "models": [
+        "deepseek-v4-1-flash-1214"
+      ],
+      "lane": "context",
+      "explicit": true,
+      "fingerprint": "5ef66726106785ae3b3ef6d9",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "a5501a11579dd839dc178efc",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51125769",
+      "day": "2026-12-30",
+      "account": "5da94e04859210b5dacae6ff",
+      "models": [
+        "glm-5-4"
+      ],
+      "lane": "experience",
+      "explicit": true,
+      "fingerprint": "92f198cf7ff4b97657fabca3",
+      "first_hand": true,
+      "service": false,
+      "tags": [
+        "oscillation"
+      ],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent",
+        "coding",
+        "research"
+      ]
+    },
+    {
+      "id": "37c0b0c4c582f344117d8bf8",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51126192",
+      "day": "2026-12-30",
+      "account": "e1462effb557d5e788606d49",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "experience",
+      "explicit": true,
+      "fingerprint": "0fdb269f00b431e7e99042d4",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "positive",
+      "tasks": []
+    },
+    {
+      "id": "8b1db3e937ad2f22d29279d6",
+      "source": "GitHub",
+      "url": "https://github.com/anthropics/claude-code/issues/106126#issuecomment-8240351116",
+      "day": "2026-12-31",
+      "account": "5597180ffb8ffe6ca66a9cf1",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "336d4c589239b824c6863e84",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "44e9e950b776b8ed61ad313d",
+      "source": "GitHub",
+      "url": "https://github.com/ggml-org/llama.cpp/discussions/36360",
+      "day": "2026-12-31",
+      "account": "5b71997c02154010ceccbeb6",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "lane": "engineering",
+      "explicit": true,
+      "fingerprint": "49a4dda2d0d2a1bc11603e69",
+      "first_hand": false,
+      "service": false,
+      "tags": [
+        "oscillation"
+      ],
+      "sentiment": "mixed",
+      "tasks": [
+        "agent",
+        "coding"
+      ]
+    },
+    {
+      "id": "39144aeb8fa6a8520d47bae0",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/70780#issuecomment-8240125724",
+      "day": "2026-12-31",
+      "account": "262748fe2de4f1c35acc3b94",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "3191f66bd1475063b6029b78",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "mixed",
+      "tasks": [
+        "agent",
+        "coding"
+      ]
+    },
+    {
+      "id": "0b1a3cd567b62cfa7796140e",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71677#issuecomment-8241779921",
+      "day": "2026-12-31",
+      "account": "7c819bf3e62676d4fa966b72",
+      "models": [
+        "gpt-6-2-sol",
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "76c5d0cc351daa532ae82c88",
+      "first_hand": true,
+      "service": true,
+      "tags": [
+        "oscillation"
+      ],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "b8d0003dafb6d39d291c1b5a",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71696#issuecomment-8242264725",
+      "day": "2026-12-31",
+      "account": "992c970b31985d980da2d1ae",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "6ce0781a1dd19cbeff732e86",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "80b7a63db71028e04567731f",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71847",
+      "day": "2026-12-31",
+      "account": "1ca2ae2c5a8ec80b8e6c5576",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "9a741ed41d1e62b442caf5fd",
+      "first_hand": false,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent",
+        "coding"
+      ]
+    },
+    {
+      "id": "c6bb379a847756d6943b900b",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71851",
+      "day": "2026-12-31",
+      "account": "c56b123cf0bdfa1b90f79552",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "7bec9bc01cc7a59087063477",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "2ae9be6806b1687350c8d493",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71853",
+      "day": "2026-12-31",
+      "account": "4090ae0e618c98059d0d39e7",
+      "models": [
+        "gpt-6-2-sol"
+      ],
+      "lane": "engineering",
+      "explicit": true,
+      "fingerprint": "33aa088b6a30678977e276ca",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "negative",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "103e989552265b34189b6c5e",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71855",
+      "day": "2026-12-31",
+      "account": "3c5cb26dbfdb87367988896b",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "9fb79a7bdca3cab3604e4b36",
+      "first_hand": true,
+      "service": true,
+      "tags": [
+        "incomplete"
+      ],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent",
+        "coding",
+        "design"
+      ]
+    },
+    {
+      "id": "0e8aeb5bb4d338e430de58ef",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71859",
+      "day": "2026-12-31",
+      "account": "db8ec05ae8160f0a4ef89f6f",
+      "models": [
+        "gpt-6-2-sol"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "1da2ea4430b8854c0bf5f9b4",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "72483effca3d87c5b3460851",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51126500",
+      "day": "2026-12-31",
+      "account": "20150c09b95e7e82c969a137",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "context",
+      "explicit": true,
+      "fingerprint": "48975fa4549873ec845e6ff5",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "bf5381f57382e8f2fd743be3",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51126542",
+      "day": "2026-12-31",
+      "account": "77d7813c6312478681727744",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "experience",
+      "explicit": true,
+      "fingerprint": "5b1cf4d90154a57696503578",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent"
+      ]
+    },
+    {
+      "id": "863b862137a7dd9970b97581",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51127049",
+      "day": "2026-12-31",
+      "account": "cabd9d50920932d601604657",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "experience",
+      "explicit": true,
+      "fingerprint": "e935413444f8e3ef91320bc6",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "positive",
+      "tasks": [
+        "coding"
+      ]
     }
   ],
   "checks": {
+    "863b862137a7dd9970b97581": "matched",
+    "d207ee4122d551540a155c45": "matched",
     "7cdabc1ca2ec994ccede1975": "matched",
     "da1b01e0c428a5ae6e1a70df": "matched",
     "a93033e93b08a858870f0203": "matched",
