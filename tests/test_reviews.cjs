@@ -43,6 +43,10 @@ for (const m of models) {
   else assert.equal(get("weights").href, undefined);
   assert.equal(get("guide").hidden, !m.guide);
   assert.equal(get("dimensions").hidden, !m.ability.count);
+  assert.ok(get("coverage").innerHTML.includes("样本与偏差"));
+  if (m.coverage.votes_gap_min > 0) assert.ok(get("coverage").innerHTML.includes("差 " + m.coverage.votes_gap_min + " 票"));
+  else assert.ok(get("coverage").innerHTML.includes("已达 30 票初评门槛"));
+  if (m.coverage.concentrated) assert.ok(get("coverage").innerHTML.includes("covWarn"));
   const stats = get("stats").innerHTML;
   if (m.ability.level) {
     assert.ok(get("profile").innerHTML.includes("<strong>"+m.ability.level+"</strong>"));
@@ -81,6 +85,9 @@ for (const m of models) {
     assert.equal(count(), m.all[verdict]);
   }
   get("btn-all").onclick();
+  get("source").value = "Hugging Face";
+  get("source").onchange();
+  assert.equal(count(), m.reviews.filter(r => r.platform==="Hugging Face").length);
   get("source").value = "Reddit";
   get("source").onchange();
   get("period").value = "recent";
@@ -114,8 +121,9 @@ assert.equal(get("weightOnly").checked, false);
 assert.equal(get("picker").value, "gpt-6-3-astra");
 location.hash = "#glm-5-4";
 window.hashchange();
-assert.match(get("feed").innerHTML, /同帖对照 · 另 2 个版本/);
-assert.match(get("feed").innerHTML, /Kimi K3.1 Pro/);
-assert.match(get("feed").innerHTML, /DeepSeek V4.1 Flash 1017/);
-assert.doesNotMatch(get("feed").innerHTML, /DeepSeek V4.1 Flash 1214/);
+const compare = get("feed").innerHTML.match(/<details class="compare">[\s\S]*?<\/details>/)?.[0] || "";
+assert.match(compare, /同帖对照 · 另 2 个版本/);
+assert.match(compare, /Kimi K3.1 Pro/);
+assert.match(compare, /DeepSeek V4.1 Flash 1017/);
+assert.doesNotMatch(compare, /DeepSeek V4.1 Flash 1214/);
 assert.equal(vm.runInContext('esc("<>&")',ctx),"&lt;&gt;&amp;");

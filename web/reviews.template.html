@@ -164,6 +164,12 @@ blockquote{font-size:16px}.top a{font-size:13px}.brand{font-size:17px}
 #reviewsHeading{scroll-margin:18px}
 .case{margin-top:12px;padding:9px 12px;color:#c3d9e7;font-size:13px;line-height:1.65;border-left:2px solid #6db6ad;background:#142432;overflow-wrap:anywhere}
 .case b,.grade{font-size:13px;color:#9ee3d0}.case span{margin-left:10px;display:inline-block}
+#coverage{margin:12px 0 0;padding:11px 14px;border:1px solid #38586e;border-radius:6px;background:#122535c7;font-size:13px;color:#c8dce9;position:relative}
+#coverage .covRow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+#coverage .covRow+.covRow{margin-top:6px;padding-top:6px;border-top:1px solid #2b475c}
+#coverage .covWarn{color:#f5cf8d;border:1px solid #8a6c3a;background:#3a2c1555;padding:1px 7px;border-radius:4px;font-size:12px}
+#coverage .covOk{color:#9ee3d0;border:1px solid #487b72;background:#17393655;padding:1px 7px;border-radius:4px;font-size:12px}
+#coverage .covTag{background:#1b3346;border:1px solid #355469;padding:1px 7px;border-radius:4px;font-size:12px;color:#cfe4f2}
 @media(max-width:580px){
 .dual{grid-template-columns:1fr;gap:9px;padding:10px 0}
 .dual>div+div{padding:8px 0 0;border-left:0;border-top:1px solid #446075}
@@ -198,6 +204,7 @@ blockquote{font-size:16px}.top a{font-size:13px}.brand{font-size:17px}
 <section class="hero" aria-labelledby="name">
 <div class="row" id="titleRow"><h2 id="name"></h2><a class="weight" id="weights" hidden target="_blank" rel="noopener noreferrer">官方权重 ↗</a></div><p id="brief"></p>
 <div id="profile"></div>
+<div id="coverage" aria-label="样本规模与来源偏差"></div>
 <div id="dimensions"></div>
 <details id="method"></details>
 <div class="guide" id="guide" hidden></div>
@@ -208,7 +215,7 @@ blockquote{font-size:16px}.top a{font-size:13px}.brand{font-size:17px}
 <div class="controls"><h3 id="reviewsHeading">社区评论</h3>
 <div class="who">
 <input type="search" id="query" placeholder="搜索任务、评论或作者" aria-label="搜索当前模型的评论">
-<select id="source" aria-label="评论来源"><option value="">全部来源</option><option>LINUX DO</option><option>Reddit</option><option>Hacker News</option><option>V2EX</option></select>
+<select id="source" aria-label="评论来源"><option value="">全部来源</option><option>LINUX DO</option><option>Reddit</option><option>Hacker News</option><option>Hugging Face</option><option>V2EX</option></select>
 <select id="period" aria-label="评论时间范围"><option value="all">全部时间</option><option value="recent">近 7 天</option></select>
 </div></div>
 <button hidden id="caseFilter" aria-controls="feed"></button>
@@ -283,6 +290,31 @@ function renderProfile() {
         ${data.facets[k]}<span class="signs">${present?counts.map(([v,n])=>`<b class="${signClass[v]}">${n}</b>`).join(" / "):"暂无记录"}</span></button>`;
     }).join("")}</div>`;
   for(const k of evidenceKeys) $("axis-"+k).onclick=()=>showCases(k);
+  renderCoverage();
+}
+function renderCoverage() {
+  const c = model.coverage;
+  if (!c) { $("coverage").innerHTML = ""; return; }
+  const platChips = Object.entries(c.platforms).map(([p, n]) => {
+    const pct = c.total ? Math.floor(n * 100 / c.total) : 0;
+    return `<span class="covTag">${esc(p)} ${n} (${pct}%)</span>`;
+  }).join("");
+  const biasBadge = c.distinct_platforms < 2
+    ? `<span class="covWarn">来源偏差提示：仅单一平台 ${esc(c.dominant_platform || "—")}（100%）</span>`
+    : c.concentrated
+      ? `<span class="covWarn">来源集中提示：${esc(c.dominant_platform)} 占 ${c.dominant_share}%</span>`
+      : `<span class="covOk">跨 ${c.distinct_platforms} 个独立平台（主源 ${c.dominant_share}%）</span>`;
+  const gapBadge = c.votes_gap_min > 0
+    ? `<span class="covWarn">小样本 · 距 ${data.minVotes} 票口碑门槛差 ${c.votes_gap_min} 票（目标 ${data.goal} 票）</span>`
+    : `<span class="covOk">已达 ${data.minVotes} 票初评门槛${c.votes_gap_goal > 0 ? ` · 距 ${data.goal} 票目标差 ${c.votes_gap_goal} 票` : " · 已达采样目标"}</span>`;
+  const taskLabels = data.taskLabels || {};
+  const coreKeys = ["coding", "agent", "research", "design"];
+  const covered = coreKeys.filter(k => (c.tasks?.[k] || 0) > 0).map(k => `${taskLabels[k] || k} ${c.tasks[k]}`);
+  const missing = (c.missing_tasks || []).map(k => taskLabels[k] || k);
+  $("coverage").innerHTML = `<div class="covRow"><b>样本与偏差</b>${gapBadge}${biasBadge}</div>
+    <div class="covRow"><span>来源分布：${platChips || "暂无"}</span>
+    <span>语言：中文 ${c.languages.zh} (${c.zh_share}%) · 英文 ${c.languages.en} (${c.en_share}%)</span></div>
+    <div class="covRow"><span>核心任务覆盖 ${c.distinct_tasks}/4：${esc(covered.join(" · ") || "暂无")}${missing.length ? ` · 待补：${esc(missing.join("、"))}` : ""}</span></div>`;
 }
 function caseNote(c) {
   if (!c) return "";

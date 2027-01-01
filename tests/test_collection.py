@@ -1,10 +1,12 @@
 from datetime import date
 import json
+import os
 import unittest
+from unittest.mock import patch
 
-from reviews import sources
+from reviews import huggingface, sources, v2ex
 from reviews.build import prepare, source
-from reviews.collect import ROOT, collect, confirm_priority, read, report
+from reviews.collect import ROOT, collect, confirm_priority, feeds, read, report
 from reviews.intake import candidate, compile_names, group, mentions
 from reviews.triage import accept
 
@@ -208,3 +210,73 @@ class Connectors(unittest.TestCase):
                                                   member=dict(username="abc"), title="GLM-5.4", replies=1)])
         posts = list(sources.v2ex(self.watch, "2026-12-01", self.stats, "token", PATTERNS, fetch, lambda _: None))
         self.assertEqual(posts[1]["url"], "https://www.v2ex.com/t/3#reply3")
+
+    def test_collect_wires_v2ex_skip_resume_and_huggingface_feed(self):
+        clean_env = {k: v for k, v in os.environ.items() if k not in v2ex.TOKEN_ENV_VARS and k != "GH_TOKEN"}
+        with patch.dict(os.environ, clean_env, clear=True):
+            wired = feeds(WATCH, PATTERNS)
+            self.assertIsNotNone(wired["Hugging Face"])
+            self.assertIsNone(wired["V2EX"])
+            prior = dict(
+                schema=1,
+                sources={"V2EX": {"resume": {"schema": 1, "in_progress": True, "since": "2026-12-01",
+                                             "nodes": ["ai"], "current_node": "ai", "next_topic_page": 2}}},
+            )
+            skipped_state = collect(DAY, prior, WATCH, CATALOG, (), {"V2EX": wired["V2EX"]})
+            self.assertEqual(skipped_state["sources"]["V2EX"]["status"], "skipped")
+            self.assertEqual(skipped_state["sources"]["V2EX"]["reason"], "skipped_missing_token")
+            self.assertEqual(skipped_state["sources"]["V2EX"]["resume"]["next_topic_page"], 2)
+
+        # V2EX Chinese exact alias + resume persistence through collect() + Hugging Face row ingestion.
+        def v2_feed(since, stats):
+            return sources.v2ex(
+                dict(WATCH, v2ex_nodes=["ai"]),
+                since,
+                stats,
+                "synth-token",
+                PATTERNS,
+                fetch=lambda url, params, tok: dict(
+                    success=True,
+                    result=[dict(id=88, created=1798243200,
+                                 content="我亲测千问4-35B-A3B写 Python 代码重构一次通过，很稳。",
+                                 member=dict(username="v2_dev"), title="千问4-35B-A3B 实测", replies=0)],
+                    pagination=dict(per_page=20, total=1, pages=1),
+                ),
+                pause=lambda _: None,
+            )
+
+        hf_item = dict(
+            repo_id="Qwen/Qwen4-35B-A3B",
+            discussion_num=10,
+            event_id="6af5adb94cfd0f25669b57ab",
+            is_root=True,
+            url="https://huggingface.co/Qwen/Qwen4-35B-A3B/discussions/10",
+            discussion_url="https://huggingface.co/Qwen/Qwen4-35B-A3B/discussions/10",
+            event_url="https://huggingface.co/Qwen/Qwen4-35B-A3B/discussions/10#6af5adb94cfd0f25669b57ab",
+            title="Qwen4-35B-A3B coding experience",
+            root_context="",
+            raw_comment="I tested Qwen4-35B-A3B on coding and refactoring our service and it worked well.",
+            body="I tested Qwen4-35B-A3B on coding and refactoring our service and it worked well.",
+            author="hf_tester",
+            bot=False,
+            created_at="2026-12-26T10:00:00.000Z",
+            day="2026-12-26",
+        )
+        hf_row, hf_rec = huggingface.classify_event(
+            hf_item, huggingface.classify_repo("Qwen/Qwen4-35B-A3B", bound_model="qwen4-35b-a3b"), PATTERNS
+        )
+
+        def hf_feed(since, stats):
+            stats["queries"] += 2
+            stats["scanned"] += 3
+            yield dict(source="Hugging Face", url=hf_rec["url"], day=hf_rec["day"],
+                       context=hf_rec["repo_id"], body=None, row=hf_row, record=hf_rec)
+
+        combined = collect(DAY, {}, WATCH, CATALOG, (), {"V2EX": v2_feed, "Hugging Face": hf_feed})
+        self.assertEqual(combined["sources"]["V2EX"]["status"], "ok")
+        self.assertIn("resume", combined["sources"]["V2EX"])
+        self.assertEqual(combined["sources"]["V2EX"]["matched"], 1)
+        self.assertEqual(combined["sources"]["Hugging Face"]["status"], "ok")
+        self.assertEqual(combined["sources"]["Hugging Face"]["scanned"], 4)
+        self.assertEqual(combined["sources"]["Hugging Face"]["matched"], 1)
+        self.assertEqual({r["source"] for r in combined["rows"]}, {"V2EX", "Hugging Face"})

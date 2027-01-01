@@ -8,7 +8,7 @@ from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 
-from . import ability, audit, sources
+from . import ability, audit, huggingface, sources, v2ex
 from .build import md, prepare, summarize
 from .intake import candidate, compile_names, digest, group, identity
 
@@ -25,13 +25,16 @@ def save(path, obj):
     path.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
 
 
-def feeds(watch, patterns):
-    gh, v2 = os.getenv("GH_TOKEN"), os.getenv("V2EX_TOKEN")
+def feeds(watch, patterns, *, today=None, previous=None):
+    gh = os.getenv("GH_TOKEN")
+    v2 = v2ex.resolve_token()
+    today_str = today.isoformat() if isinstance(today, date) else None
     return {
         "GitHub Issues": lambda d, s: sources.issues(watch, d, s, gh),
         "GitHub Discussions": (lambda d, s: sources.discussions(watch, d, s, gh)) if gh else None,
         "Hacker News": lambda d, s: sources.hn(watch, d, s, patterns),
-        "V2EX": (lambda d, s: sources.v2ex(watch, d, s, v2, patterns)) if v2 else None,
+        "Hugging Face": lambda d, s: huggingface.feed(watch, d, s, patterns, today=today_str),
+        "V2EX": (lambda d, s: sources.v2ex(watch, d, s, v2, patterns, previous=previous)) if v2 else None,
     }
 
 
@@ -40,10 +43,11 @@ def collect(today, previous, watch, catalog, ignored, connectors=None):
     if previous and previous.get("schema") != 1:
         raise ValueError("Unrecognized prior snapshot")
     patterns = compile_names(watch)
+    v2_patterns = v2ex.compile_v2ex_patterns(watch)
     if set(patterns) != {m["id"] for m in catalog["models"]}:
         raise ValueError("Update watchlist.json and catalog.json together")
     if connectors is None:
-        connectors = feeds(watch, patterns)
+        connectors = feeds(watch, patterns, today=today, previous=previous)
     cutoff = (today - timedelta(days=89)).isoformat()
     cursors = previous.get("cursors", {}).copy()
     known = {r["url"] for m in catalog["models"] for r in m["reviews"]}
@@ -66,6 +70,11 @@ def collect(today, previous, watch, catalog, ignored, connectors=None):
         info = stats[name] = dict(since=since, queries=0, scanned=0, matched=0, capped=0,
                                   errors=[], status="skipped")
         if feed is None:
+            if name == "V2EX":
+                info["reason"] = "skipped_missing_token"
+                prior_resume = v2ex.extract_resume_from_previous(previous)
+                if prior_resume.in_progress or prior_resume.topic_watermarks or prior_resume.node_watermarks:
+                    info["resume"] = prior_resume.to_dict()
             continue
         try:
             for post in feed(since, info):
@@ -74,7 +83,31 @@ def collect(today, previous, watch, catalog, ignored, connectors=None):
                     continue
                 key = digest(post["source"], post["url"])
                 rows.pop(key, None)  # latest edit wins, even when the model name was removed
-                result = candidate(post, patterns)
+                if isinstance(post.get("row"), dict):
+                    result = post["row"]
+                elif isinstance(post.get("record"), dict):
+                    rec = post["record"]
+                    result = dict(
+                        id=rec["candidate_id"],
+                        source=rec["source"],
+                        url=rec["url"],
+                        day=rec["day"],
+                        account=rec["account"],
+                        models=rec["models"],
+                        lane=rec["lane"],
+                        explicit=(bool(rec["version_confirmed"] and len(rec["models"]) == 1)
+                                  if rec["lane"] == "experience" else bool(rec["text_explicit"])),
+                        fingerprint=rec["fingerprint"],
+                        first_hand=rec["first_hand"],
+                        service=rec["service"],
+                        sentiment=rec["sentiment"],
+                        tasks=rec["tasks"],
+                        tags=rec["tags"],
+                    )
+                elif post["source"] == "V2EX":
+                    result = v2ex.v2ex_candidate(post, v2_patterns)
+                else:
+                    result = candidate(post, patterns)
                 if result:
                     rows[key] = result
                     info["matched"] += 1

@@ -71,6 +71,113 @@ TASKS = {
     "research": r"math|science|research|paper|数学|科研|文献|论文",
     "design": r"svg|blender|design|three\.js|animation|设计|绘图|动画",
 }
+PLATFORM_LANG = {
+    "LINUX DO": "zh",
+    "V2EX": "zh",
+    "Reddit": "en",
+    "Hacker News": "en",
+    "GitHub": "en",
+}
+TASK_LABELS = {
+    "coding": "编程与调试",
+    "agent": "Agent 与工具",
+    "research": "数学与科研",
+    "design": "设计与前端",
+    "other": "其他与综合",
+}
+CATALOG_TASKS = {
+    "agent": (TASKS["agent"]
+              + r"|长上下文|长会话|通宵|多任务|自动化|并发|分步|权限|越权|重复调用"
+                r"|workbuddy|hermes|opendesign|mcp|subagent|autonomous|cli"),
+    "coding": (TASKS["coding"]
+               + r"|排查|故障|缺陷|插件|后端|嵌入式|调试|游戏|数据库|架构|构建|工程|脚本|项目|开发"
+                 r"|c\+\+|cuda|python|godot|metal|着色器|codex|opencode|claude code|codebuddy"
+                 r"|cursor|aider|cline|pi coder|llama\.cpp|patch|review|repo|git|test|ide"),
+    "research": (TASKS["research"]
+                 + r"|科学|知识问答|样本分析|反汇编|计算机视觉|实验|推理|算法|benchmark|eval|proof|theorem"),
+    "design": (TASKS["design"]
+               + r"|视觉|前端|仪表盘|画面|网站|布局|ui|ux|css|html|frontend|dashboard|3d|shader"),
+}
+CONTEXT_RIVAL = re.compile(
+    r"(?<![a-z0-9])(?:"
+    r"opus[ ._-]*5\.6|sonnet|haiku|fable|carbon|hydrogen|glimmer|muse[ ._-]*ember"
+    r"|claude[ ._-]*(?:3|4|5\.[0-46-9])|gpt[ ._-]*(?:4|5)(?:\.\d)?|o[134](?:[ ._-]*mini)?"
+    r"|gemini[ ._-]*(?:2|3)(?:\.\d)?|deepseek[ ._-]*(?:r1|v3)(?:\.\d)?"
+    r"|qwen[ ._-]*(?:2\.5|3(?:\.[0-79])?)|llama[ ._-]*[34]|mistral|grok[ ._-]*(?:3|4\.[0-79])"
+    r"|kimi[ ._-]*k2|glm[ ._-]*4(?:\.\d)?|minimax[ ._-]*m[23]"
+    r")(?![a-z0-9])",
+    re.I,
+)
+
+
+def detect_language(platform, text=""):
+    if platform in PLATFORM_LANG:
+        return PLATFORM_LANG[platform]
+    cjk = len(re.findall(r"[\u4e00-\u9fff]", text or ""))
+    return "zh" if cjk >= 2 else "en"
+
+
+def classify_tasks(text, existing=()):
+    """Map catalog task labels or inbox task tags into canonical task buckets."""
+    found = {t for t in existing if t in TASKS}
+    value = text or ""
+    for name, pattern in CATALOG_TASKS.items():
+        if re.search(pattern, value, re.I):
+            found.add(name)
+    return sorted(found) if found else ["other"]
+
+
+def assess_context_attribution(body, parent_texts, root_title, patterns):
+    """Conservatively check whether a post can be attributed to a single tracked model.
+
+    Never guesses a version when multiple tracked models or rival models appear.
+    """
+    body_clean = plain(body)
+    parent_clean = [plain(t) for t in (parent_texts or ()) if t]
+    root_clean = plain(root_title)
+    body_models = mentions(body_clean, patterns)
+    parent_models = sorted({m for text in parent_clean for m in mentions(text, patterns)})
+    root_models = mentions(root_clean, patterns)
+    all_models = sorted(set(body_models) | set(parent_models) | set(root_models))
+    body_rivals = sorted({m.group(0).lower() for m in CONTEXT_RIVAL.finditer(body_clean)})
+    context_rivals = sorted({
+        m.group(0).lower()
+        for text in [*parent_clean, root_clean]
+        for m in CONTEXT_RIVAL.finditer(text)
+    })
+
+    if len(body_models) > 1:
+        status, target, can_attribute = "ambiguous_multi_model", None, False
+    elif len(body_models) == 1:
+        target = body_models[0]
+        if body_rivals:
+            status, can_attribute = "explicit_with_comparison", False
+        elif (set(parent_models) | set(root_models)) - {target}:
+            status, can_attribute = "explicit_in_multi_model_thread", False
+        else:
+            status, can_attribute = "explicit_single", True
+    elif body_rivals:
+        status, target, can_attribute = "ambiguous_rival_model", None, False
+    elif not all_models:
+        status, target, can_attribute = "no_model", None, False
+    elif len(all_models) > 1:
+        status, target, can_attribute = "ambiguous_multi_model", None, False
+    elif context_rivals:
+        status, target, can_attribute = "ambiguous_rival_in_context", None, False
+    else:
+        status, target, can_attribute = "context_single", all_models[0], True
+
+    return dict(
+        status=status,
+        can_attribute=can_attribute,
+        target=target,
+        body_models=body_models,
+        parent_models=parent_models,
+        root_models=root_models,
+        all_models=all_models,
+        body_rivals=body_rivals,
+        context_rivals=context_rivals,
+    )
 
 
 def classify(body):

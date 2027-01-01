@@ -195,6 +195,50 @@ class ReviewTriage(unittest.TestCase):
             counts = prepare(self.saved())["models"][0]["all"]
             self.assertEqual(counts["n"], int(verdict == "negative"))
 
+    def test_huggingface_manual_matched_and_merge_paths(self):
+        hf_root = candidate(dict(POST, source="Hugging Face",
+                                 url="https://huggingface.co/Qwen/Qwen4-35B-A3B/discussions/28"), PATTERNS)
+        hf_event = candidate(dict(POST, author="SecondDev", source="Hugging Face",
+                                  url="https://huggingface.co/Qwen/Qwen4-35B-A3B/discussions/28#6af5adb94cfd0f25669b57ab"),
+                             PATTERNS)
+        hf_followup = candidate(dict(POST, source="Hugging Face",
+                                     url="https://huggingface.co/Qwen/Qwen4-35B-A3B/discussions/20",
+                                     body="I also tested Example 4 on another coding refactor."), PATTERNS)
+
+        # 1) Default unchecked HF snapshot -> check='not_applicable', requires --manual-review + --reason.
+        self.run_cli(inbox(hf_root, None), *APPROVE, post_id=hf_root["id"], reject=True)
+        self.run_cli(inbox(hf_root, None), *APPROVE, *MANUAL, post_id=hf_root["id"])
+        rec_manual = self.saved()["models"][0]["reviews"][0]["audit"]
+        self.assertEqual((rec_manual["source"], rec_manual["check"], rec_manual["method"]),
+                         ("Hugging Face", "not_applicable", "manual"))
+
+        # 2) Same-author follow-up on Hugging Face merges cleanly into canonical HF review URL.
+        state_multi = dict(inbox(hf_followup, None), rows=[hf_followup, hf_event])
+        self.run_cli(state_multi, "--merge", "--into", hf_root["url"],
+                     "--reason", "同平台同作者多帖反馈归并至主帖", post_id=hf_followup["id"])
+        deferred_path = self.catalog.parent / "deferred.json"
+        merged = audit.deferred_posts(deferred_path)[hf_followup["id"]]
+        self.assertEqual((merged["source"], merged["decision"], merged["merged_into"]),
+                         ("Hugging Face", "merge", hf_root["url"]))
+
+        # 3) Official confirm_hf 'matched' check is also supported without manual exception; missing/mismatch rejected.
+        state_matched = dict(inbox(hf_event, None), rows=[hf_event], checks={hf_event["id"]: "matched"})
+        second_fields = ("--verdict", "mixed", "--author", "SecondDev", "--task", "coding", "--summary", "事件回复转述")
+        self.run_cli(state_matched, *second_fields, *MANUAL, post_id=hf_event["id"], reject=True)
+        self.run_cli(state_matched, *second_fields, post_id=hf_event["id"])
+        rec_matched = self.saved()["models"][0]["reviews"][1]["audit"]
+        self.assertEqual((rec_matched["source"], rec_matched["check"], rec_matched["method"]),
+                         ("Hugging Face", "matched", "hf_api+human"))
+        for bad_check in ("missing", "mismatch"):
+            other_ev = candidate(dict(POST, author="ThirdDev", source="Hugging Face",
+                                      url="https://huggingface.co/Qwen/Qwen4-35B-A3B/discussions/99"), PATTERNS)
+            bad_state = dict(inbox(other_ev, None), rows=[other_ev], checks={other_ev["id"]: bad_check})
+            third_fields = ("--verdict", "positive", "--author", "ThirdDev", "--task", "coding", "--summary", "拒绝")
+            self.run_cli(bad_state, *third_fields, post_id=other_ev["id"], reject=True)
+            self.run_cli(bad_state, *third_fields, *MANUAL, post_id=other_ev["id"], reject=True)
+        prepared = prepare(self.saved(), (), audit.deferred_posts(deferred_path))
+        self.assertEqual(prepared["models"][0]["coverage"]["platforms"], {"Hugging Face": 2})
+
     def test_collector_to_catalog_and_back(self):
         def feed(since, stats):
             return iter([POST])
@@ -286,3 +330,85 @@ class ReviewTriage(unittest.TestCase):
         with self.assertRaises(ValueError):
             build(self.root)
         self.assertEqual([p.read_text(encoding="utf8") for p in paths], pages)
+
+    def test_defer_merge_ignore_reason_and_context_verified(self):
+        # 1. Defer requires reason, rejects manual-review/review fields, and is idempotent.
+        self.run_cli(inbox(self.row), "--defer", reject=True)
+        self.run_cli(inbox(self.row), "--defer", *MANUAL, reject=True)
+        self.run_cli(inbox(self.row), "--defer", "--reason", "待补充结果", *FIELDS, reject=True)
+        self.run_cli(inbox(self.row), "--defer", "--reason", "等待作者补充任务结果")
+        deferred_path = self.catalog.parent / "deferred.json"
+        records = audit.deferred_posts(deferred_path)
+        self.assertEqual(records[self.row["id"]]["decision"], "defer")
+        self.assertEqual(records[self.row["id"]]["method"], "defer")
+        before = self.files()
+        self.run_cli(inbox(self.row), "--defer", "--reason", "等待作者补充任务结果")
+        self.assertEqual(before, self.files())
+
+        # 2. Approving a deferred post removes it from deferred.json cleanly and binds optional quote.
+        self.run_cli(inbox(self.row), *APPROVE, "--quote", "I tried Example 4 for coding.")
+        self.assertEqual(audit.deferred_posts(deferred_path), {})
+        review = self.saved()["models"][0]["reviews"][0]
+        self.assertEqual(review["quote"], "I tried Example 4 for coding.")
+        # Re-running approval on the same snapshot fails closed without writing duplicates.
+        self.run_cli(inbox(self.row), *APPROVE, reject=True)
+        self.run_cli(inbox(self.row), "--defer", "--reason", "已入库不可暂缓", reject=True)
+
+        # 3. Same-author follow-up can be merged into canonical URL; wrong author/url rejected.
+        followup = candidate(dict(POST, url="https://news.ycombinator.com/item?id=8",
+                                  body="Follow-up on Example 4 coding: still solid!"), PATTERNS)
+        other_author = candidate(dict(POST, author="OtherUser", url="https://news.ycombinator.com/item?id=9"), PATTERNS)
+        state = dict(inbox(followup, None), rows=[followup, other_author])
+        self.run_cli(state, "--merge", "--reason", "合并追评", post_id=followup["id"], reject=True)
+        self.run_cli(state, "--merge", "--into", "https://news.ycombinator.com/item?id=999",
+                     "--reason", "合并追评", post_id=followup["id"], reject=True)
+        self.run_cli(state, "--merge", "--into", POST["url"], "--reason", "不同作者不可合并",
+                     post_id=other_author["id"], reject=True)
+        self.run_cli(state, "--merge", "--into", POST["url"], "--reason", "同作者追评已合并至主条",
+                     post_id=followup["id"])
+        before = self.files()
+        self.run_cli(state, "--merge", "--into", POST["url"], "--reason", "同作者追评已合并至主条",
+                     post_id=followup["id"])
+        self.assertEqual(before, self.files())
+        merged = audit.deferred_posts(deferred_path)[followup["id"]]
+        self.assertEqual((merged["decision"], merged["merged_into"]), ("merge", POST["url"]))
+        # Already merged post cannot be approved separately.
+        self.run_cli(state, *APPROVE, *MANUAL, post_id=followup["id"], reject=True)
+
+        # 4. Build validates deferred/merge integrity and rejects dangling merge targets.
+        (self.root / "web").mkdir(exist_ok=True)
+        for path in ("README.md", "web/reviews.template.html"):
+            shutil.copy(Path(__file__).resolve().parents[1] / path, self.root / path)
+        build(self.root)
+        bad_deferred = deepcopy(audit.deferred_posts(deferred_path))
+        bad_deferred[followup["id"]]["merged_into"] = "https://news.ycombinator.com/item?id=404"
+        bad_deferred[followup["id"]]["decision_sha256"] = audit.checksum(bad_deferred[followup["id"]])
+        deferred_path.write_text(json.dumps(bad_deferred), encoding="utf8")
+        with self.assertRaises(ValueError):
+            build(self.root)
+        deferred_path.unlink()
+
+        # 5. Ignore accepts optional public reason (still rejects --manual-review) and clears defer.
+        self.run_cli(state, "--defer", "--reason", "暂缓待核", post_id=other_author["id"])
+        self.run_cli(state, "--ignore", "--reason", "非任务体验", post_id=other_author["id"])
+        self.assertEqual(audit.ignored_posts(self.ignored)[other_author["id"]]["reason"], "非任务体验")
+        self.assertNotIn(other_author["id"], audit.deferred_posts(deferred_path))
+
+        # 6. Context-verified attribution approval requires explicit flags and single inherited model.
+        ctx_post = dict(POST, author="CtxAuthor", url="https://news.ycombinator.com/item?id=10",
+                        context="Example 4 launch thread", body="I used it for coding today and it worked great.")
+        ctx_row = candidate(ctx_post, PATTERNS)
+        self.assertEqual((ctx_row["lane"], ctx_row["explicit"]), ("attribution", False))
+        ctx_state = inbox(ctx_row, None)
+        ctx_fields = ("--verdict", "positive", "--author", "CtxAuthor", "--task", "coding", "--summary", "父帖核验转述")
+        self.run_cli(ctx_state, *ctx_fields, *MANUAL, post_id=ctx_row["id"], reject=True)
+        self.run_cli(ctx_state, *ctx_fields, "--context-verified", "--reason", "父帖单版本", post_id=ctx_row["id"], reject=True)
+        self.run_cli(ctx_state, *ctx_fields, *MANUAL, "--context-verified", post_id=ctx_row["id"])
+        saved_ctx = self.saved()["models"][0]["reviews"][-1]["audit"]
+        self.assertEqual(saved_ctx["method"], "manual+context")
+        # Context-verified is rejected on explicit experience rows.
+        explicit_new = candidate(dict(POST, author="NewExp", url="https://news.ycombinator.com/item?id=11"), PATTERNS)
+        self.run_cli(inbox(explicit_new, None), "--verdict", "positive", "--author", "NewExp",
+                     "--task", "coding", "--summary", "转述", *MANUAL, "--context-verified",
+                     post_id=explicit_new["id"], reject=True)
+        build(self.root)

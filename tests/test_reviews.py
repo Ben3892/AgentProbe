@@ -51,12 +51,19 @@ class Reviews(unittest.TestCase):
     def test_ability_requires_distinct_topics_and_authors(self):
         for urls in [("https://linux.do/t/topic/11/1", "https://linux.do/t/topic/11/2"),
                      ("https://www.reddit.com/r/a/comments/abc/title/",
-                      "https://www.reddit.com/r/a/comments/abc/title/xyz/")]:
+                      "https://www.reddit.com/r/a/comments/abc/title/xyz/"),
+                     ("https://huggingface.co/Qwen/Qwen3.8-27B/discussions/243",
+                      "https://huggingface.co/Qwen/Qwen3.8-27B/discussions/243#6af5adb94cfd0f25669b57ab")]:
             data = self.annotated("B", "B")
             for key in ("reviews", "assessments"):
                 for r, link in zip(data["models"][0][key], urls):
                     r["url"] = link
             self.assertIsNone(prepare(data)["models"][0]["ability"]["level"])
+        distinct_hf = self.annotated("B", "B")
+        for key in ("reviews", "assessments"):
+            distinct_hf["models"][0][key][0]["url"] = "https://huggingface.co/Qwen/Qwen3.8-27B/discussions/243"
+            distinct_hf["models"][0][key][1]["url"] = "https://huggingface.co/Qwen/Qwen3.8-27B/discussions/244#6af5adb94cfd0f25669b57ab"
+        self.assertEqual(prepare(distinct_hf)["models"][0]["ability"]["level"], "B")
         for key in ("reviews", "assessments"):
             data["models"][0][key][1].update(author="User0", url="https://linux.do/t/topic/12/1")
         self.assertIsNone(prepare(data)["models"][0]["ability"]["level"])
@@ -162,6 +169,30 @@ class Reviews(unittest.TestCase):
             build(root)
             self.assertNotIn("</script><img", (root / "web/reviews.html").read_text(encoding="utf8"))
             self.assertNotIn("[x](bad)", (root / "reviews/README.md").read_text(encoding="utf8"))
+
+    def test_sample_bias_and_coverage_metrics(self):
+        single_source = prepare(catalog(
+            entry(author="A", url="https://linux.do/t/topic/1/1", task="代码重构", verdict="positive"),
+            entry(author="B", url="https://linux.do/t/topic/2/1", task="Agent 工作流", verdict="mixed"),
+        ))["models"][0]
+        cov = single_source["coverage"]
+        self.assertEqual((cov["total"], cov["votes"], cov["votes_gap_min"], cov["votes_gap_goal"]), (2, 1, 29, 49))
+        self.assertTrue(cov["concentrated"])
+        self.assertEqual((cov["distinct_platforms"], cov["dominant_platform"], cov["dominant_share"]), (1, "LINUX DO", 100))
+        self.assertEqual((cov["languages"], cov["zh_share"], cov["en_share"]), ({"zh": 2, "en": 0}, 100, 0))
+        self.assertEqual(cov["distinct_tasks"], 2)
+        self.assertEqual(cov["missing_tasks"], ["research", "design"])
+
+        balanced = prepare(catalog(
+            entry(author="A", url="https://linux.do/t/topic/1/1", task="数学推理", verdict="positive"),
+            entry(author="B", url="https://news.ycombinator.com/item?id=10", task="Blender 3D 设计", verdict="positive"),
+            entry(author="C", url="https://www.reddit.com/r/ai/comments/abc/title/", task="Agent 编程", verdict="negative"),
+        ))["models"][0]["coverage"]
+        self.assertFalse(balanced["concentrated"])
+        self.assertEqual(balanced["distinct_platforms"], 3)
+        self.assertEqual(balanced["languages"], {"zh": 1, "en": 2})
+        self.assertEqual(balanced["distinct_tasks"], 4)
+        self.assertEqual(balanced["missing_tasks"], [])
 
     @unittest.skipUnless(shutil.which("node"), "requires Node.js")
     def test_web_filters(self):

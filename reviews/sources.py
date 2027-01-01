@@ -9,6 +9,7 @@ from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from .intake import digest, identity, mentions, plain
+from .v2ex import v2ex
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -187,43 +188,6 @@ def hn(watch, since, stats, patterns, fetch=request):
                 child = pending.pop()
                 yield from post(child, title)
                 pending.extend(child.get("children") or [])
-
-
-def v2ex(watch, since, stats, token, patterns, fetch=request, pause=time.sleep):
-    def get(path, page=1):
-        pause(1)
-        result = fetch("https://www.v2ex.com/api/v2/" + path, dict(p=page), token)
-        if not result.get("success") or not isinstance(result.get("result"), list):
-            raise ValueError("V2EX API")
-        return result["result"]
-
-    def post(raw, url, title):
-        day = datetime.fromtimestamp(raw["created"], timezone.utc).date().isoformat()
-        return dict(source="V2EX", url=url, author=raw["member"]["username"],
-                    context=title, day=day, body=raw["content"])
-
-    for node in watch["v2ex_nodes"]:
-        topics = get(f"nodes/{node}/topics")
-        stats["queries"] += 1
-        if topics:
-            stats["capped"] += 1  # latest topics only
-        for topic in topics:
-            title = topic["title"]
-            tid = number(topic["id"])
-            url = "https://www.v2ex.com/t/" + tid
-            yield post(topic, url, title)
-            if not topic["replies"] or not mentions(plain(title + " " + topic["content"]), patterns):
-                continue
-            count = 0
-            for page in (1, 2):
-                replies = get(f"topics/{tid}/replies", page)
-                for reply in replies:
-                    yield post(reply, url + "#reply" + number(reply["id"]), title)
-                count += len(replies)
-                if not replies or count >= topic["replies"]:
-                    break
-            if count < topic["replies"]:
-                stats["capped"] += 1
 
 
 def confirm_hn(row, fetch=request):

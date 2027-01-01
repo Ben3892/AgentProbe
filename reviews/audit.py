@@ -5,6 +5,7 @@ import json
 import re
 
 HN = "Hacker News"
+HF = "Hugging Face"
 HN_CHECKS = ("matched", "missing", "mismatch", "changed", "unavailable")
 
 
@@ -32,26 +33,48 @@ def is_digest(value, size=24):
     return isinstance(value, str) and len(value) == size and bool(re.fullmatch("[0-9a-f]+", value))
 
 
-def method(source, check, decision, manual, reason):
+def valid_reason(reason):
+    return (isinstance(reason, str) and reason == reason.strip()
+            and reason.isprintable() and any(c.isalpha() for c in reason)
+            and len(reason) <= 240)
+
+
+def method(source, check, decision, manual, reason, *, context_verified=False):
     """Use the same policy on admission and when re-reading a recorded decision."""
     if source == HN:
         if check not in (*HN_CHECKS, "unchecked"):
             raise ValueError("Unknown Hacker News check")
+    elif source == HF:
+        if check not in (*HN_CHECKS, "not_applicable"):
+            raise ValueError("Unknown Hugging Face check")
     elif source not in ("V2EX", "GitHub") or check != "not_applicable":
         raise ValueError("Check does not apply to this source")
 
     if decision == "ignore":
-        if manual or reason is not None:
+        if manual or context_verified:
             raise ValueError("Ignore does not take an exception")
+        if reason is not None and not valid_reason(reason):
+            raise ValueError("Invalid ignore reason")
         return "ignore"
+    if decision in ("defer", "merge"):
+        if manual or context_verified:
+            raise ValueError(f"{decision} does not take --manual-review")
+        if not valid_reason(reason):
+            raise ValueError(f"{decision} requires a short --reason")
+        return decision
     if source == "GitHub" or check in ("missing", "mismatch"):
         raise ValueError(f"Cannot approve {source} ({check})")
+    if context_verified:
+        if not manual or not valid_reason(reason):
+            raise ValueError("Context-verified approval requires --manual-review and a short --reason")
+        if check == "matched":
+            return "hf_api+context" if source == HF else "hn_api+context"
+        return "manual+context"
     if check == "matched":
         if manual or reason is not None:
             raise ValueError("A matched check does not take an exception")
-        return "hn_api+human"
-    if (not manual or not isinstance(reason, str) or reason != reason.strip()
-            or not reason.isprintable() or not any(c.isalpha() for c in reason) or len(reason) > 240):
+        return "hf_api+human" if source == HF else "hn_api+human"
+    if not manual or not valid_reason(reason):
         raise ValueError(f"{source} ({check}) requires --manual-review and a short --reason")
     return "manual"
 
@@ -64,10 +87,12 @@ def checksum(record, model=None, review=None):
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
-def validate(record, candidate_id, *, model=None, review=None, platform=None, as_of=None):
+def validate(record, candidate_id, *, model=None, review=None, platform=None, as_of=None, deferred=False):
     required = {"candidate_id", "source", "snapshot_sha256", "snapshot_day", "reviewed_at",
                 "check", "method", "fingerprint", "decision", "decision_sha256"}
-    if (not isinstance(record, dict) or set(record) not in (required, required | {"reason"})
+    optional = {"reason"} | ({"merged_into"} if deferred else set())
+    if (not isinstance(record, dict) or not required.issubset(record)
+            or not set(record).issubset(required | optional)
             or not is_digest(candidate_id) or record["candidate_id"] != candidate_id
             or not is_digest(record["snapshot_sha256"], 64) or not is_digest(record["fingerprint"])):
         raise ValueError("Invalid review provenance")
@@ -76,16 +101,33 @@ def validate(record, candidate_id, *, model=None, review=None, platform=None, as
             or datetime.strptime(timestamp, "%Y-%m-%dT%H:%M:%SZ").isoformat() + "Z" != timestamp
             or day(record["snapshot_day"]) > day(timestamp[:10])):
         raise ValueError("Invalid review time")
-    decision = "ignore" if review is None else review["verdict"]
-    if review is not None and (record["source"] != platform or review["date"] > record["snapshot_day"]
-                               or timestamp[:10] > as_of):
-        raise ValueError("Review source or date conflicts with provenance")
+    if review is not None:
+        decision = review["verdict"]
+        if (record["source"] != platform or review["date"] > record["snapshot_day"]
+                or timestamp[:10] > as_of):
+            raise ValueError("Review source or date conflicts with provenance")
+    elif deferred:
+        decision = record.get("decision")
+        if decision not in ("defer", "merge"):
+            raise ValueError("Expected defer or merge decision")
+    else:
+        decision = "ignore"
+    context_verified = record["method"] in ("manual+context", "hn_api+context", "hf_api+context")
+    manual = record["method"] in ("manual", "manual+context", "hn_api+context", "hf_api+context")
     expected = method(record["source"], record["check"], decision,
-                      record["method"] == "manual", record.get("reason"))
+                      manual, record.get("reason"), context_verified=context_verified)
+    needs_reason = expected in ("manual", "defer", "merge", "manual+context", "hn_api+context")
+    allows_reason = needs_reason or expected == "ignore"
     if (decision != record["decision"] or record["method"] != expected
-            or ("reason" in record) != (expected == "manual")
+            or (needs_reason and "reason" not in record)
+            or (not allows_reason and "reason" in record)
+            or (("merged_into" in record) != (expected == "merge"))
             or record["decision_sha256"] != checksum(record, model, review)):
         raise ValueError("Review and recorded decision disagree")
+    if expected == "merge":
+        target = record.get("merged_into")
+        if not isinstance(target, str) or not target or target != target.strip() or not target.isascii():
+            raise ValueError("Invalid merged_into target")
 
 
 def ignored_posts(path):
@@ -100,4 +142,16 @@ def ignored_posts(path):
     for key, record in records.items():
         if record is not None:
             validate(record, key)
+    return records
+
+
+def deferred_posts(path):
+    """Load and validate deferred or author-merged candidate records."""
+    if not path.exists():
+        return {}
+    records = loads(path.read_bytes())
+    if not isinstance(records, dict) or not all(is_digest(key) for key in records):
+        raise ValueError("Invalid deferred posts")
+    for key, record in records.items():
+        validate(record, key, deferred=True)
     return records

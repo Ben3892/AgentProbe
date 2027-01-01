@@ -6,7 +6,10 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from . import ability, audit
-from .intake import digest
+from .intake import TASK_LABELS, classify_tasks, detect_language, digest
+
+CORE_TASKS = ("coding", "agent", "research", "design")
+ALL_TASKS = (*CORE_TASKS, "other")
 
 SITE = "https://ben3892.github.io/agentprobe/reviews/"
 LABELS = {"positive": "好评", "negative": "差评", "mixed": "有褒有贬", "unverified": "版本待核"}
@@ -61,6 +64,8 @@ def source(url):
         return "Hacker News"
     if re.fullmatch(r"https://www\.v2ex\.com/t/[1-9]\d*(?:#reply[1-9]\d*)?", url):
         return "V2EX"
+    if re.fullmatch(r"https://huggingface\.co/[A-Za-z0-9_-]+/[A-Za-z0-9][A-Za-z0-9_.-]*/discussions/[1-9]\d*(?:#[0-9a-f]{24})?", url):
+        return "Hugging Face"
     raise ValueError(f"Expected a direct forum URL: {url}")
 
 
@@ -90,14 +95,49 @@ def validate_guide(guide, rows):
         used.add(case["url"])
 
 
-def prepare(data, ignored=()):
+def coverage_summary(rows, stats):
+    """Compute transparent sample-size, platform/language bias, and threshold-gap metrics."""
+    platforms = Counter(r["platform"] for r in rows)
+    ordered = dict(platforms.most_common())
+    total = len(rows)
+    dom_platform, dom_count = platforms.most_common(1)[0] if platforms else (None, 0)
+    dom_share = (dom_count * 100 // total) if total else 0
+    languages = Counter(detect_language(r["platform"], r.get("quote", "")) for r in rows)
+    zh, en = languages["zh"], languages["en"]
+    tasks = Counter()
+    for r in rows:
+        for cat in classify_tasks(r["task"]):
+            tasks[cat] += 1
+    votes = stats["n"]
+    dates = [r["date"] for r in rows]
+    return dict(
+        total=total,
+        votes=votes,
+        votes_gap_min=max(0, MIN_VOTES - votes),
+        votes_gap_goal=max(0, ability.GOAL - votes),
+        platforms=ordered,
+        distinct_platforms=len(ordered),
+        dominant_platform=dom_platform,
+        dominant_share=dom_share,
+        concentrated=(total > 0 and (dom_share >= 75 or len(ordered) < 2)),
+        languages={"zh": zh, "en": en},
+        zh_share=(zh * 100 // total) if total else 0,
+        en_share=(en * 100 // total) if total else 0,
+        tasks={k: tasks[k] for k in ALL_TASKS},
+        distinct_tasks=sum(1 for k in CORE_TASKS if tasks[k] > 0),
+        missing_tasks=[k for k in CORE_TASKS if tasks[k] == 0],
+        date_span=[min(dates), max(dates)] if dates else None,
+    )
+
+
+def prepare(data, ignored=(), deferred=()):
     """Reject duplicates instead of silently choosing a vote."""
     if not isinstance(data, dict) or not isinstance(data.get("models"), list):
         raise ValueError("Invalid catalog")
     snapshot = audit.day(data.get("as_of"))
     start = (snapshot - timedelta(days=6)).isoformat()
     models, ids, names = [], set(), set()
-    posts, audited = set(), set()
+    posts, audited, urls = set(), set(), set()
     for model in data["models"]:
         if not isinstance(model, dict) or not isinstance(model.get("reviews"), list):
             raise ValueError("Invalid model or reviews")
@@ -127,6 +167,7 @@ def prepare(data, ignored=()):
             if post in ignored or post in audited or ("audit" in row and post in posts):
                 raise ValueError("Conflicting decisions for the same candidate")
             posts.add(post)
+            urls.add(row["url"])
             if "audit" in row:
                 audit.validate(row["audit"], post, model=key, review=row,
                                platform=platform, as_of=data["as_of"])
@@ -144,13 +185,22 @@ def prepare(data, ignored=()):
         profile = ability.assess(model.get("assessments", []), rows)
         public = {k: v for k, v in model.items() if k != "assessments"}
         rows.sort(key=lambda r: r["date"], reverse=True)
-        models.append(dict(public, reviews=rows, ability=profile, all=summarize(rows),
-                           recent=summarize(r for r in rows if r["recent"])))
+        all_stats = summarize(rows)
+        models.append(dict(public, reviews=rows, ability=profile, all=all_stats,
+                           recent=summarize(r for r in rows if r["recent"]),
+                           coverage=coverage_summary(rows, all_stats)))
     if not models:
         raise ValueError("No models in catalog")
+    if isinstance(deferred, dict):
+        for key, record in deferred.items():
+            if key in posts or key in ignored:
+                raise ValueError("Conflicting deferred or merged candidate")
+            if record["decision"] == "merge" and record["merged_into"] not in urls:
+                raise ValueError("Merged candidate references a missing review")
     return dict(models=models, as_of=snapshot.isoformat(), start=start, labels=LABELS,
                 facets=ability.FACETS, signals=ability.SIGNALS, levels=ability.LEVELS,
-                method=ability.METHOD, goal=ability.GOAL, rules=RULES, note=NOTE, guideNote=GUIDE_NOTE, minVotes=MIN_VOTES)
+                taskLabels=TASK_LABELS, method=ability.METHOD, goal=ability.GOAL,
+                rules=RULES, note=NOTE, guideNote=GUIDE_NOTE, minVotes=MIN_VOTES)
 
 
 def md(text):
@@ -201,12 +251,37 @@ def dimension_table(data):
     return "\n".join(lines) + "\n\n"
 
 
+def bias_table(data):
+    lines = ["### 样本规模与来源偏差", "",
+             f"口碑与能力评价均受样本量、社区来源和语言构成影响。单一来源占比 ≥ 75% 或不足 2 个独立来源时标出集中度提示；"
+             f"口碑初评门槛为 {MIN_VOTES} 票明确正负评价，长期采样目标为 {ability.GOAL} 票。", "",
+             "| 版本 | 总记录 / 有效票 | 距 30 / 50 票缺口 | 来源分布 | 来源集中度 | 中 / 英占比 | 覆盖核心任务 |",
+             "|---|---:|---:|---|---|---:|---|"]
+    for m in data["models"]:
+        c = m["coverage"]
+        plats = " · ".join(f"{k} {v}" for k, v in c["platforms"].items()) or "—"
+        if c["distinct_platforms"] < 2:
+            bias = f"单一来源（{c['dominant_platform']} 100%）" if c["dominant_platform"] else "无样本"
+        elif c["concentrated"]:
+            bias = f"偏集中（{c['dominant_platform']} {c['dominant_share']}%）"
+        else:
+            bias = f"{c['distinct_platforms']} 源分散（主源 {c['dominant_share']}%）"
+        covered = [TASK_LABELS[k] for k in CORE_TASKS if c["tasks"][k] > 0]
+        task_cell = f"{c['distinct_tasks']}/4（{'、'.join(covered)}）" if covered else "0/4"
+        lines.append(
+            f"| [{md(m['name'])}]({SITE}#{m['id']}) | {c['total']} / {c['votes']} "
+            f"| {c['votes_gap_min']} / {c['votes_gap_goal']} | {md(plats)} | {md(bias)} "
+            f"| {c['zh_share']}% / {c['en_share']}% | {md(task_cell)} |"
+        )
+    return "\n".join(lines) + "\n\n"
+
+
 def markdown(data):
     blocks = ["# 模型能力与口碑 · 社区评论", f"[交互筛选]({SITE}) · [原始数据](catalog.json) · "
               f"[返回 AgentProbe](../README.md) · 快照 {data['as_of']}",
               "[每日采集与审核](collection.md) · [候选池](https://github.com/Ben3892/AgentProbe/tree/review-inbox) · [运行记录](https://github.com/Ben3892/AgentProbe/actions/workflows/community-reviews.yml)",
               NOTE, f"少于 {MIN_VOTES} 条明确好评或差评的版本暂不定口碑等级。",
-              guide_table(data) + dimension_table(data) + "### 各版本口碑\n\n" + summary_table(data), "## 怎么读这些评价", RULES,
+              guide_table(data) + dimension_table(data) + "### 各版本口碑\n\n" + summary_table(data) + "\n\n" + bias_table(data).rstrip(), "## 怎么读这些评价", RULES,
               "这是 AgentProbe 的小样本分级。帖子标题和正文用于识别版本，未独立核验后端路由。"
               "论坛点赞、跑分和本站脚本回放不计入。引号内保留原文，其他内容是中文转述。"
               "链接指向原帖、楼层或 Reddit 讨论串，可按账号查找回复。",
@@ -248,8 +323,10 @@ def markdown(data):
 def build(root: Path):
     folder = root / "reviews"
     ignored = folder / "ignored.json"
+    deferred = folder / "deferred.json"
     data = prepare(audit.loads((folder / "catalog.json").read_bytes()),
-                   audit.ignored_posts(ignored) if ignored.exists() else ())
+                   audit.ignored_posts(ignored) if ignored.exists() else (),
+                   audit.deferred_posts(deferred) if deferred.exists() else ())
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     template = (root / "web/reviews.template.html").read_text(encoding="utf8")
     readme = (root / "README.md").read_text(encoding="utf8")
@@ -263,7 +340,12 @@ def build(root: Path):
     overview = guide_table(data)
     if overview:
         intro += overview + dimension_table(data) + "### 各版本口碑\n\n"
-    updated = readme.partition(START)[0] + START + intro + summary_table(data) + "\n" + END + readme.partition(END)[2]
+    updated = (readme.partition(START)[0] + START + intro + summary_table(data) + "\n\n"
+               + bias_table(data).rstrip() + "\n" + END + readme.partition(END)[2])
     (root / "web/reviews.html").write_text(template.replace("__CATALOG__", payload), encoding="utf8")
     (folder / "README.md").write_text(markdown(data), encoding="utf8")
     (root / "README.md").write_text(updated, encoding="utf8")
+
+
+if __name__ == "__main__":
+    build(Path(__file__).resolve().parents[1])
