@@ -195,6 +195,50 @@ class ReviewTriage(unittest.TestCase):
             counts = prepare(self.saved())["models"][0]["all"]
             self.assertEqual(counts["n"], int(verdict == "negative"))
 
+    def test_huggingface_manual_matched_and_merge_paths(self):
+        hf_root = candidate(dict(POST, source="Hugging Face",
+                                 url="https://huggingface.co/Qwen/Qwen4-35B-A3B/discussions/28"), PATTERNS)
+        hf_event = candidate(dict(POST, author="SecondDev", source="Hugging Face",
+                                  url="https://huggingface.co/Qwen/Qwen4-35B-A3B/discussions/28#6af5adb94cfd0f25669b57ab"),
+                             PATTERNS)
+        hf_followup = candidate(dict(POST, source="Hugging Face",
+                                     url="https://huggingface.co/Qwen/Qwen4-35B-A3B/discussions/20",
+                                     body="I also tested Example 4 on another coding refactor."), PATTERNS)
+
+        # 1) Default unchecked HF snapshot -> check='not_applicable', requires --manual-review + --reason.
+        self.run_cli(inbox(hf_root, None), *APPROVE, post_id=hf_root["id"], reject=True)
+        self.run_cli(inbox(hf_root, None), *APPROVE, *MANUAL, post_id=hf_root["id"])
+        rec_manual = self.saved()["models"][0]["reviews"][0]["audit"]
+        self.assertEqual((rec_manual["source"], rec_manual["check"], rec_manual["method"]),
+                         ("Hugging Face", "not_applicable", "manual"))
+
+        # 2) Same-author follow-up on Hugging Face merges cleanly into canonical HF review URL.
+        state_multi = dict(inbox(hf_followup, None), rows=[hf_followup, hf_event])
+        self.run_cli(state_multi, "--merge", "--into", hf_root["url"],
+                     "--reason", "同平台同作者多帖反馈归并至主帖", post_id=hf_followup["id"])
+        deferred_path = self.catalog.parent / "deferred.json"
+        merged = audit.deferred_posts(deferred_path)[hf_followup["id"]]
+        self.assertEqual((merged["source"], merged["decision"], merged["merged_into"]),
+                         ("Hugging Face", "merge", hf_root["url"]))
+
+        # 3) Official confirm_hf 'matched' check is also supported without manual exception; missing/mismatch rejected.
+        state_matched = dict(inbox(hf_event, None), rows=[hf_event], checks={hf_event["id"]: "matched"})
+        second_fields = ("--verdict", "mixed", "--author", "SecondDev", "--task", "coding", "--summary", "事件回复转述")
+        self.run_cli(state_matched, *second_fields, *MANUAL, post_id=hf_event["id"], reject=True)
+        self.run_cli(state_matched, *second_fields, post_id=hf_event["id"])
+        rec_matched = self.saved()["models"][0]["reviews"][1]["audit"]
+        self.assertEqual((rec_matched["source"], rec_matched["check"], rec_matched["method"]),
+                         ("Hugging Face", "matched", "hf_api+human"))
+        for bad_check in ("missing", "mismatch"):
+            other_ev = candidate(dict(POST, author="ThirdDev", source="Hugging Face",
+                                      url="https://huggingface.co/Qwen/Qwen4-35B-A3B/discussions/99"), PATTERNS)
+            bad_state = dict(inbox(other_ev, None), rows=[other_ev], checks={other_ev["id"]: bad_check})
+            third_fields = ("--verdict", "positive", "--author", "ThirdDev", "--task", "coding", "--summary", "拒绝")
+            self.run_cli(bad_state, *third_fields, post_id=other_ev["id"], reject=True)
+            self.run_cli(bad_state, *third_fields, *MANUAL, post_id=other_ev["id"], reject=True)
+        prepared = prepare(self.saved(), (), audit.deferred_posts(deferred_path))
+        self.assertEqual(prepared["models"][0]["coverage"]["platforms"], {"Hugging Face": 2})
+
     def test_collector_to_catalog_and_back(self):
         def feed(since, stats):
             return iter([POST])

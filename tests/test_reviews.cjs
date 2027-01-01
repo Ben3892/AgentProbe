@@ -85,6 +85,9 @@ for (const m of models) {
     assert.equal(count(), m.all[verdict]);
   }
   get("btn-all").onclick();
+  get("source").value = "Hugging Face";
+  get("source").onchange();
+  assert.equal(count(), m.reviews.filter(r => r.platform==="Hugging Face").length);
   get("source").value = "Reddit";
   get("source").onchange();
   get("period").value = "recent";

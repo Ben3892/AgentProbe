@@ -45,7 +45,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Check the collector and catalog
-        run: python3 -m unittest tests.test_review_triage tests.test_collection tests.test_reviews tests.test_v2ex
+        run: python3 -m unittest tests.test_review_triage tests.test_collection tests.test_reviews tests.test_review_funnel tests.test_v2ex tests.test_huggingface
       - name: Collect public references
         env:
           GH_TOKEN: ${{ github.token }}

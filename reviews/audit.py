@@ -5,6 +5,7 @@ import json
 import re
 
 HN = "Hacker News"
+HF = "Hugging Face"
 HN_CHECKS = ("matched", "missing", "mismatch", "changed", "unavailable")
 
 
@@ -43,6 +44,9 @@ def method(source, check, decision, manual, reason, *, context_verified=False):
     if source == HN:
         if check not in (*HN_CHECKS, "unchecked"):
             raise ValueError("Unknown Hacker News check")
+    elif source == HF:
+        if check not in (*HN_CHECKS, "not_applicable"):
+            raise ValueError("Unknown Hugging Face check")
     elif source not in ("V2EX", "GitHub") or check != "not_applicable":
         raise ValueError("Check does not apply to this source")
 
@@ -63,11 +67,13 @@ def method(source, check, decision, manual, reason, *, context_verified=False):
     if context_verified:
         if not manual or not valid_reason(reason):
             raise ValueError("Context-verified approval requires --manual-review and a short --reason")
-        return "hn_api+context" if check == "matched" else "manual+context"
+        if check == "matched":
+            return "hf_api+context" if source == HF else "hn_api+context"
+        return "manual+context"
     if check == "matched":
         if manual or reason is not None:
             raise ValueError("A matched check does not take an exception")
-        return "hn_api+human"
+        return "hf_api+human" if source == HF else "hn_api+human"
     if not manual or not valid_reason(reason):
         raise ValueError(f"{source} ({check}) requires --manual-review and a short --reason")
     return "manual"
@@ -106,8 +112,8 @@ def validate(record, candidate_id, *, model=None, review=None, platform=None, as
             raise ValueError("Expected defer or merge decision")
     else:
         decision = "ignore"
-    context_verified = record["method"] in ("manual+context", "hn_api+context")
-    manual = record["method"] in ("manual", "manual+context", "hn_api+context")
+    context_verified = record["method"] in ("manual+context", "hn_api+context", "hf_api+context")
+    manual = record["method"] in ("manual", "manual+context", "hn_api+context", "hf_api+context")
     expected = method(record["source"], record["check"], decision,
                       manual, record.get("reason"), context_verified=context_verified)
     needs_reason = expected in ("manual", "defer", "merge", "manual+context", "hn_api+context")

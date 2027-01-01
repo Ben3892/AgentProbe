@@ -13,7 +13,8 @@
 | GitHub Issues | 指定公开仓库（含 Aider、Cline），每个检索词取最近更新的 8 个问题，每个问题取末两页回复，每页最多 100 条 | 只作工程线索 |
 | GitHub Discussions | 指定仓库各取最近更新的 10 个讨论，每帖最后 16 条评论和各自最后 8 条回复 | 只作工程线索 |
 | Hacker News | [Algolia](https://hn.algolia.com/api) 按别名查故事和评论，每次最多 80 条，按编号去重后展开至多 12 个标题明确的讨论串 | 逐条链接到原帖 |
-| V2EX | 可选。配置仓库 Actions secret `V2EX_TOKEN` 后读取指定节点首屏和相关主题前两页回复 | 使用 [个人令牌](https://www.v2ex.com/help/personal-access-token)，不配置则跳过 |
+| Hugging Face | 无密钥读取 12 个精确版本绑定的官方模型仓库 Discussions（跳过 PR、举报与隐藏事件），执行原版 vs 量化（GGUF/AWQ/GPTQ 等）、衍生（LoRA/微调/蒸馏/合并）、纯部署报错与跨代/兄弟版本四维消歧 | 仅原版第一人称任务体验进入待审候选，链接到讨论帖或 `#event_id` |
+| V2EX | 可选。配置仓库 Actions secret `V2EX_TOKEN` 后通过官方 API 2.0 轮询 7 个中文技术与 AI 节点（含主帖附言、回复分页水位线与跨运行 `ResumeCursor` 断点续采，兼容中英文精确版本别名） | 使用 [个人令牌](https://www.v2ex.com/help/personal-access-token)，未配置时优雅跳过并记录 `skipped_missing_token` 诊断 |
 
 GitHub 自动提供本仓库的令牌。采集任务只读，单独的发布任务将四个数据文件快进推送到 review-inbox，主分支的评论、评分和网页不会自动发生变化。首次运行回看 30 个 UTC 自然日，后续每个来源回到上次成功日期前两天。GitHub Issues 与 Hacker News 在检索词变更后各回查至少 30 天，GitHub Issues 的仓库范围变化也会触发。只有成功后才记住此次配置，检索上限仍生效。按原帖创建日期过滤，可能漏掉较早的编辑、未写版本号的楼层和搜索未返回的原帖。这些计数无法代表全站用户。
 
@@ -50,15 +51,15 @@ git show FETCH_HEAD:state.json > build/review-inbox.json
 git rev-parse FETCH_HEAD
 ```
 
-审核命令只在本地读写。将以下环境变量换成候选编号、公开账号、任务和中文转述。命令按编号读取同一快照内的 `checks`，核对来源、原帖链接、账号散列和日期，只接收明确提到单一版本的 Hacker News 和 V2EX 第一人称体验。即使倾向初筛为好评、复查一致，也必须由审核者明确给出 `--verdict`。选择 `positive`、`negative`、`mixed` 或 `unverified`，后两种只展示，适用相同审核要求。
+审核命令只在本地读写。将以下环境变量换成候选编号、公开账号、任务和中文转述。命令按编号读取同一快照内的 `checks`，核对来源、原帖链接、账号散列和日期，只接收明确提到单一版本的 Hacker News、Hugging Face 和 V2EX 第一人称体验。即使倾向初筛为好评、复查一致，也必须由审核者明确给出 `--verdict`。选择 `positive`、`negative`、`mixed` 或 `unverified`，后两种只展示，适用相同审核要求。
 
 | 来源与复查结果 | 可执行的审核操作 |
 |---|---|
-| HN `matched` | 阅读上下文后用常规命令，不加例外参数 |
-| HN `missing` 或 `mismatch` | 原帖缺失或身份不符，拒绝收录。可忽略，或待后续快照重新核验 |
-| HN `changed`、`unavailable` 或没有该编号的检查（`unchecked`） | 直接核对原帖并确认差异或补查结果后，同时提供 `--manual-review` 和 `--reason` |
-| V2EX（`not_applicable`） | 没有接入独立的官方复查，走同一人工核验路径，不能套用 HN 结果 |
-| 未知状态、畸形快照、重复编号、非 HN 或无对应候选的检查 | 拒绝处理，检查快照来源和格式，不能用人工参数绕过 |
+| HN / HF `matched` | 官方接口复查一致，阅读上下文后用常规命令，不加例外参数 |
+| HN / HF `missing` 或 `mismatch` | 原帖缺失或身份不符，拒绝收录。可忽略，或待后续快照重新核验 |
+| HN / HF `changed`、`unavailable` 或 HN 没有该编号的检查（`unchecked`） | 直接核对原帖并确认差异或补查结果后，同时提供 `--manual-review` 和 `--reason` |
+| Hugging Face / V2EX（`not_applicable`） | 快照未附在线复查记录时走同一人工核验路径，核对原帖与版本归属后提供 `--manual-review` 和 `--reason` |
+| 未知状态、畸形快照、重复编号、非支持来源或无对应候选的检查 | 拒绝处理，检查快照来源和格式，不能用人工参数绕过 |
 
 常规命令示例（仅 HN `matched`）如下。
 
@@ -83,7 +84,7 @@ python3 -m reviews.triage build/review-inbox.json "$ID" \
 
 ## 追溯、漏斗核算与构建
 
-- 运行 `python3 -m reviews.funnel --snapshot build/review-inbox.json` 可离线复现按模型版本、平台来源、日期区间、语言与任务类别五维统计的全漏斗核算报告、主要排除原因、显式不可观测环节及按边际价值排序的优先审核队列。
+- 运行 `python3 -m reviews.funnel`（或附 `--snapshot build/review-inbox.json` 联合候选池快照）可离线复现按模型版本、平台来源（LINUX DO / Hacker News / Reddit / Hugging Face / V2EX / GitHub）、日期区间、语言与任务类别五维统计的全漏斗核算报告、主要排除原因、显式不可观测环节及按边际价值排序的优先审核队列。
 - 收录时将 `audit` 与评价一起原子写入 `catalog.json`。忽略时原子写入 `ignored.json`；暂缓与同作者合并原子写入 `deferred.json`。旧版编号列表仍可读取，首次新增忽略时旧编号映射到 `null`。历史评价可没有 `audit`，不补造核验记录。
 - 构建产物（`README.md`、`reviews/README.md` 与 `web/reviews.html`）在保持社区口碑与五维 S–D 任务能力证据严格分离的基础上，显式展示各版本的样本量、来源分布与集中度提示、中英文占比、核心任务覆盖与距离门槛缺口。
 - `candidate_id` 由来源与原帖链接计算。`snapshot_sha256` 对原始快照文件逐字节计算，可用 `shasum -a 256 build/review-inbox.json` 对照，再按编号查找 `rows` 和 `checks`。记录还包含来源、快照日期、UTC 决策时间、核验方式、检查状态、候选清洗后正文的 `fingerprint`、决定及必要的理由。正文发生变化时指纹仍指向快照中的版本。摘要能检测改动，不能证明外部来源真实，快照应来自可信的采集提交。
@@ -100,7 +101,8 @@ git diff
 ## 本地排查
 
 ```bash
-python3 -m unittest tests.test_review_triage tests.test_collection tests.test_reviews
+python3 -m unittest tests.test_review_triage tests.test_collection tests.test_reviews tests.test_review_funnel tests.test_v2ex tests.test_huggingface
+python3 -m reviews.funnel
 python3 -m reviews.collect --out build/inbox
 python3 -m reviews.collect --previous build/inbox/state.json --out build/next
 ```

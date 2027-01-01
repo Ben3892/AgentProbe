@@ -26,7 +26,7 @@ def validate_row(row, latest):
                              r"|discussions/[1-9]\d*(?:#discussioncomment-[1-9]\d*)?)", url)
     else:
         try:
-            valid = platform in (audit.HN, "V2EX") and platform == source(url)
+            valid = platform in (audit.HN, "V2EX", audit.HF) and platform == source(url)
         except ValueError:
             raise ValueError("Invalid candidate permalink") from None
     if (not valid or row["id"] != digest(platform, url) or not audit.is_digest(row["account"])
@@ -76,10 +76,15 @@ def select(raw, post_id, today):
         raise ValueError("Unknown post ID")
     checks = state.get("checks", {})
     for key, status in checks.items():
-        if key not in rows or rows[key]["source"] != audit.HN or status not in audit.HN_CHECKS:
+        if key not in rows or rows[key]["source"] not in (audit.HN, audit.HF) or status not in audit.HN_CHECKS:
             raise ValueError("Invalid or unrelated source check")
     row = rows[post_id]
-    check = checks.get(post_id, "unchecked") if row["source"] == audit.HN else "not_applicable"
+    if row["source"] == audit.HN:
+        check = checks.get(post_id, "unchecked")
+    elif row["source"] == audit.HF and post_id in checks:
+        check = checks[post_id]
+    else:
+        check = "not_applicable"
     return row, state["day"], check
 
 
@@ -92,7 +97,7 @@ def accept(catalog, row, author, task, verdict, summary, *, evidence=None, ignor
         context_verified and row["lane"] == "attribution" and not row["explicit"]
         and evidence is not None
     )
-    if (row["source"] not in (audit.HN, "V2EX") or not valid_lane
+    if (row["source"] not in (audit.HN, "V2EX", audit.HF) or not valid_lane
             or row["service"] or not row["first_hand"]
             or len(row["models"]) != 1 or not isinstance(author, str)
             or row["account"] != identity(row["source"], author)):

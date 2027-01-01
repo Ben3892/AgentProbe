@@ -374,6 +374,8 @@ def analyze(raw_catalog, state, *, ignored=(), deferred=(), probes=(), watch=Non
         "Hacker News": "Hacker News",
         "GitHub Issues": "GitHub",
         "GitHub Discussions": "GitHub",
+        "Hugging Face": "Hugging Face",
+        "Hugging Face Discussions": "Hugging Face",
         "V2EX": "V2EX",
     }
     for feed_name, meta in sources_meta.items():
@@ -774,7 +776,7 @@ def render_markdown(report):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--snapshot", type=Path, required=True, help="Path to review-inbox state.json")
+    parser.add_argument("--snapshot", type=Path, help="Optional path to review-inbox state.json")
     parser.add_argument("--probes", type=Path, help="Optional path to probes.json")
     parser.add_argument("--catalog", type=Path, default=ROOT / "catalog.json")
     parser.add_argument("--ignored", type=Path, default=ROOT / "ignored.json")
@@ -787,7 +789,7 @@ def main(argv=None):
     raw_catalog = audit.loads(args.catalog.read_bytes())
     ignored = audit.ignored_posts(args.ignored) if args.ignored.exists() else {}
     deferred = audit.deferred_posts(args.deferred) if args.deferred.exists() else {}
-    state = audit.loads(args.snapshot.read_bytes())
+    state = audit.loads(args.snapshot.read_bytes()) if args.snapshot is not None else None
     probes = audit.loads(args.probes.read_bytes()) if args.probes and args.probes.exists() else []
     watch = audit.loads(args.watchlist.read_bytes()) if args.watchlist.exists() else None
     report = analyze(raw_catalog, state, ignored=ignored, deferred=deferred, probes=probes, watch=watch)

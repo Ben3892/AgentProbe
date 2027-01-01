@@ -209,6 +209,17 @@ class FunnelTests(unittest.TestCase):
             self.assertEqual(loaded["summary"]["inbox_rows"], 9)
             self.assertIn("AgentProbe 评论全漏斗核算", out_md.read_text(encoding="utf8"))
 
+            out_no_snap = root / "funnel_no_snap.json"
+            funnel.main([
+                "--catalog", str(cat_path),
+                "--ignored", str(root / "missing_ignored.json"),
+                "--deferred", str(root / "missing_deferred.json"),
+                "--watchlist", str(root / "missing_watch.json"),
+                "--out-json", str(out_no_snap),
+            ])
+            loaded_no_snap = json.loads(out_no_snap.read_text(encoding="utf8"))
+            self.assertEqual(loaded_no_snap["summary"]["catalog_reviews"], 27)
+
     def test_conservative_parent_context_attribution(self):
         # Explicit single model with clean parent
         res = intake.assess_context_attribution("I used Alpha 1 for coding.", [], "Show HN", PATTERNS)

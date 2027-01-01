@@ -688,5 +688,19 @@
     "decision": "defer",
     "reason": "仅称在 Claude Code 专程用 Opus 5.5 xHigh 并咨询更便宜的同级替代，未评价具体优缺点",
     "decision_sha256": "ac1822d31252d7d9a0a6939a9742d934c49a07cbedd479b425d497620908bd12"
+  },
+  "e0b3ff65b4fdb47c90727b30": {
+    "candidate_id": "e0b3ff65b4fdb47c90727b30",
+    "source": "Hugging Face",
+    "snapshot_sha256": "f8e15ff4c671d41701b712689483cbf45ec25b4fcd68bc2943d869a6a0ba6e98",
+    "snapshot_day": "2027-01-01",
+    "reviewed_at": "2027-01-01T10:38:26Z",
+    "fingerprint": "3a2b56c28a4c8ea2fee75a92",
+    "check": "not_applicable",
+    "method": "merge",
+    "decision": "merge",
+    "reason": "与同平台同模型下同一作者讨论 #28 属同账号多帖反馈，核心观察已合并入主条目转述，按单账号单版本一票原则归并",
+    "merged_into": "https://huggingface.co/zai-org/GLM-5.3/discussions/28",
+    "decision_sha256": "53eda66cc93bef9dade620f3ef3d194c4f42767a1354f8cc65b2549790a09a69"
   }
 }

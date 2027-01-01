@@ -51,12 +51,19 @@ class Reviews(unittest.TestCase):
     def test_ability_requires_distinct_topics_and_authors(self):
         for urls in [("https://linux.do/t/topic/11/1", "https://linux.do/t/topic/11/2"),
                      ("https://www.reddit.com/r/a/comments/abc/title/",
-                      "https://www.reddit.com/r/a/comments/abc/title/xyz/")]:
+                      "https://www.reddit.com/r/a/comments/abc/title/xyz/"),
+                     ("https://huggingface.co/Qwen/Qwen3.8-27B/discussions/243",
+                      "https://huggingface.co/Qwen/Qwen3.8-27B/discussions/243#6af5adb94cfd0f25669b57ab")]:
             data = self.annotated("B", "B")
             for key in ("reviews", "assessments"):
                 for r, link in zip(data["models"][0][key], urls):
                     r["url"] = link
             self.assertIsNone(prepare(data)["models"][0]["ability"]["level"])
+        distinct_hf = self.annotated("B", "B")
+        for key in ("reviews", "assessments"):
+            distinct_hf["models"][0][key][0]["url"] = "https://huggingface.co/Qwen/Qwen3.8-27B/discussions/243"
+            distinct_hf["models"][0][key][1]["url"] = "https://huggingface.co/Qwen/Qwen3.8-27B/discussions/244#6af5adb94cfd0f25669b57ab"
+        self.assertEqual(prepare(distinct_hf)["models"][0]["ability"]["level"], "B")
         for key in ("reviews", "assessments"):
             data["models"][0][key][1].update(author="User0", url="https://linux.do/t/topic/12/1")
         self.assertIsNone(prepare(data)["models"][0]["ability"]["level"])

@@ -64,6 +64,8 @@ def source(url):
         return "Hacker News"
     if re.fullmatch(r"https://www\.v2ex\.com/t/[1-9]\d*(?:#reply[1-9]\d*)?", url):
         return "V2EX"
+    if re.fullmatch(r"https://huggingface\.co/[A-Za-z0-9_-]+/[A-Za-z0-9][A-Za-z0-9_.-]*/discussions/[1-9]\d*(?:#[0-9a-f]{24})?", url):
+        return "Hugging Face"
     raise ValueError(f"Expected a direct forum URL: {url}")
 
 

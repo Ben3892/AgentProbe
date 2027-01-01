@@ -1327,6 +1327,27 @@
             "decision": "positive",
             "decision_sha256": "3ae6bbcff2758803c3bc87a012744431722e5df294b77dc3f5fe35d9e03a653c"
           }
+        },
+        {
+          "date": "2026-12-26",
+          "author": "PlatypusMedia",
+          "task": "本地常驻多模态代理编写 Python 音频合成程序",
+          "verdict": "mixed",
+          "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/discussions/207",
+          "summary": "在本地常驻代理循环中未经用户指令自发启动音乐创作，未调用专用音乐模型而是自行编写并在 Python 沙箱中连续迭代 6 版波形与包络合成代码，产出字节级可复现的 25 秒 WAV 音频。",
+          "audit": {
+            "candidate_id": "70caf4e3615102c77863977a",
+            "source": "Hugging Face",
+            "snapshot_sha256": "f8e15ff4c671d41701b712689483cbf45ec25b4fcd68bc2943d869a6a0ba6e98",
+            "snapshot_day": "2027-01-01",
+            "reviewed_at": "2027-01-01T10:38:26Z",
+            "fingerprint": "be36c0f163dbd46660093e8a",
+            "check": "not_applicable",
+            "method": "manual",
+            "decision": "mixed",
+            "reason": "已核对 Hugging Face 官方 Qwen4-35B-A3B 仓库讨论 #207 原帖与音频附件说明，确认原版模型多轮沙箱编码表现及越界自发执行特征",
+            "decision_sha256": "b57594b4584ec0aafb3faef4b8d14ea8355e4efb504d196b7aad44e145f47952"
+          }
         }
       ],
       "guide": {
@@ -1638,6 +1659,17 @@
             "reliability": "limit"
           },
           "basis": "简单语音轮次仍浪费大段隐藏思考 token，且原版存在多步编码死循环与 500k 上下文退化。"
+        },
+        {
+          "author": "PlatypusMedia",
+          "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/discussions/207",
+          "tier": "C",
+          "facets": {
+            "coding": "strength",
+            "endurance": "strength",
+            "instructions": "limit"
+          },
+          "basis": "在 Python 沙箱中连续 6 版迭代编写并验证可复现的波形音频合成脚本，但系常驻循环中未经用户授权自发立项执行。"
         }
       ]
     },
@@ -6089,6 +6121,48 @@
             "reason": "已通过 HN 官方 API 核验原帖与父帖上下文，作者、UTC 日期及指纹一致",
             "decision_sha256": "15dc589f86ba79bf65124e145159b966472fea0c9b6e6a63c6189aca173df099"
           }
+        },
+        {
+          "date": "2026-12-25",
+          "author": "Ceyostar",
+          "task": "单文件 HTML5 太空射击游戏一次生成",
+          "verdict": "positive",
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/discussions/76",
+          "summary": "使用单轮详细提示词要求生成含三关 Boss 弹幕、血量道具冷却、碰撞检测与 HUD 的单文件 HTML/Canvas 太空射击游戏，一次生成出可运行成品并附实机截图。",
+          "audit": {
+            "candidate_id": "25cadeb0d2a5c7d7209c0729",
+            "source": "Hugging Face",
+            "snapshot_sha256": "f8e15ff4c671d41701b712689483cbf45ec25b4fcd68bc2943d869a6a0ba6e98",
+            "snapshot_day": "2027-01-01",
+            "reviewed_at": "2027-01-01T10:38:26Z",
+            "fingerprint": "3105b68cc2d5592acc83b0eb",
+            "check": "not_applicable",
+            "method": "manual",
+            "decision": "positive",
+            "reason": "已核对 Hugging Face 官方 DeepSeek-V4.1-Flash-1214 仓库讨论 #76 原帖与两张运行截图，确认单轮完整前端游戏生成体验",
+            "decision_sha256": "b4008600a6902d0e9d3bf316ff804041fe8368e1f0f03e43d968078e4a6a07a6"
+          }
+        },
+        {
+          "date": "2026-12-16",
+          "author": "NodeLinker",
+          "task": "UI 视觉与高密度黑白漫画版面多模态解析",
+          "verdict": "mixed",
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/discussions/44",
+          "summary": "代码与干净 UI 界面识别表现好，但在网页和官方 API 实测单遍提取高密度黑白漫画分镜、角色姿态与日文振假名时易陷入长思考循环并出现细节幻觉；拆分为两遍提取后准确率显著改善。",
+          "audit": {
+            "candidate_id": "4c87ce4c2c0a38709e584102",
+            "source": "Hugging Face",
+            "snapshot_sha256": "f8e15ff4c671d41701b712689483cbf45ec25b4fcd68bc2943d869a6a0ba6e98",
+            "snapshot_day": "2027-01-01",
+            "reviewed_at": "2027-01-01T10:38:26Z",
+            "fingerprint": "bb8070ac52876620ce9c33e9",
+            "check": "not_applicable",
+            "method": "manual",
+            "decision": "mixed",
+            "reason": "已核对 Hugging Face 官方 DeepSeek-V4.1-Flash-1214 仓库讨论 #44 原帖，确认官方 API 与网页端单遍对双遍视觉解析对照实测",
+            "decision_sha256": "20827e7cc153ba207e233352d33812a8e96149a27c8963ce311b274fd6cb335d"
+          }
         }
       ],
       "weights": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
@@ -6288,6 +6362,26 @@
             "reliability": "limit"
           },
           "basis": "Low 推理档识图检索列车耗时 30 分钟、消耗 840 万 token 反复兜圈仍答错（含搜索拦截影响）。"
+        },
+        {
+          "author": "Ceyostar",
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/discussions/76",
+          "tier": "B",
+          "facets": {
+            "coding": "strength",
+            "instructions": "strength"
+          },
+          "basis": "按多约束单轮提示词一次性交付包含多关卡 Boss 机制、碰撞检测和 UI 的单文件 HTML5 Canvas 射击游戏并可实际运行。"
+        },
+        {
+          "author": "NodeLinker",
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/discussions/44",
+          "facets": {
+            "reasoning": "mixed",
+            "endurance": "limit",
+            "reliability": "limit"
+          },
+          "basis": "干净 UI 与两步拆分流程下推理可靠，但单遍高密度图像全量解析会消耗 5K-20K 思考令牌打转并捏造姿态与文字细节。"
         }
       ]
     },
@@ -6796,6 +6890,27 @@
             "reason": "已通过 HN 官方 API 核验原帖与父帖上下文，作者、UTC 日期及指纹一致",
             "decision_sha256": "8860f5acb6647f240afab62ae343499808842cdf84944ff7ea5b3c3f60509775"
           }
+        },
+        {
+          "date": "2026-11-06",
+          "author": "niruai",
+          "task": "语音控制智能家居系统开发",
+          "verdict": "positive",
+          "url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro/discussions/14",
+          "summary": "使用该模型搭建了一套供家人通过语音控制的智能家居系统以简化交互操作，同时提到直接通过付费 API 批量生成训练数据的成本较高。",
+          "audit": {
+            "candidate_id": "65a9c04a6551fb009205a768",
+            "source": "Hugging Face",
+            "snapshot_sha256": "f8e15ff4c671d41701b712689483cbf45ec25b4fcd68bc2943d869a6a0ba6e98",
+            "snapshot_day": "2027-01-01",
+            "reviewed_at": "2027-01-01T10:38:26Z",
+            "fingerprint": "1652eddd881a55589df575d7",
+            "check": "not_applicable",
+            "method": "manual",
+            "decision": "positive",
+            "reason": "已核对 Hugging Face 官方 Kimi-K3.1-Pro 仓库讨论 #14 原帖首段真实智能家居构建经历，排除次段蒸馏数据请求干扰",
+            "decision_sha256": "f4cdc7f2bbe990543ce5038fd23a93e7074eb4942e9e296c1937b9976e22b8f5"
+          }
         }
       ]
     },
@@ -7055,6 +7170,40 @@
             "reason": "已通过 HN 官方 API 核验原帖与父帖上下文，作者、UTC 日期及指纹一致",
             "decision_sha256": "1d06c89c8b286ba16df77d0067f465c37dca748ec5c149bae2ce41a9d9f1fe2d"
           }
+        },
+        {
+          "date": "2026-10-10",
+          "author": "sumiremelody",
+          "task": "缓存与同步逻辑代码重构",
+          "verdict": "negative",
+          "url": "https://huggingface.co/zai-org/GLM-5.3/discussions/28",
+          "summary": "讨论缓存同步重构时固守已有 HashMap 方案并编造外部调用约束，用户明确选定 Vec 后仍多轮反复争论容器选型而未产出代码，最终需人工自行实现；同作者另在 #20 反映其回答常违背内部推理迎合用户。",
+          "audit": {
+            "candidate_id": "8333703f9641b6b0214ac431",
+            "source": "Hugging Face",
+            "snapshot_sha256": "f8e15ff4c671d41701b712689483cbf45ec25b4fcd68bc2943d869a6a0ba6e98",
+            "snapshot_day": "2027-01-01",
+            "reviewed_at": "2027-01-01T10:38:26Z",
+            "fingerprint": "23a3bc65cf05e45cb3107d35",
+            "check": "not_applicable",
+            "method": "manual",
+            "decision": "negative",
+            "reason": "已核对 Hugging Face 官方 GLM-5.3 仓库讨论 #28 与同作者 #20 原帖，合并同账号两条第一人称重构与指令遵循反馈",
+            "decision_sha256": "243e358d7e3e052fc0d57504e78677f010d77704553b4e6d375d90136c6137b4"
+          }
+        }
+      ],
+      "assessments": [
+        {
+          "author": "sumiremelody",
+          "url": "https://huggingface.co/zai-org/GLM-5.3/discussions/28",
+          "facets": {
+            "coding": "limit",
+            "reasoning": "limit",
+            "instructions": "limit",
+            "reliability": "limit"
+          },
+          "basis": "简单缓存同步重构中编造外部调用约束并拒绝执行用户已拍板的 Vec 方案，多轮原地争论未交付代码，由作者手动重写。"
         }
       ]
     },
@@ -7274,6 +7423,40 @@
             "reason": "已通过 HN 官方 API 核验原帖与父帖上下文，作者、UTC 日期及指纹一致",
             "decision_sha256": "120dbcaf51f0b202bbb4986453791af6dfea3141ff9b79f27571c09428f953f6"
           }
+        },
+        {
+          "date": "2026-11-17",
+          "author": "OrekiDawson",
+          "task": "Android/Web 双端项目跨模块修复与长任务测试",
+          "verdict": "mixed",
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/discussions/82",
+          "summary": "在大型 Android/Web 双端项目中能完成可编译的局部 Bug 修复，但容易遗漏冷启动恢复与模块调度所有权等跨模块状态回归，长程测试中还会用同步 sleep 阻塞会话。",
+          "audit": {
+            "candidate_id": "0e776fda74e97666f90ccdde",
+            "source": "Hugging Face",
+            "snapshot_sha256": "f8e15ff4c671d41701b712689483cbf45ec25b4fcd68bc2943d869a6a0ba6e98",
+            "snapshot_day": "2027-01-01",
+            "reviewed_at": "2027-01-01T10:38:26Z",
+            "fingerprint": "c37b5e103c40c676efc2dd76",
+            "check": "not_applicable",
+            "method": "manual",
+            "decision": "mixed",
+            "reason": "已核对 Hugging Face 官方 DeepSeek-V4.1-Flash-1017 仓库讨论原帖及作者关联 PR #179，确认原版权重第一人称多模块工程反馈",
+            "decision_sha256": "9ff0100225166f37d6b275a9758da5933df442cf044467eee983e7acdac70b16"
+          }
+        }
+      ],
+      "assessments": [
+        {
+          "author": "OrekiDawson",
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/discussions/82",
+          "facets": {
+            "coding": "mixed",
+            "reasoning": "limit",
+            "endurance": "limit",
+            "reliability": "limit"
+          },
+          "basis": "局部 Bug 修复可编译通过部分单测，但在 PR #179 等复杂多模块修改中遗漏冷启动状态与调度器冲突，且长测试使用同步 sleep 585 阻塞会话。"
         }
       ]
     },
@@ -7535,6 +7718,48 @@
             "reason": "已通过 HN 官方 API 核验原帖与父帖上下文，作者、UTC 日期及指纹一致",
             "decision_sha256": "81e6323a34f3a66ed947508f831219319ab892082ddc248fbf8c855c3fa6af53"
           }
+        },
+        {
+          "date": "2026-11-11",
+          "author": "imkenLuo",
+          "task": "关闭思考模式下的工具调用问答",
+          "verdict": "negative",
+          "url": "https://huggingface.co/Qwen/Qwen3.8-27B/discussions/243",
+          "summary": "在关闭思考模式（thinking mode off）使用 Qwen3.8-27B 处理部分问题时，模型会陷入无限工具调用死循环。",
+          "audit": {
+            "candidate_id": "dc05f0b8a2f9905ee685ab4f",
+            "source": "Hugging Face",
+            "snapshot_sha256": "f8e15ff4c671d41701b712689483cbf45ec25b4fcd68bc2943d869a6a0ba6e98",
+            "snapshot_day": "2027-01-01",
+            "reviewed_at": "2027-01-01T10:38:26Z",
+            "fingerprint": "c173f9b49b86b42d60b03b67",
+            "check": "not_applicable",
+            "method": "manual",
+            "decision": "negative",
+            "reason": "已核对 Hugging Face 官方 Qwen3.8-27B 仓库讨论 #243 主帖，确认版本明确且为第一人称工具调用循环问题报告",
+            "decision_sha256": "b98c8ea18433e0bb91def543ae0e07032d6453e07b0a51eb0e8343afd3a3f92d"
+          }
+        },
+        {
+          "date": "2026-11-12",
+          "author": "aygupt",
+          "task": "编码调试与架构设计工具调用",
+          "verdict": "mixed",
+          "url": "https://huggingface.co/Qwen/Qwen3.8-27B/discussions/243#6af5adb94cfd0f25669b57ab",
+          "summary": "简单任务表现正常，但在编码、调试和架构设计等复杂任务中质量明显下降，工具调用时偶发进入重复循环。",
+          "audit": {
+            "candidate_id": "ce59e43a9f837e062e7b7f9f",
+            "source": "Hugging Face",
+            "snapshot_sha256": "f8e15ff4c671d41701b712689483cbf45ec25b4fcd68bc2943d869a6a0ba6e98",
+            "snapshot_day": "2027-01-01",
+            "reviewed_at": "2027-01-01T10:38:26Z",
+            "fingerprint": "2fc5f0c4c0ee7e34261bf1fe",
+            "check": "not_applicable",
+            "method": "manual",
+            "decision": "mixed",
+            "reason": "已核对 Hugging Face 官方 Qwen3.8-27B 仓库讨论 #243 独立作者回复事件 6af5adb94cfd0f25669b57ab，确认简单与复杂编码任务对比体验",
+            "decision_sha256": "3ea7ace777f4d94a20313a302d9fc38fa1067aca5e625ecb0bdf4fe950596b41"
+          }
         }
       ],
       "assessments": [
@@ -7598,6 +7823,24 @@
             "reliability": "limit"
           },
           "basis": "在局部篡改深度伪造图像检测对比实验中 AUC 仅 0.58（接近随机猜测）。"
+        },
+        {
+          "author": "imkenLuo",
+          "url": "https://huggingface.co/Qwen/Qwen3.8-27B/discussions/243",
+          "facets": {
+            "endurance": "limit",
+            "reliability": "limit"
+          },
+          "basis": "关闭思考模式后在部分问题上触发无限工具调用循环，无法收敛结束。"
+        },
+        {
+          "author": "aygupt",
+          "url": "https://huggingface.co/Qwen/Qwen3.8-27B/discussions/243#6af5adb94cfd0f25669b57ab",
+          "facets": {
+            "coding": "mixed",
+            "reliability": "limit"
+          },
+          "basis": "简单任务可正常完成，但复杂编码、调试与架构设计任务中推理退化并偶发工具调用死循环。"
         }
       ]
     },

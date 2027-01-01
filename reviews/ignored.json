@@ -2110,5 +2110,18 @@
     "decision": "ignore",
     "reason": "主要评测 Gemini Helium 的图转 HTML 表现，仅顺带对比 Opus 5.5 的平均单次耗时",
     "decision_sha256": "eb01ffc6a527336aaf06fe0e1c076deb56ce982a07ee8ed85502d297c1afef19"
+  },
+  "72019e91ea0c59ab532e6d97": {
+    "candidate_id": "72019e91ea0c59ab532e6d97",
+    "source": "Hugging Face",
+    "snapshot_sha256": "f8e15ff4c671d41701b712689483cbf45ec25b4fcd68bc2943d869a6a0ba6e98",
+    "snapshot_day": "2027-01-01",
+    "reviewed_at": "2027-01-01T10:38:26Z",
+    "fingerprint": "536aad6581c04dd086b62694",
+    "check": "not_applicable",
+    "method": "ignore",
+    "decision": "ignore",
+    "reason": "原帖仅泛泛断言仅擅长编程其他全不行并呼吁多样化基准，无具体亲历项目、任务输入或失败细节，按收录规范不计票",
+    "decision_sha256": "d958505eecd8ad67adc081055168dcb8077ef73b3e99a10d14cba98afb13996b"
   }
 }

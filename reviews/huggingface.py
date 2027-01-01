@@ -1183,16 +1183,17 @@ def collect_discussions(today: date, watch: dict, catalog_data: dict, ignored=()
 
 
 def feed(watch: dict, since: str, stats: dict, patterns: dict, *,
-         client: HubClient | None = None, max_pages: int = 2, max_discussions: int = 30):
-    """Stream-compatible connector adapter for future integration into reviews.collect.feeds."""
+         client: HubClient | None = None, max_pages: int = 2, max_discussions: int = 30,
+         today: str | None = None):
+    """Stream-compatible connector adapter for integration into reviews.collect.feeds."""
     hub = client if client is not None else HubClient()
-    today_str = datetime.now(timezone.utc).date().isoformat()
+    today_str = today or datetime.now(timezone.utc).date().isoformat()
     for model_id, repos in OFFICIAL_MODEL_REPOS.items():
         if model_id not in watch.get("models", {}):
             continue
         for repo_id in repos:
             repo_info = classify_repo(repo_id, bound_model=model_id)
-            _, records, repo_stats, _ = collect_repo(
+            repo_rows, records, repo_stats, _ = collect_repo(
                 hub, repo_info, patterns,
                 since=since, today=today_str,
                 max_pages=max_pages, max_discussions=max_discussions,
@@ -1200,16 +1201,19 @@ def feed(watch: dict, since: str, stats: dict, patterns: dict, *,
             stats["queries"] += repo_stats["queries"]
             stats["capped"] += repo_stats["capped"]
             stats["errors"].extend(f"{repo_id}:{e}" for e in repo_stats["errors"])
-            for rec in records:
-                if rec["eligible_for_vote"]:
-                    yield dict(
-                        source=SOURCE,
-                        url=rec["url"],
-                        day=rec["day"],
-                        context=rec["repo_id"],
-                        body=None,
-                        record=rec,
-                    )
+            eligible_pairs = [(row, rec) for row, rec in zip(repo_rows, records) if rec["eligible_for_vote"]]
+            if "scanned" in stats:
+                stats["scanned"] += max(0, repo_stats["events_comments"] - len(eligible_pairs))
+            for row, rec in eligible_pairs:
+                yield dict(
+                    source=SOURCE,
+                    url=rec["url"],
+                    day=rec["day"],
+                    context=rec["repo_id"],
+                    body=None,
+                    row=row,
+                    record=rec,
+                )
 
 
 def confirm_hf(row: dict, client: HubClient | None = None):
