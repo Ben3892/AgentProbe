@@ -1,15 +1,5 @@
 [
   {
-    "post": "https://news.ycombinator.com/item?id=50695772",
-    "versions": [
-      "glm-5-4"
-    ],
-    "tags": [
-      "oscillation"
-    ],
-    "status": "unverified"
-  },
-  {
     "post": "https://github.com/openai/codex/issues/63466#issuecomment-7408019254",
     "versions": [
       "gpt-6-2-astra"
@@ -26,16 +16,6 @@
     ],
     "tags": [
       "oscillation",
-      "instructions"
-    ],
-    "status": "unverified"
-  },
-  {
-    "post": "https://news.ycombinator.com/item?id=50807735",
-    "versions": [
-      "gpt-6-2-sol"
-    ],
-    "tags": [
       "instructions"
     ],
     "status": "unverified"
@@ -61,16 +41,6 @@
     "status": "unverified"
   },
   {
-    "post": "https://news.ycombinator.com/item?id=50855963",
-    "versions": [
-      "minimax-m4"
-    ],
-    "tags": [
-      "oscillation"
-    ],
-    "status": "unverified"
-  },
-  {
     "post": "https://github.com/ggml-org/llama.cpp/issues/32810#issuecomment-7641607773",
     "versions": [
       "qwen3-8-27b"
@@ -88,16 +58,6 @@
     "tags": [
       "incomplete",
       "oscillation"
-    ],
-    "status": "unverified"
-  },
-  {
-    "post": "https://news.ycombinator.com/item?id=50886537",
-    "versions": [
-      "gpt-6-2-sol"
-    ],
-    "tags": [
-      "instructions"
     ],
     "status": "unverified"
   },
@@ -132,32 +92,12 @@
     "status": "unverified"
   },
   {
-    "post": "https://news.ycombinator.com/item?id=50942137",
-    "versions": [
-      "gpt-6-2-astra"
-    ],
-    "tags": [
-      "hallucination"
-    ],
-    "status": "unverified"
-  },
-  {
     "post": "https://github.com/anomalyco/opencode/issues/73184",
     "versions": [
       "gemini-4-neon"
     ],
     "tags": [
       "instructions"
-    ],
-    "status": "unverified"
-  },
-  {
-    "post": "https://news.ycombinator.com/item?id=50946386",
-    "versions": [
-      "gpt-6-2-sol"
-    ],
-    "tags": [
-      "hallucination"
     ],
     "status": "unverified"
   },
@@ -188,56 +128,6 @@
     ],
     "tags": [
       "oscillation"
-    ],
-    "status": "unverified"
-  },
-  {
-    "post": "https://news.ycombinator.com/item?id=51016217",
-    "versions": [
-      "kimi-k3-1-pro"
-    ],
-    "tags": [
-      "oscillation"
-    ],
-    "status": "unverified"
-  },
-  {
-    "post": "https://news.ycombinator.com/item?id=51025156",
-    "versions": [
-      "glm-5-4"
-    ],
-    "tags": [
-      "oscillation"
-    ],
-    "status": "unverified"
-  },
-  {
-    "post": "https://news.ycombinator.com/item?id=51025370",
-    "versions": [
-      "claude-opus-5-5"
-    ],
-    "tags": [
-      "hallucination"
-    ],
-    "status": "unverified"
-  },
-  {
-    "post": "https://news.ycombinator.com/item?id=51044182",
-    "versions": [
-      "deepseek-v4-1-flash-1017"
-    ],
-    "tags": [
-      "oscillation"
-    ],
-    "status": "unverified"
-  },
-  {
-    "post": "https://news.ycombinator.com/item?id=51051134",
-    "versions": [
-      "qwen4-35b-a3b"
-    ],
-    "tags": [
-      "scope"
     ],
     "status": "unverified"
   },
@@ -284,32 +174,12 @@
     "status": "unverified"
   },
   {
-    "post": "https://news.ycombinator.com/item?id=51067413",
-    "versions": [
-      "claude-opus-5-5"
-    ],
-    "tags": [
-      "oscillation"
-    ],
-    "status": "unverified"
-  },
-  {
     "post": "https://github.com/openai/codex/issues/66392#issuecomment-8113182104",
     "versions": [
       "gpt-6-3-astra"
     ],
     "tags": [
       "oscillation"
-    ],
-    "status": "unverified"
-  },
-  {
-    "post": "https://news.ycombinator.com/item?id=51068676",
-    "versions": [
-      "claude-opus-5-5"
-    ],
-    "tags": [
-      "hallucination"
     ],
     "status": "unverified"
   },
@@ -338,16 +208,6 @@
     "post": "https://github.com/openai/codex/issues/70536#issuecomment-8163500664",
     "versions": [
       "gpt-6-3-astra"
-    ],
-    "tags": [
-      "oscillation"
-    ],
-    "status": "unverified"
-  },
-  {
-    "post": "https://news.ycombinator.com/item?id=51095006",
-    "versions": [
-      "qwen4-35b-a3b"
     ],
     "tags": [
       "oscillation"
@@ -446,16 +306,6 @@
     "status": "unverified"
   },
   {
-    "post": "https://news.ycombinator.com/item?id=51125769",
-    "versions": [
-      "glm-5-4"
-    ],
-    "tags": [
-      "oscillation"
-    ],
-    "status": "unverified"
-  },
-  {
     "post": "https://github.com/anomalyco/opencode/issues/77754",
     "versions": [
       "kimi-k3-2-flash"
@@ -476,22 +326,32 @@
     "status": "unverified"
   },
   {
-    "post": "https://news.ycombinator.com/item?id=51139412",
-    "versions": [
-      "claude-opus-5-5"
-    ],
-    "tags": [
-      "instructions"
-    ],
-    "status": "unverified"
-  },
-  {
-    "post": "https://news.ycombinator.com/item?id=51142016",
+    "post": "https://github.com/openai/codex/issues/67374#issuecomment-8266141649",
     "versions": [
       "gpt-6-3-astra"
     ],
     "tags": [
-      "hallucination"
+      "incomplete"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://github.com/ggml-org/llama.cpp/discussions/35026#discussioncomment-20970718",
+    "versions": [
+      "qwen4-35b-a3b"
+    ],
+    "tags": [
+      "verification"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://github.com/openai/codex/issues/72043",
+    "versions": [
+      "gpt-6-3-astra"
+    ],
+    "tags": [
+      "scope"
     ],
     "status": "unverified"
   }
