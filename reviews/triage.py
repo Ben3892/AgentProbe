@@ -83,12 +83,17 @@ def select(raw, post_id, today):
     return row, state["day"], check
 
 
-def accept(catalog, row, author, task, verdict, summary, *, evidence=None, ignored=()):
+def accept(catalog, row, author, task, verdict, summary, *, evidence=None, ignored=(),
+           deferred=(), quote=None, context_verified=False):
     """The legacy in-memory non-voting preview needs no snapshot. All CLI writes do."""
     today = datetime.now(timezone.utc).date()
     validate_row(row, today)
-    if (row["source"] not in (audit.HN, "V2EX") or row["lane"] != "experience"
-            or row["service"] or not row["explicit"] or not row["first_hand"]
+    valid_lane = (row["lane"] == "experience" and row["explicit"]) or (
+        context_verified and row["lane"] == "attribution" and not row["explicit"]
+        and evidence is not None
+    )
+    if (row["source"] not in (audit.HN, "V2EX") or not valid_lane
+            or row["service"] or not row["first_hand"]
             or len(row["models"]) != 1 or not isinstance(author, str)
             or row["account"] != identity(row["source"], author)):
         raise ValueError("Check the account, source, exact version and personal experience")
@@ -99,6 +104,11 @@ def accept(catalog, row, author, task, verdict, summary, *, evidence=None, ignor
         raise ValueError("Provide a public author, task and summary on single lines")
     review = dict(date=row["day"], author=author, task=task, verdict=verdict,
                   url=row["url"], summary=summary)
+    if quote is not None:
+        if (not isinstance(quote, str) or not quote or not quote.isprintable()
+                or quote != quote.strip() or len(quote.splitlines()) != 1):
+            raise ValueError("Provide a short single-line quote")
+        review["quote"] = quote
     if evidence is not None:
         if evidence["fingerprint"] != row["fingerprint"]:
             raise ValueError("Candidate fingerprint changed")
@@ -123,30 +133,71 @@ def replace(path, data):
         with stream:
             json.dump(data, stream, ensure_ascii=False, indent=2, allow_nan=False)
             stream.write("\n")
-        tmp.chmod(path.stat().st_mode)
+        tmp.chmod(path.stat().st_mode if path.exists() else 0o644)
         tmp.replace(path)
     finally:
         tmp.unlink(missing_ok=True)
+
+
+def _find_merge_target(catalog, row, target_url):
+    """Ensure a merge points to an existing review of the same model by the same author."""
+    if len(row["models"]) != 1:
+        raise ValueError("Merge requires a single-model candidate")
+    model = next((m for m in catalog["models"] if m["id"] == row["models"][0]), None)
+    if model is None:
+        raise ValueError("Unknown model version")
+    for review in model["reviews"]:
+        if review["url"] != target_url:
+            continue
+        platform = source(review["url"])
+        if platform == row["source"] and identity(platform, review["author"]) == row["account"]:
+            return review
+    raise ValueError("Merge target must match an existing catalog review by the same author")
 
 
 def decide(args):
     raw = args.snapshot.read_bytes()
     now = datetime.now(timezone.utc).replace(microsecond=0)
     row, day, check = select(raw, args.id, now.date())
-    decision = "ignore" if args.ignore else args.verdict
-    method = audit.method(row["source"], check, decision, args.manual_review, args.reason)
+    if args.ignore:
+        decision = "ignore"
+    elif args.defer:
+        decision = "defer"
+    elif args.merge:
+        decision = "merge"
+    else:
+        decision = args.verdict
+
+    if args.into is not None and decision != "merge":
+        raise ValueError("--into is only valid with --merge")
+    if args.context_verified and decision in ("ignore", "defer", "merge"):
+        raise ValueError("--context-verified is only valid with --verdict")
+    if args.quote is not None and decision in ("ignore", "defer", "merge"):
+        raise ValueError("--quote is only valid with --verdict")
+    if decision in ("ignore", "defer", "merge") and any(
+            value is not None for value in (args.author, args.task, args.summary)):
+        raise ValueError(f"{decision} does not take review fields")
+
+    method = audit.method(row["source"], check, decision, args.manual_review, args.reason,
+                          context_verified=args.context_verified)
     record = dict(candidate_id=args.id, source=row["source"], snapshot_sha256=hashlib.sha256(raw).hexdigest(),
                   snapshot_day=day, reviewed_at=now.strftime("%Y-%m-%dT%H:%M:%SZ"),
                   fingerprint=row["fingerprint"], check=check, method=method, decision=decision)
     if args.reason is not None:
         record["reason"] = args.reason
+    if decision == "merge":
+        if not args.into:
+            raise ValueError("--merge requires --into <canonical_url>")
+        record["merged_into"] = args.into
+
     path = ROOT / "catalog.json"
     catalog = audit.loads(path.read_bytes())
     ignored_path = ROOT / "ignored.json"
     ignored = audit.ignored_posts(ignored_path)
-    if args.ignore:
-        if any(value is not None for value in (args.author, args.task, args.summary)):
-            raise ValueError("Ignore does not take review fields")
+    deferred_path = ROOT / "deferred.json"
+    deferred = audit.deferred_posts(deferred_path)
+
+    if decision == "ignore":
         record["decision_sha256"] = audit.checksum(record)
         audit.validate(record, args.id)
         existing = args.id in ignored
@@ -154,12 +205,46 @@ def decide(args):
         prepare(catalog, ignored)
         if not existing:
             replace(ignored_path, ignored)
+        if args.id in deferred:
+            deferred.pop(args.id)
+            replace(deferred_path, deferred)
         return
+
+    if decision in ("defer", "merge"):
+        if args.id in ignored:
+            raise ValueError("Post already ignored")
+        prepare(catalog, ignored)
+        catalog_ids = {digest(source(r["url"]), r["url"])
+                       for m in catalog["models"] for r in m["reviews"]}
+        if args.id in catalog_ids:
+            raise ValueError("Post already cataloged")
+        if decision == "merge":
+            _find_merge_target(catalog, row, args.into)
+        record["decision_sha256"] = audit.checksum(record)
+        audit.validate(record, args.id, deferred=True)
+        prev = deferred.get(args.id)
+        if (prev is not None and prev["decision"] == decision
+                and prev["fingerprint"] == record["fingerprint"]
+                and prev.get("reason") == record.get("reason")
+                and prev.get("merged_into") == record.get("merged_into")):
+            return
+        deferred[args.id] = record
+        replace(deferred_path, deferred)
+        return
+
     if args.id in ignored:
         raise ValueError("Post already ignored")
+    if args.id in deferred and deferred[args.id]["decision"] == "merge":
+        raise ValueError("Post already merged into another review")
+    if args.context_verified and (row["lane"] != "attribution" or row["explicit"]):
+        raise ValueError("--context-verified is only for parent-context attribution rows")
     updated = accept(catalog, row, args.author, args.task, decision, args.summary,
-                     evidence=record, ignored=ignored)
+                     evidence=record, ignored=ignored, quote=args.quote,
+                     context_verified=args.context_verified)
     replace(path, updated)
+    if args.id in deferred:
+        deferred.pop(args.id)
+        replace(deferred_path, deferred)
 
 
 class Once(argparse.Action):
@@ -175,10 +260,14 @@ def main(argv=None):
     parser.add_argument("id")
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--ignore", action="store_true")
+    action.add_argument("--defer", action="store_true")
+    action.add_argument("--merge", action="store_true")
     action.add_argument("--verdict", choices=LABELS, action=Once)
-    for field in ("author", "task", "summary"):
+    for field in ("author", "task", "summary", "quote", "into"):
         parser.add_argument("--" + field, action=Once)
     parser.add_argument("--manual-review", action="store_true", help="Confirm direct review of the original post")
+    parser.add_argument("--context-verified", action="store_true",
+                        help="Confirm parent/root context unambiguously attributes a single version")
     parser.add_argument("--reason", action=Once, help="Brief public rationale, without personal data")
     args = parser.parse_args(argv)
     try:

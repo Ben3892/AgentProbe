@@ -163,6 +163,30 @@ class Reviews(unittest.TestCase):
             self.assertNotIn("</script><img", (root / "web/reviews.html").read_text(encoding="utf8"))
             self.assertNotIn("[x](bad)", (root / "reviews/README.md").read_text(encoding="utf8"))
 
+    def test_sample_bias_and_coverage_metrics(self):
+        single_source = prepare(catalog(
+            entry(author="A", url="https://linux.do/t/topic/1/1", task="代码重构", verdict="positive"),
+            entry(author="B", url="https://linux.do/t/topic/2/1", task="Agent 工作流", verdict="mixed"),
+        ))["models"][0]
+        cov = single_source["coverage"]
+        self.assertEqual((cov["total"], cov["votes"], cov["votes_gap_min"], cov["votes_gap_goal"]), (2, 1, 29, 49))
+        self.assertTrue(cov["concentrated"])
+        self.assertEqual((cov["distinct_platforms"], cov["dominant_platform"], cov["dominant_share"]), (1, "LINUX DO", 100))
+        self.assertEqual((cov["languages"], cov["zh_share"], cov["en_share"]), ({"zh": 2, "en": 0}, 100, 0))
+        self.assertEqual(cov["distinct_tasks"], 2)
+        self.assertEqual(cov["missing_tasks"], ["research", "design"])
+
+        balanced = prepare(catalog(
+            entry(author="A", url="https://linux.do/t/topic/1/1", task="数学推理", verdict="positive"),
+            entry(author="B", url="https://news.ycombinator.com/item?id=10", task="Blender 3D 设计", verdict="positive"),
+            entry(author="C", url="https://www.reddit.com/r/ai/comments/abc/title/", task="Agent 编程", verdict="negative"),
+        ))["models"][0]["coverage"]
+        self.assertFalse(balanced["concentrated"])
+        self.assertEqual(balanced["distinct_platforms"], 3)
+        self.assertEqual(balanced["languages"], {"zh": 1, "en": 2})
+        self.assertEqual(balanced["distinct_tasks"], 4)
+        self.assertEqual(balanced["missing_tasks"], [])
+
     @unittest.skipUnless(shutil.which("node"), "requires Node.js")
     def test_web_filters(self):
         subprocess.run(["node", "tests/test_reviews.cjs"], cwd=ROOT, check=True)

@@ -75,11 +75,17 @@ python3 -m reviews.triage build/review-inbox.json "$ID" \
   --manual-review --reason '已逐段核对原帖，仅换行有差异，版本和使用结论一致'
 ```
 
-仅跳过线索用 `python3 -m reviews.triage build/review-inbox.json "$ID" --ignore`，无需评价或例外参数。已忽略的候选不能再收录，已收录的也不能再忽略。GitHub 工程线索只能忽略。其他人工来源见[更新方法](README.md#更新方法)。同平台同一账号对同版本的追评应合并，不能另投一票。
+仅跳过线索用 `python3 -m reviews.triage build/review-inbox.json "$ID" --ignore`（可选附 `--reason '...'` 记录公开排除理由，不能与 `--manual-review` 联用）。已忽略的候选不能再收录，已收录的也不能再忽略。GitHub 工程线索只能忽略。
 
-## 追溯与构建
+遇到暂缺上下文或作者尚未汇报结果的候选，用 `--defer --reason '...'` 记入 `reviews/deferred.json` 暂缓待核（区别于永久 `--ignore`，后续补足证据后再转入收录或忽略时会自动移出暂缓表）。同一平台、同一账号对同一版本的追评，先将补充事实合并到该作者的主条目，再用 `--merge --into "$CANONICAL_URL" --reason '...'` 在 `reviews/deferred.json` 中留痕，构建时会校验 `merged_into` 指向真实已收录评论且未重复计票。
 
-- 收录时将 `audit` 与评价一起原子写入 `catalog.json`。忽略时只替换 `ignored.json`，按候选编号保存决定。旧版编号列表仍可读取，首次新增忽略时旧编号映射到 `null`。历史评价可没有 `audit`，不补造核验记录。
+对正文未重复写版本号但父帖/主帖语境严格指向单一版本且无多模型混谈的第一人称体验（`lane="attribution"` 且 `explicit=false`），须先回溯完整父帖链路人工核验，再使用 `--verdict ... --manual-review --context-verified --reason '...'` 留痕；只要存在任何多版本或对照模型歧义即保守拦截，严禁猜测版本。其他人工来源见[更新方法](README.md#更新方法)。同平台同一账号对同版本的追评应合并，不能另投一票。
+
+## 追溯、漏斗核算与构建
+
+- 运行 `python3 -m reviews.funnel --snapshot build/review-inbox.json` 可离线复现按模型版本、平台来源、日期区间、语言与任务类别五维统计的全漏斗核算报告、主要排除原因、显式不可观测环节及按边际价值排序的优先审核队列。
+- 收录时将 `audit` 与评价一起原子写入 `catalog.json`。忽略时原子写入 `ignored.json`；暂缓与同作者合并原子写入 `deferred.json`。旧版编号列表仍可读取，首次新增忽略时旧编号映射到 `null`。历史评价可没有 `audit`，不补造核验记录。
+- 构建产物（`README.md`、`reviews/README.md` 与 `web/reviews.html`）在保持社区口碑与五维 S–D 任务能力证据严格分离的基础上，显式展示各版本的样本量、来源分布与集中度提示、中英文占比、核心任务覆盖与距离门槛缺口。
 - `candidate_id` 由来源与原帖链接计算。`snapshot_sha256` 对原始快照文件逐字节计算，可用 `shasum -a 256 build/review-inbox.json` 对照，再按编号查找 `rows` 和 `checks`。记录还包含来源、快照日期、UTC 决策时间、核验方式、检查状态、候选清洗后正文的 `fingerprint`、决定及必要的理由。正文发生变化时指纹仍指向快照中的版本。摘要能检测改动，不能证明外部来源真实，快照应来自可信的采集提交。
 - 目录和忽略文件随提交公开。审核信息不另存正文、账号散列、审核人或本机路径。理由不要写账号、个人信息、令牌或原文。生成网页和说明不包含 `audit`。构建时校验审核策略、收录与忽略冲突及绑定模型、评价和审核字段的 `decision_sha256`。更正已审核评价时应保留旧提交，重新核验并用审核命令生成新记录，避免直接改写审核字段。
 

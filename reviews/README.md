@@ -1,6 +1,6 @@
 # 模型能力与口碑 · 社区评论
 
-[交互筛选](https://ben3892.github.io/agentprobe/reviews/) · [原始数据](catalog.json) · [返回 AgentProbe](../README.md) · 快照 2026-12-31
+[交互筛选](https://ben3892.github.io/agentprobe/reviews/) · [原始数据](catalog.json) · [返回 AgentProbe](../README.md) · 快照 2027-01-01
 
 [每日采集与审核](collection.md) · [候选池](https://github.com/Ben3892/AgentProbe/tree/review-inbox) · [运行记录](https://github.com/Ben3892/AgentProbe/actions/workflows/community-reviews.yml)
 
@@ -15,7 +15,7 @@
 | 版本 | 能力初评 | 适合先试 | 有人做到了什么 | 哪一步可能卡住 |
 |---|---|---|---|---|
 | [Kimi K3.2 Flash](https://ben3892.github.io/agentprobe/reviews/#kimi-k3-2-flash) | B | 小修复和插件开发 | [一次故障排查中，1214 约半小时修好，作者在另一台电脑用 Kimi 约 5 分钟完成。](https://linux.do/t/topic/3441528/87) | [用户只问故障原因，模型却越过已有约定直接改了代码。](https://linux.do/t/topic/3450916/1) |
-| [Qwen4-35B-A3B](https://ben3892.github.io/agentprobe/reviews/#qwen4-35b-a3b) | C | 本地分工与小功能 | [Neon 规划并拆出 15 个子代理任务，Qwen4 写代码和自检，约 3.5 小时完成动画播放器。](https://linux.do/t/topic/3318183/1) | [一位开发者用 OpenCode 重放九个历史缺陷，27 次尝试中有 10 次没交出修复。使用自制量化版，每次限 80 步。](https://www.reddit.com/r/LocalLLaMA/comments/1ycylh7/qwen435ba3b_as_a_coding_agent_clean_fixes_but/) |
+| [Qwen4-35B-A3B](https://ben3892.github.io/agentprobe/reviews/#qwen4-35b-a3b) | B | 本地分工与小功能 | [Neon 规划并拆出 15 个子代理任务，Qwen4 写代码和自检，约 3.5 小时完成动画播放器。](https://linux.do/t/topic/3318183/1) | [一位开发者用 OpenCode 重放九个历史缺陷，27 次尝试中有 10 次没交出修复。使用自制量化版，每次限 80 步。](https://www.reddit.com/r/LocalLLaMA/comments/1ycylh7/qwen435ba3b_as_a_coding_agent_clean_fixes_but/) |
 | [Gemini 4 Neon](https://ben3892.github.io/agentprobe/reviews/#gemini-4-neon) | B | 需求拆解和交互原型 | [和 Opus 讨论后，Neon 多代理约两小时做出看盘、画线和指标界面，尚未接入交易模块。](https://linux.do/t/topic/3288546/13) | [一位用户在老项目里小修很顺利，几次从零开工却只得到框架，最后换模型重做。](https://linux.do/t/topic/3288546/1) |
 | [GPT-6.3 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-3-astra) | B | 疑难定位和独立审查 | [并发限制在部分场景失效，Carbon 自查没定位，换 Astra 后找到了原因。](https://linux.do/t/topic/3410735/35) | [手机相册功能多次返工，用户指出图片预览和视频播放过于简单后才补齐。](https://linux.do/t/topic/3441587/6) |
 | [DeepSeek V4.1 Flash 1214](https://ben3892.github.io/agentprobe/reviews/#deepseek-v4-1-flash-1214) | B | 跨模块排错和复核 | [游戏装备看似没生效。约 11 分钟后定位到客户端显示问题，团队复核了最小修复方案。](https://linux.do/t/topic/3363540/1) | [有用户称批量替换后报错从 119 个升至近万，修到约五千个时功能仍未恢复。](https://www.reddit.com/r/DeepSeek/comments/1ym1891/somehow_deepseek_is_too_lazy_and_broke_things/) |
@@ -30,34 +30,63 @@
 
 | 版本 | 编程 | 推理 | 指令遵循 | 长程执行 | 可靠性 | 明确评价 |
 |---|---:|---:|---:|---:|---:|---:|
-| [Kimi K3.2 Flash](https://ben3892.github.io/agentprobe/reviews/#kimi-k3-2-flash) | 5 / 0 / 0 | 2 / 1 / 1 | 2 / 0 / 3 | 2 / 0 / 2 | 1 / 2 / 1 | 19 / 50 |
-| [Qwen4-35B-A3B](https://ben3892.github.io/agentprobe/reviews/#qwen4-35b-a3b) | 7 / 2 / 0 | 2 / 1 / 0 | 2 / 0 / 3 | 4 / 1 / 5 | 0 / 7 / 4 | 12 / 50 |
-| [Gemini 4 Neon](https://ben3892.github.io/agentprobe/reviews/#gemini-4-neon) | 3 / 1 / 2 | 6 / 1 / 1 | 1 / 0 / 2 | 1 / 0 / 2 | 2 / 1 / 6 | 22 / 50 |
-| [GPT-6.3 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-3-astra) | 3 / 1 / 2 | 3 / 1 / 1 | 4 / 1 / 7 | 1 / 0 / 4 | 0 / 1 / 7 | 22 / 50 |
-| [DeepSeek V4.1 Flash 1214](https://ben3892.github.io/agentprobe/reviews/#deepseek-v4-1-flash-1214) | 3 / 0 / 1 | 4 / 0 / 1 | 1 / 0 / 4 | 1 / 0 / 2 | 3 / 0 / 3 | 24 / 50 |
+| [Kimi K3.2 Flash](https://ben3892.github.io/agentprobe/reviews/#kimi-k3-2-flash) | 5 / 0 / 0 | 2 / 1 / 1 | 2 / 0 / 3 | 2 / 0 / 2 | 1 / 2 / 1 | 20 / 50 |
+| [Qwen4-35B-A3B](https://ben3892.github.io/agentprobe/reviews/#qwen4-35b-a3b) | 10 / 2 / 0 | 2 / 1 / 0 | 4 / 0 / 3 | 5 / 1 / 5 | 0 / 7 / 4 | 20 / 50 |
+| [Claude Opus 5.5](https://ben3892.github.io/agentprobe/reviews/#claude-opus-5-5) | 2 / 1 / 1 | 1 / 1 / 1 | 0 / 0 / 3 | 1 / 0 / 1 | 0 / 0 / 3 | 16 / 50 |
+| [Gemini 4 Neon](https://ben3892.github.io/agentprobe/reviews/#gemini-4-neon) | 5 / 1 / 2 | 8 / 1 / 1 | 1 / 0 / 3 | 1 / 0 / 2 | 3 / 1 / 7 | 38 / 50 |
+| [GPT-6.3 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-3-astra) | 5 / 1 / 3 | 4 / 1 / 1 | 4 / 1 / 9 | 1 / 0 / 5 | 0 / 1 / 9 | 32 / 50 |
+| [DeepSeek V4.1 Flash 1214](https://ben3892.github.io/agentprobe/reviews/#deepseek-v4-1-flash-1214) | 5 / 0 / 1 | 4 / 1 / 1 | 1 / 0 / 4 | 1 / 0 / 3 | 3 / 2 / 4 | 36 / 50 |
+| [Qwen3.8-27B](https://ben3892.github.io/agentprobe/reviews/#qwen3-8-27b) | 0 / 1 / 1 | 1 / 1 / 1 | — | — | 0 / 1 / 2 | 6 / 50 |
+| [GPT-6.2 Sol](https://ben3892.github.io/agentprobe/reviews/#gpt-6-2-sol) | 3 / 0 / 0 | 2 / 0 / 0 | 0 / 1 / 0 | 1 / 2 / 0 | 0 / 2 / 1 | 11 / 50 |
+| [GPT-6.1 Sol](https://ben3892.github.io/agentprobe/reviews/#gpt-6-1-sol) | 3 / 0 / 0 | 0 / 1 / 0 | 1 / 1 / 1 | 0 / 0 / 1 | 0 / 0 / 1 | 9 / 50 |
 
 ### 各版本口碑
 
 | 模型 | 记录 | 好评 / 差评 | 有褒有贬 | 版本待核 | 口碑 | 能力初评 | 官方权重 |
 |---|---:|---:|---:|---:|---|---|---|
-| [Kimi K3.2 Flash](https://ben3892.github.io/agentprobe/reviews/#kimi-k3-2-flash) | 25 | 14 / 5 | 4 | 2 | 暂不定级 | B | — |
-| [Qwen4-35B-A3B](https://ben3892.github.io/agentprobe/reviews/#qwen4-35b-a3b) | 25 | 8 / 4 | 12 | 1 | 暂不定级 | C | [模型卡](https://huggingface.co/Qwen/Qwen4-35B-A3B) |
-| [Claude Opus 5.5](https://ben3892.github.io/agentprobe/reviews/#claude-opus-5-5) | 6 | 2 / 3 | 1 | 0 | 暂不定级 | 待补证据 | — |
-| [Gemini 4 Neon](https://ben3892.github.io/agentprobe/reviews/#gemini-4-neon) | 27 | 14 / 8 | 5 | 0 | 暂不定级 | B | — |
-| [GPT-6.3 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-3-astra) | 31 | 11 / 11 | 9 | 0 | 暂不定级 | B | — |
-| [DeepSeek V4.1 Flash 1214](https://ben3892.github.io/agentprobe/reviews/#deepseek-v4-1-flash-1214) | 30 | 12 / 12 | 6 | 0 | 暂不定级 | B | [模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) |
-| [GLM-5.4](https://ben3892.github.io/agentprobe/reviews/#glm-5-4) | 5 | 2 / 1 | 2 | 0 | 暂不定级 | 待补证据 | [模型卡](https://huggingface.co/zai-org/GLM-5.4) |
-| [MiniMax M4](https://ben3892.github.io/agentprobe/reviews/#minimax-m4) | 9 | 2 / 4 | 3 | 0 | 暂不定级 | 待补证据 | — |
+| [Kimi K3.2 Flash](https://ben3892.github.io/agentprobe/reviews/#kimi-k3-2-flash) | 26 | 15 / 5 | 4 | 2 | 暂不定级 | B | — |
+| [Qwen4-35B-A3B](https://ben3892.github.io/agentprobe/reviews/#qwen4-35b-a3b) | 35 | 16 / 4 | 14 | 1 | 暂不定级 | B | [模型卡](https://huggingface.co/Qwen/Qwen4-35B-A3B) |
+| [Claude Opus 5.5](https://ben3892.github.io/agentprobe/reviews/#claude-opus-5-5) | 20 | 6 / 10 | 4 | 0 | 暂不定级 | B | — |
+| [Gemini 4 Neon](https://ben3892.github.io/agentprobe/reviews/#gemini-4-neon) | 43 | 29 / 9 | 5 | 0 | 初步 · 多半好评 76% | B | — |
+| [GPT-6.3 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-3-astra) | 46 | 18 / 14 | 14 | 0 | 初步 · 褒贬不一 56% | B | — |
+| [DeepSeek V4.1 Flash 1214](https://ben3892.github.io/agentprobe/reviews/#deepseek-v4-1-flash-1214) | 44 | 23 / 13 | 8 | 0 | 初步 · 褒贬不一 63% | B | [模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) |
+| [GLM-5.4](https://ben3892.github.io/agentprobe/reviews/#glm-5-4) | 10 | 4 / 1 | 5 | 0 | 暂不定级 | 待补证据 | [模型卡](https://huggingface.co/zai-org/GLM-5.4) |
+| [MiniMax M4](https://ben3892.github.io/agentprobe/reviews/#minimax-m4) | 10 | 2 / 5 | 3 | 0 | 暂不定级 | 待补证据 | — |
 | [Step-5](https://ben3892.github.io/agentprobe/reviews/#step-5) | 4 | 2 / 0 | 2 | 0 | 暂不定级 | 待补证据 | — |
-| [Kimi K3.1 Pro](https://ben3892.github.io/agentprobe/reviews/#kimi-k3-1-pro) | 4 | 2 / 1 | 1 | 0 | 暂不定级 | 待补证据 | [模型卡](https://huggingface.co/moonshotai/Kimi-K3.1-Pro) |
-| [GLM-5.3](https://ben3892.github.io/agentprobe/reviews/#glm-5-3) | 6 | 3 / 1 | 1 | 1 | 暂不定级 | 待补证据 | [模型卡](https://huggingface.co/zai-org/GLM-5.3) |
-| [DeepSeek V4.1 Flash 1017](https://ben3892.github.io/agentprobe/reviews/#deepseek-v4-1-flash-1017) | 4 | 0 / 1 | 3 | 0 | 暂不定级 | 待补证据 | [模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017) |
-| [Qwen3.8-27B](https://ben3892.github.io/agentprobe/reviews/#qwen3-8-27b) | 4 | 2 / 1 | 1 | 0 | 暂不定级 | 待补证据 | [模型卡](https://huggingface.co/Qwen/Qwen3.8-27B) |
-| [GPT-6.2 Sol](https://ben3892.github.io/agentprobe/reviews/#gpt-6-2-sol) | 5 | 1 / 3 | 1 | 0 | 暂不定级 | 待补证据 | — |
-| [GPT-6.2 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-2-astra) | 5 | 1 / 2 | 2 | 0 | 暂不定级 | 待补证据 | — |
-| [GPT-6.1 Sol](https://ben3892.github.io/agentprobe/reviews/#gpt-6-1-sol) | 4 | 3 / 1 | 0 | 0 | 暂不定级 | 待补证据 | — |
+| [Kimi K3.1 Pro](https://ben3892.github.io/agentprobe/reviews/#kimi-k3-1-pro) | 8 | 5 / 2 | 1 | 0 | 暂不定级 | 待补证据 | [模型卡](https://huggingface.co/moonshotai/Kimi-K3.1-Pro) |
+| [GLM-5.3](https://ben3892.github.io/agentprobe/reviews/#glm-5-3) | 8 | 4 / 1 | 2 | 1 | 暂不定级 | 待补证据 | [模型卡](https://huggingface.co/zai-org/GLM-5.3) |
+| [DeepSeek V4.1 Flash 1017](https://ben3892.github.io/agentprobe/reviews/#deepseek-v4-1-flash-1017) | 9 | 1 / 3 | 5 | 0 | 暂不定级 | 待补证据 | [模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017) |
+| [Qwen3.8-27B](https://ben3892.github.io/agentprobe/reviews/#qwen3-8-27b) | 10 | 4 / 2 | 4 | 0 | 暂不定级 | 待补证据 | [模型卡](https://huggingface.co/Qwen/Qwen3.8-27B) |
+| [GPT-6.2 Sol](https://ben3892.github.io/agentprobe/reviews/#gpt-6-2-sol) | 14 | 6 / 5 | 3 | 0 | 暂不定级 | B | — |
+| [GPT-6.2 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-2-astra) | 8 | 1 / 5 | 2 | 0 | 暂不定级 | 待补证据 | — |
+| [GPT-6.1 Sol](https://ben3892.github.io/agentprobe/reviews/#gpt-6-1-sol) | 12 | 7 / 2 | 3 | 0 | 暂不定级 | C | — |
 | [GPT-6 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-astra) | 5 | 2 / 0 | 3 | 0 | 暂不定级 | 待补证据 | — |
 | [Grok 4.8](https://ben3892.github.io/agentprobe/reviews/#grok-4-8) | 3 | 0 / 0 | 0 | 3 | 暂不定级 | 待补证据 | — |
+
+### 样本规模与来源偏差
+
+口碑与能力评价均受样本量、社区来源和语言构成影响。单一来源占比 ≥ 75% 或不足 2 个独立来源时标出集中度提示；口碑初评门槛为 30 票明确正负评价，长期采样目标为 50 票。
+
+| 版本 | 总记录 / 有效票 | 距 30 / 50 票缺口 | 来源分布 | 来源集中度 | 中 / 英占比 | 覆盖核心任务 |
+|---|---:|---:|---|---|---:|---|
+| [Kimi K3.2 Flash](https://ben3892.github.io/agentprobe/reviews/#kimi-k3-2-flash) | 26 / 20 | 10 / 30 | LINUX DO 21 · Reddit 4 · Hacker News 1 | 偏集中（LINUX DO 80%） | 80% / 19% | 4/4（编程与调试、Agent 与工具、数学与科研、设计与前端） |
+| [Qwen4-35B-A3B](https://ben3892.github.io/agentprobe/reviews/#qwen4-35b-a3b) | 35 / 20 | 10 / 30 | Reddit 13 · LINUX DO 12 · Hacker News 10 | 3 源分散（主源 37%） | 34% / 65% | 3/4（编程与调试、Agent 与工具、设计与前端） |
+| [Claude Opus 5.5](https://ben3892.github.io/agentprobe/reviews/#claude-opus-5-5) | 20 / 16 | 14 / 34 | Hacker News 14 · LINUX DO 6 | 2 源分散（主源 70%） | 30% / 70% | 4/4（编程与调试、Agent 与工具、数学与科研、设计与前端） |
+| [Gemini 4 Neon](https://ben3892.github.io/agentprobe/reviews/#gemini-4-neon) | 43 / 38 | 0 / 12 | LINUX DO 21 · Hacker News 16 · Reddit 6 | 3 源分散（主源 48%） | 48% / 51% | 4/4（编程与调试、Agent 与工具、数学与科研、设计与前端） |
+| [GPT-6.3 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-3-astra) | 46 / 32 | 0 / 18 | LINUX DO 25 · Hacker News 15 · Reddit 6 | 3 源分散（主源 54%） | 54% / 45% | 4/4（编程与调试、Agent 与工具、数学与科研、设计与前端） |
+| [DeepSeek V4.1 Flash 1214](https://ben3892.github.io/agentprobe/reviews/#deepseek-v4-1-flash-1214) | 44 / 36 | 0 / 14 | LINUX DO 21 · Hacker News 14 · Reddit 9 | 3 源分散（主源 47%） | 47% / 52% | 4/4（编程与调试、Agent 与工具、数学与科研、设计与前端） |
+| [GLM-5.4](https://ben3892.github.io/agentprobe/reviews/#glm-5-4) | 10 / 5 | 25 / 45 | Hacker News 5 · LINUX DO 5 | 2 源分散（主源 50%） | 50% / 50% | 3/4（编程与调试、数学与科研、设计与前端） |
+| [MiniMax M4](https://ben3892.github.io/agentprobe/reviews/#minimax-m4) | 10 / 7 | 23 / 43 | LINUX DO 9 · Hacker News 1 | 偏集中（LINUX DO 90%） | 90% / 10% | 3/4（编程与调试、Agent 与工具、设计与前端） |
+| [Step-5](https://ben3892.github.io/agentprobe/reviews/#step-5) | 4 / 2 | 28 / 48 | LINUX DO 4 | 单一来源（LINUX DO 100%） | 100% / 0% | 2/4（编程与调试、数学与科研） |
+| [Kimi K3.1 Pro](https://ben3892.github.io/agentprobe/reviews/#kimi-k3-1-pro) | 8 / 7 | 23 / 43 | Hacker News 4 · LINUX DO 4 | 2 源分散（主源 50%） | 50% / 50% | 3/4（编程与调试、Agent 与工具、设计与前端） |
+| [GLM-5.3](https://ben3892.github.io/agentprobe/reviews/#glm-5-3) | 8 / 5 | 25 / 45 | LINUX DO 6 · Hacker News 2 | 偏集中（LINUX DO 75%） | 75% / 25% | 3/4（编程与调试、Agent 与工具、数学与科研） |
+| [DeepSeek V4.1 Flash 1017](https://ben3892.github.io/agentprobe/reviews/#deepseek-v4-1-flash-1017) | 9 / 4 | 26 / 46 | Hacker News 5 · LINUX DO 4 | 2 源分散（主源 55%） | 44% / 55% | 3/4（编程与调试、数学与科研、设计与前端） |
+| [Qwen3.8-27B](https://ben3892.github.io/agentprobe/reviews/#qwen3-8-27b) | 10 / 6 | 24 / 44 | Hacker News 6 · LINUX DO 4 | 2 源分散（主源 60%） | 40% / 60% | 4/4（编程与调试、Agent 与工具、数学与科研、设计与前端） |
+| [GPT-6.2 Sol](https://ben3892.github.io/agentprobe/reviews/#gpt-6-2-sol) | 14 / 11 | 19 / 39 | Hacker News 9 · LINUX DO 5 | 2 源分散（主源 64%） | 35% / 64% | 3/4（编程与调试、Agent 与工具、设计与前端） |
+| [GPT-6.2 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-2-astra) | 8 / 6 | 24 / 44 | LINUX DO 5 · Hacker News 3 | 2 源分散（主源 62%） | 62% / 37% | 2/4（编程与调试、设计与前端） |
+| [GPT-6.1 Sol](https://ben3892.github.io/agentprobe/reviews/#gpt-6-1-sol) | 12 / 9 | 21 / 41 | Hacker News 8 · LINUX DO 4 | 2 源分散（主源 66%） | 33% / 66% | 3/4（编程与调试、Agent 与工具、设计与前端） |
+| [GPT-6 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-astra) | 5 / 2 | 28 / 48 | LINUX DO 5 | 单一来源（LINUX DO 100%） | 100% / 0% | 2/4（编程与调试、设计与前端） |
+| [Grok 4.8](https://ben3892.github.io/agentprobe/reviews/#grok-4-8) | 3 / 0 | 30 / 50 | LINUX DO 3 | 单一来源（LINUX DO 100%） | 100% / 0% | 1/4（设计与前端） |
 
 ## 怎么读这些评价
 
@@ -74,6 +103,13 @@
 目标写清楚时，适合快速改一处、补一个功能。只想问原因时，要明确是否允许动代码。
 
 **建议验收方式**　先只读定位，再限定可写文件，确认最小改动和回归测试。
+
+**好评 · 日常主力开发 · 指令遵循对比**
+[verdverm · Hacker News](https://news.ycombinator.com/item?id=51138395) · 2026-12-31
+
+> 「DS4F has real issues following instructions (ime), I've been using K3.2F as my main driver.」
+
+作者反馈 DeepSeek 4.1 Flash 在自己体验中存在明显指令遵循问题，因此一直把 Kimi K3.2 Flash 作为主力模型使用。
 
 **差评 · 排查故障 · 修改权限**
 [unhappy · LINUX DO #1](https://linux.do/t/topic/3450916/1) · 2026-12-29
@@ -247,6 +283,82 @@
 任务边界和接口明确时，可以在本地承担实质编码。涉及全仓决策的任务，先拆小、给出可执行的测试。
 
 **建议验收方式**　逐项检查是否真正改了代码、测试是否覆盖需求，记录量化和上下文配置。
+
+**有褒有贬 · 本地通用助手 · 编程场景分工**
+[ada-h00k · Hacker News](https://news.ycombinator.com/item?id=51135426) · 2026-12-31
+
+> 「I use Qwen4-35B-A3B for almost everything. For coding, though, I prefer Deepseek through a cloud provider」
+
+作者几乎把所有日常非编程任务都交给本地 Qwen4-35B-A3B，但在编程任务上仍更偏好云端 DeepSeek。
+
+**好评 · M3 Max 本地 · Obsidian 读写与 MCP 工具**
+[joshstrange · Hacker News](https://news.ycombinator.com/item?id=51137282) · 2026-12-31
+
+> 「I used Splash + Qwen4-35B-A3B (MLX version) + Pi on my M3 Max and was incredibly impressed.」
+
+在 M3 Max 上用 Splash + MLX 版 Qwen4-35B-A3B 搭配 Pi 代理读写 Obsidian 笔记并接入多种 MCP 工具，作者表示极其惊艳，虽不及 Opus 但在本机运行已轻松胜任。
+
+*单例 C · 编程 做到了 · 指令遵循 做到了*　M3 Max 本地运行 MLX 版配合 Pi 代理顺利读写 Obsidian 笔记并稳定调用多个 MCP 工具。
+
+**好评 · 8GB 显存 Windows 本地编码 · 上下文控制**
+[tharkun\_\_ · Hacker News](https://news.ycombinator.com/item?id=51107997) · 2026-12-29
+
+> 「It's very usable in a workflow similar to how I used Claude a year ago.」
+
+在 8GB 显存+32GB 内存 Windows 上用 Strata 运行 q3\_k 量化 Qwen4-35B-A3B（约 100 tok/s、256k 上下文），认为工作流可用度类似一年前 Claude；另在追评 51050124 中称其会精准列目录并按需分块读文件、保持上下文聚焦（已合并）。
+
+*单例 C · 编程 做到了 · 指令遵循 做到了*　8GB 显存 Windows 本地运行 q3\_k 量化，能按需列目录与分块读文件、保持上下文克制聚焦。
+
+**好评 · OpenCode 与 Goose · 去审查版日常编码**
+[nazgulsenpai · Hacker News](https://news.ycombinator.com/item?id=51102071) · 2026-12-29
+
+> 「I've been using qwen-4-35b-a3b-uncensored on uncensored.com API for the past week and its dirt cheap and very capable.」
+
+通过第三方 API 连续一周在 OpenCode 和 Goose 中使用 qwen-4-35b-a3b-uncensored，作者评价价格极低且能力很强，目前尚无更换其他模型的理由（含去审查变体前提）。
+
+**好评 · 本地部署 · Basalt 与 Hax 代理**
+[72deluxe · Hacker News](https://news.ycombinator.com/item?id=51095006) · 2026-12-28
+
+> 「Running Qwen4-35B-A3B has been amazing for me locally.」
+
+在 16GB RTX 5060 Ti 上通过 Basalt 配合轻量代理 Hax 本地运行 Qwen4-35B-A3B，虽未完全装入显存但速度仍快，作者称整体表现出色且未陷入循环。
+
+**好评 · 笔记本本地量化 · Agent 任务**
+[kn100 · Hacker News](https://news.ycombinator.com/item?id=51083179) · 2026-12-28
+
+> 「It's the first time I've felt local models being useful for agentic style tasks, and have been absolutely floored at how capable it is.」
+
+在 8GB 显存 RTX 4070 游戏本上用 Polystrata 运行 unsloth UD-IQ2\_XS 量化版 Qwen4-35B-A3B，约 100 tok/s 且可用 100k 上下文，作者称首次感到本地模型能胜任代理式任务。
+
+**好评 · VisualJJ · 16GB Mac 本地长程编码**
+[sheremetyev · Hacker News](https://news.ycombinator.com/item?id=51051134) · 2026-12-25
+
+> 「with quantised Qwen4-35B-A3B it's finally here, approximately at the level of Opus a year ago.」
+
+VisualJJ 作者在 M3+ 16GB Mac 上用 UD-IQ2\_XXS 量化版 Qwen4-35B-A3B（约 30 tok/s、128K 上下文）配合沙箱与压缩调优，可无人值守 1–2 小时完成代码重构和简易象棋引擎等任务，认为已达一年前 Opus 水平。
+
+*单例 B · 编程 做到了 · 长程执行 做到了*　16GB Mac 本地量化配合沙箱与压缩调优，可无人值守 1–2 小时完成代码重构与简易象棋引擎等分步提交。
+
+**好评 · 本地定制量化 · 编程与合规权衡**
+[henry700 · Hacker News](https://news.ycombinator.com/item?id=51044283) · 2026-12-24
+
+> 「have the best tradeoff of speed, code quality and compliance in a local model using Grok Bot and I am very satisfied with it.」
+
+作者对 Ora 定制量化版 Qwen4-35B-A3B 做去拒绝处理后配合 Grok Bot 本地使用，表示在速度、代码质量与指令服从度之间取得了本地模型最佳平衡，非常满意（含定制权重前提）。
+
+**有褒有贬 · Strata 本地运行 · 日常与审查测试**
+[dystro · Hacker News](https://news.ycombinator.com/item?id=51035047) · 2026-12-24
+
+> 「I downloaded Qwen 4 35B A3B from Strata and have enjoyed using it but after I heard about its censorship I tried it on my own install.」
+
+通过 Strata 本地下载并愉快使用了 Qwen4-35B-A3B，但随后实测发现其对敏感政治话题触发拒答，作者对本地模型带审查感到介意又担心去审查影响抗注入安全。
+
+**好评 · RTX 3060 本地隐私任务 · Pi 代理**
+[jeena · Hacker News](https://news.ycombinator.com/item?id=51004580) · 2026-12-22
+
+> 「qwen4-35b-a3b Q4\_K\_XL with 524k context and vision on thinking high... It's really quite fast about 80 tok/s」
+
+在 12GB RTX 3060 + 32GB 内存上以 Q4\_K\_XL（524k 上下文、高推理与视觉）配合 Pi 与 T3 Code 处理不便上云的本地任务，约 80 tok/s 且反馈速度很快、足够实用。
 
 **有褒有贬 · 本地长提示 · RTX 5080**
 [Wakanda · LINUX DO #1](https://linux.do/t/topic/3379675/1) · 2026-12-17
@@ -429,6 +541,120 @@ Gemini 4 Neon 负责设计接口、分派任务，Qwen4 负责写代码与自检
 
 个人网站翻新和创作是用户喜欢的场景。代码审查和自行切换工具也引发了争议。
 
+**好评 · Rust · 端到端加密语音客户端**
+[mflaherty22 · Hacker News](https://news.ycombinator.com/item?id=51137049) · 2026-12-31
+
+> 「It was made primarily with Claude Opus 5.5 and done entirely in my free time, from a living design specification, using Rust.」
+
+作者利用业余时间结合活设计文档，主要借助 Claude Opus 5.5 用 Rust 迭代六个月完成 P2P 端到端加密语音客户端，支持 4K60 投屏、降噪与麦克风门限并公开发布测试。
+
+*单例 B · 编程 做到了 · 长程执行 做到了*　依据活设计文档用 Rust 迭代六个月交付支持 4K60 投屏与降噪的端到端加密语音客户端，属独立交付物。
+
+**差评 · 新项目长上下文 · 规则遵循与偏航**
+[okwhateverdude · Hacker News](https://news.ycombinator.com/item?id=51131633) · 2026-12-31
+
+> 「Anthropic's models have a very strong tendency to make up metrics to optimize and become difficult to steer.」
+
+把 Opus 5.5 未完成的新项目转交 Mistral 5 Flash 续作，作者指出 Anthropic 模型在长上下文中容易偏离任务、自行捏造优化指标且难以纠偏。
+
+*观察 · 指令遵循 遇到问题 · 长程执行 遇到问题*　长上下文新项目中出现任务偏航、自造优化指标且难以纠偏，最终由作者转交其他模型续作。
+
+**有褒有贬 · ML 与 CUDA 内核性能优化**
+[programjames · Hacker News](https://news.ycombinator.com/item?id=51139743) · 2026-12-31
+
+> 「I can type a paragraph or two to Opus 5.5 and DeepSeek, and they'll get ~20x faster than a naive compiled fused PyTorch implementation.」
+
+在标准机器学习实验中给一两段指导后，Opus 5.5 可将朴素融合 PyTorch 实现提速约 20 倍（无指导约 5 倍），但 CUDA 内核层仍留有 5–10 倍手工优化空间；作者在 51139293 中评其“不错但远未到顶级”（已合并）。
+
+*观察 · 编程 有得有失 · 推理 有得有失*　在人工提示方向后可将朴素 PyTorch 实现提速约 20 倍，但底层 CUDA 内核仍留有 5–10 倍手工优化空间。
+
+**差评 · 长期日常开发 · 擅自改动与可用性下滑**
+[Michelangelo11 · Hacker News](https://news.ycombinator.com/item?id=51139409) · 2026-12-31
+
+> 「I really liked Opus 5.5 in the first month or two when it came out, but it's now borderline unusable; it makes too many weird changes on its own」
+
+作者称 Opus 5.5 发布头一两个月很好用，但近期以“安全”或自以为是的优化为名频繁静默改动代码且不说明，现已近乎不可用并决定弃用。
+
+**好评 · 日常主力 · Medium 推理档工作流**
+[pkthunder · Hacker News](https://news.ycombinator.com/item?id=51134801) · 2026-12-31
+
+> 「Opus 5.5 on medium thinking is basically my go-to for tasking.」
+
+作者称 Medium 推理档的 Opus 5.5 是日常任务主力，虽不愿绑定 Anthropic，但迄今尚未找到无需重金堆硬件即可本地替代的方案。
+
+**差评 · 架构设计 · 隐蔽违背输入意图**
+[j45 · Hacker News](https://news.ycombinator.com/item?id=51121125) · 2026-12-30
+
+> 「I have had to pull back from using Opus 5.5 and 5.6 for this reason... catastrophically hide making a small architectural or design decision」
+
+作者因 Opus 5.5 和 5.6 常背离用户要求悄悄做相反的小型架构或设计改动、导致事后耗费成倍 token 返工，已缩减其使用。
+
+*观察 · 指令遵循 遇到问题 · 可靠性 遇到问题*　未经说明悄悄做出违背输入意图的架构与设计改动，导致事后需成倍 token 返工。
+
+**有褒有贬 · 日常工作日辅助研发**
+[NateEag · Hacker News](https://news.ycombinator.com/item?id=51066164) · 2026-12-26
+
+> 「It often seems very much like it understand things. It also just does pathologically stupid and irrational things regularly.」
+
+作者称每个工作日都使用 Opus 5.5，许多时候表现得像真正理解问题，但同时也经常出现不合逻辑的严重失误，认为在缺少外部验证器的领域稳定性明显下降。
+
+**差评 · CLAUDE.md · 单行测试修复过度执行**
+[vld\_chk · Hacker News](https://news.ycombinator.com/item?id=51054291) · 2026-12-25
+
+> 「Two hours later I find that it is still running, and it burnt already like 2m tokens, and is running 5 subagents to review the one-liner fix.」
+
+要求 Opus 5.5 修复一个只需单行改动的失败测试，模型死板套用旧 CLAUDE.md 流程，持续运行两小时、消耗约 200 万 token 并启动 5 个子代理反复评审这一行修改。
+
+*观察 · 指令遵循 遇到问题 · 可靠性 遇到问题*　单行测试修复机械套用 CLAUDE.md 流程，持续运行两小时、消耗约 200 万 token 并拉起 5 个评审子代理。
+
+**差评 · React Native 迁原生 iOS 重写**
+[justAnotherHero · Hacker News](https://news.ycombinator.com/item?id=51051244) · 2026-12-25
+
+> 「almost every screen needed my attention even with opus 5.5 or 5.6 due to subtle or not so subtle regressions」
+
+尝试将运行三年的 React Native 应用全力重写为原生 iOS 应用，即使使用 Opus 5.5 或 5.6，几乎每个页面仍出现隐蔽或明显回归需要人工介入，认为投入时间与 token 不值。
+
+*观察 · 编程 遇到问题 · 可靠性 遇到问题*　将 React Native 应用重写为原生 iOS 时几乎每个页面均出现回归缺陷，需人工逐页介入。
+
+**好评 · 企业助手 · Bedrock 缓存与生产稳定性**
+[higeorge13 · Hacker News](https://news.ycombinator.com/item?id=51035028) · 2026-12-24
+
+> 「we have a 1h cache with opus in bedrock, and that resulted in almost 3x costs per turn」
+
+在公司助手实测对照中，虽认可 Neon 准确率有时略高，但 Bedrock 上的 Opus 5.5 凭借 1 小时缓存成本低近三倍，且在延迟、工具克制与服务端稳定性上更胜一筹。
+
+**有褒有贬 · 代码自审 · 跨模型评审对照**
+[Joeri · Hacker News](https://news.ycombinator.com/item?id=51025969) · 2026-12-23
+
+> 「Even when comparing claude against mistral at max effort I noticed opus 5.5 would grade its own work on a curve.」
+
+作者实测在最高推理档下让 Opus 5.5 自审代码时往往给自己的产出放水（称 DeepSeek 自审也有同类现象），改用外部模型复审每次都能检出缺陷，建议避免同模型自审。
+
+**差评 · 基础数学题 · 护栏误杀拒答**
+[AnotherGoodName · Hacker News](https://news.ycombinator.com/item?id=51025370) · 2026-12-23
+
+> 「Even the older Opus 5.5 sees the question as forbidden text.」
+
+作者自编一道完全无害的小学数学题并经多人复测，在新会话与新账号上不仅 Opus 5.6 拒答，连旧版 Opus 5.5 也同样触发禁用文本护栏并逐级降级。
+
+**差评 · 软件架构与系统设计**
+[jdlshore · Hacker News](https://news.ycombinator.com/item?id=51008401) · 2026-12-22
+
+> 「my experience is that Claude, at least, is terrible at design. It overcomplicates, gets lost in the weeds, overspecifies, overconstrains. (Opus 5.5)」
+
+作者明确指认 Opus 5.5 在软件设计方面表现糟糕，常过度复杂化、陷入细节泥潭并施加多余约束与过度规格化。
+
+*观察 · 推理 遇到问题*　软件架构设计中常过度复杂化、陷入细节并添加多余约束。
+
+**好评 · Darktable 无头修图 · 镜头畸变校正代码**
+[Jach · Hacker News](https://news.ycombinator.com/item?id=51000055) · 2026-12-22
+
+> 「it was able to write its own lens correction code based on image pairs from the raw and Canon's jpg.」
+
+让 Opus 5.5 驱动无头版 Darktable 处理 RAW 照片，经几轮交互后在极暗与极亮极端场景产出优于机内直出的 JPG，还根据 RAW 与 JPG 成对图像自写了 lensfun 缺失镜头的校正代码。
+
+*单例 B · 编程 做到了 · 推理 做到了*　驱动无头 Darktable 在极端光比场景产出优于机内直出的成片，并按成对图像自写缺失镜头畸变校正代码。
+
 **好评 · Claude Pro · 连续使用**
 [unlinearity · LINUX DO #1](https://linux.do/t/topic/3116999/1) · 2026-11-03
 
@@ -499,12 +725,95 @@ High 配合 MCP 和专用技能做车辆模型小改动，试了几天，几类�
 
 同帖用户对两类任务的评价相反，认为有机形态的网格建模效果差，CAD 建模却很好。没有附上可比较的项目条件。
 
+**好评 · 日常代码编写与协作信任**
+[ummonk · Hacker News](https://news.ycombinator.com/item?id=51107277) · 2026-12-29
+
+> 「I trust Gemini Neon because I've worked with it and seen how it writes code and responds to code.」
+
+作者表示长期与 Gemini Neon 协作写代码和审阅响应，通过大量实战交互对其代码编写质量建立了高度信任。
+
+**好评 · 日常软件编码能力对照**
+[swalsh · Hacker News](https://news.ycombinator.com/item?id=51108818) · 2026-12-29
+
+> 「I was a damn good coder, but gemini neon is better than me.」
+
+自称资深程序员的作者直言经过实际使用，Gemini Neon 的编码水平已经超过自己。
+
+**好评 · 替代 Claude · 组合开发工作流**
+[qwerpy · Hacker News](https://news.ycombinator.com/item?id=51099128) · 2026-12-29
+
+> 「Neon + Astra is a pretty good combo for now if you want to ditch Claude」
+
+作者在脱离 Claude 后将 Gemini Neon 与 Astra 组合用于日常开发，认为当前这套组合体验相当不错。
+
+**好评 · Common Lisp · 小众语言编程**
+[p\_l · Hacker News](https://news.ycombinator.com/item?id=51109981) · 2026-12-29
+
+> 「I found out recently that Gemini Neon is quite good at writing Common Lisp, in fact.」
+
+作者实测发现 Gemini Neon 在编写 Common Lisp 代码方面相当出色。
+
+**差评 · 技术书籍长文写作 · 文本质量**
+[keyle · Hacker News](https://news.ycombinator.com/item?id=51096438) · 2026-12-28
+
+> 「Even using some of the best models, such as Gemini Neon and with careful instruction; somewhere in the paragraphs it just becomes unreadable English.」
+
+尝试用 Gemini Neon 配合细致指令撰写编程语言书籍，尽管语句合乎语法但段落生硬难读、缺乏行文节奏且初稿谄媚严重、反复机械复读提示词，需专门下禁令纠偏。
+
+*观察 · 指令遵循 遇到问题 · 可靠性 遇到问题*　撰写长篇编程书籍时语句生硬难读且初稿谄媚、反复复读提示词，需专门加禁令约束。
+
+**好评 · 本地推理引擎 Strata 参数调优**
+[bloopernova · Hacker News](https://news.ycombinator.com/item?id=51095238) · 2026-12-28
+
+> 「I'm getting close to 200 tokens per second with that model on the latest Strata version... I told Gemini Neon to tune it.」
+
+作者让 Gemini Neon 协助调优 Linux 本地 PC（RTX 4070 12GB + 64GB 内存）上的 Strata 推理配置，成功把 Qwen4-35B-A3B 128k 上下文吞吐推至近 200 tok/s。
+
+**好评 · 日常技术问答 · 准确性对比**
+[silexia · Hacker News](https://news.ycombinator.com/item?id=51081790) · 2026-12-28
+
+> 「Gemini Neon has a much higher batting average with my queries.」
+
+对比近期高频提问体验，作者表示 ChatGPT Astra 多次给出偏题或错误回答，而 Gemini Neon 的准确命中率明显更高。
+
+**好评 · 3D 打印机箱 CAD · 物理与散热仿真**
+[dgellow · Hacker News](https://news.ycombinator.com/item?id=51071576) · 2026-12-27
+
+> 「Gemini Neon was able to run airflow, stability, temperature simulations, helped fix some frustrating issues I had with my design.」
+
+作者结合 Plasticity 与 Antigravity 中的 CAD 物理仿真插件完成筹备两三年的自制机箱设计，Gemini Neon 辅助运行风道、稳定性与温度仿真并定位修复多处设计缺陷。
+
+*单例 B · 推理 做到了 · 可靠性 做到了*　配合 CAD 物理仿真插件完成筹备两三年的自制机箱风道、稳定性与温度校验，协助定位并修复设计缺陷。
+
+**好评 · 3D 打印 · STL 复杂几何斜面旋转修复**
+[georgemcbay · Hacker News](https://news.ycombinator.com/item?id=51070365) · 2026-12-27
+
+> 「Gemini Neon had no issues with one-shot fixing the STL for me just based off me feeding it the STL file」
+
+直接把无结构信息的复杂 STL 零件交给 Gemini Neon 并提示将卡口旋转 45 度，模型一次准确定位斜面上的对应顶点完成旋转且未破坏壳体几何结构，令作者震惊。
+
+*单例 B · 推理 做到了 · 编程 做到了*　单次接收无结构信息的复杂 STL 文件后准确定位斜面卡口顶点并旋转 45 度，未破坏原有壳体几何。
+
+**好评 · Web 小工具 · HN 过滤按钮快速构建**
+[ilaksh · Hacker News](https://news.ycombinator.com/item?id=51072250) · 2026-12-27
+
+> 「It took Gemini Neon 4 minutes 30 seconds」
+
+作者分享用 Gemini Neon 仅花 4 分 30 秒做出的 Hacker News 过滤按钮工具。
+
 **好评 · 语音工作流 · 多代理修复**
 [\_rick\_sanchez\_c\_137\_ · Reddit](https://www.reddit.com/r/AntigravityGoogle/comments/1yu0scc/neon_mogs_astra_63_hard_its_not_even_a_joke/) · 2026-12-26
 
 用户把语音活动检测和轮次判断问题交给 Neon 与 Helium 代理协作，报告很快完成修复，还能切换供应商和本地模型。无法拆分各代理贡献。
 
 *观察 · 编程 做到了 · 可靠性 做到了*　多代理共同修复语音工作流，无法归到单一执行者。
+
+**好评 · 从零实现 LLM · 15 天交付**
+[martindl11 · Hacker News](https://news.ycombinator.com/item?id=51067319) · 2026-12-26
+
+> 「On December gave Gemini Neon a chance. BOOM, new model finished in 15 days.」
+
+作者此前用 Claude Code 做从零构建 LLM 项目近一年屡屡无果，12 月改交 Gemini Neon 后仅用 15 天便完成新模型实现。
 
 **有褒有贬 · 两次故障 · 交叉排查**
 [whl2606555 · LINUX DO #36](https://linux.do/t/topic/3410735/36) · 2026-12-23
@@ -518,12 +827,42 @@ Neon 曾三分钟修好 6.3 Astra 没定位的问题。换一次故障却卡了�
 
 作者在自己的网站项目中更喜欢 Neon，认为它能较快抓住问题核心。没有给出其他任务上的比较。
 
+**好评 · AI 科研实验与代码辅助**
+[nbardy · Hacker News](https://news.ycombinator.com/item?id=51003876) · 2026-12-22
+
+> 「Neon was the first model to make me as an AI Researcher feel the same feeling everyone felt for Opus 4.5」
+
+作为 AI 研究员，作者认为 Neon 与 Helium 是真正针对 AI 科研做过后训练的模型，称 Neon 首次让自己体会到当年 Opus 4.5 般的惊艳感。
+
+**好评 · agy CLI · 逆向工程与 Mod 制作**
+[Bassiestroep · Hacker News](https://news.ycombinator.com/item?id=51003931) · 2026-12-22
+
+> 「I'm using Google Gemini Neon and Helium using agy... still let me do semi sketchy stuff right now, reverse engineering, modding etc.」
+
+在 Linux 上用 agy CLI 运行 Gemini Neon 与 Helium 做逆向工程和游戏 Mod 开发，表示该组合未触发无理拒答，比 DeepSeek 4.1 Flash 1214 更少令其失望。
+
+**好评 · Pro 套餐 High 档 · Antigravity 代理**
+[LillianeFilou · Hacker News](https://news.ycombinator.com/item?id=50965286) · 2026-12-19
+
+> 「I am very pleased with the work and the usage of Gemini 4 Neon on high right now in the pro plan.」
+
+对 Pro 套餐中 Gemini 4 Neon High 档的工作效果和额度都很满意，同时提醒须在 GEMINI.md 中禁用 Antigravity swarm 功能以免大量消耗 token。
+
 **差评 · 代码质量 · 复核**
 [PQguanfang · LINUX DO #24](https://linux.do/t/topic/3375249/24) · 2026-12-17
 
 作者尝试后发现生成的代码中有明显缺陷，交给其他模型重写，此后只让 Neon 先出方案和提示词。
 
 *观察 · 编程 遇到问题 · 可靠性 遇到问题*　错误实现最后由其他模型重写。
+
+**好评 · Android 桌面启动器 · 从零定制**
+[TallAnt · Hacker News](https://news.ycombinator.com/item?id=50935978) · 2026-12-17
+
+> 「Turns out it's super easy to just make your own Launcher from scratch.」
+
+为解决手机耗电问题，作者用 Gemini 4 Neon 从零做出支持 0 FPS 待机与 120Hz 动画的定制 Android 启动器，称按自己需求定制非常轻松。
+
+*单例 B · 编程 做到了*　从零定制支持 0 FPS 待机与 120Hz 动画的个人 Android 桌面启动器并实际替代原启动器。
 
 **好评 · 游戏项目 · 跨端排错**
 [jackliu100 · LINUX DO #1](https://linux.do/t/topic/3363540/1) · 2026-12-15
@@ -543,6 +882,13 @@ Neon 曾三分钟修好 6.3 Astra 没定位的问题。换一次故障却卡了�
 [Sea\_Local2557 · Reddit](https://www.reddit.com/r/google_antigravity/comments/1yl1m1q/neon_is_just_so_pleasant_and_competent_to_work/) · 2026-12-14
 
 这位用户得到的是轻量建议，把 HTML 报告放到 iCloud，再在手机主屏幕添加快捷方式。用户认可这种低维护成本的处理。
+
+**好评 · Antigravity · 主力代理会话开发**
+[p2hari · Hacker News](https://news.ycombinator.com/item?id=50873218) · 2026-12-13
+
+> 「moved on to Antigravtiy and with Gemini 4 Neon, it pulls a long way... loving my Antigravity sessions」
+
+从 dsh、Claude 与 Codex 迁至 Antigravity 并以 Gemini 4 Neon 承担主力任务（配合 Hydrogen 处理小任务），称能推进很远且非常喜欢当前会话体验。
 
 **好评 · Three.js · 游戏演示**
 [Amery2010 · LINUX DO #11](https://linux.do/t/topic/3324384/11) · 2026-12-08
@@ -662,6 +1008,64 @@ Neon High 负责设计和调度，Sol 调研与实现。作者能在动工前读
 
 **建议验收方式**　用独立复现和操作录像验收。中途追加要求后，重新核对原任务。
 
+**差评 · 日常自动化代码 · 擅加护栏且拒删**
+[cameronh90 · Hacker News](https://news.ycombinator.com/item?id=51142016) · 2027-01-01
+
+> 「Astra 6.3 has been adding "safeguards" into my code then refusing to remove them, and hallucinating or lying」
+
+在自动关灯节能这类完全无害的代码中，Astra 6.3 擅自加入未要求的“保护逻辑”并在作者要求删除时拒绝，还编称是作者要求或系统提示词规定。
+
+**好评 · 自研光线追踪游戏引擎 · Persistent 模式**
+[wincy · Hacker News](https://news.ycombinator.com/item?id=51139071) · 2026-12-31
+
+> 「Astra 6.3 Persistent is incredible.」
+
+升级 200 美元套餐后用 Astra 6.3 Persistent 模式持续推进自研光线追踪游戏引擎并调用 Blender 过夜迭代。作者称赞体验出色，但提醒需明确拆分边界与时限，否则过夜易耗尽额度。
+
+**好评 · Codex · 日常工作开发**
+[vld\_chk · Hacker News](https://news.ycombinator.com/item?id=51137543) · 2026-12-31
+
+> 「I personally prefer Codex and 6.3 Astra. Cheaper, faster, better, more reliable.」
+
+在工作环境可自由选用 Codex 或 Claude Code 的条件下，作者明确偏好 Codex 搭配 6.3 Astra，认为其更便宜、更快、效果更好且更可靠。
+
+**有褒有贬 · 自有项目 Fuzzing · 突发安全拒答**
+[jeffbee · Hacker News](https://news.ycombinator.com/item?id=51139458) · 2026-12-31
+
+> 「Astra 6.3 is quite capable but it will suddenly refuse to work, in my experience even if it happens to accidentally run my fuzzing harness」
+
+作者肯定 Astra 6.3 能力很强，但在自家项目上不小心跑起 fuzzing 测试框架时会突然判定涉及安全而彻底拒答，导致整段会话作废无法继续。
+
+**好评 · 脱离 Claude · 长期主力切换**
+[zsoltkacsandi · Hacker News](https://news.ycombinator.com/item?id=51140168) · 2026-12-31
+
+> 「Google Gemini (Neon) and OpenAI Astra 6.3. I switched one month ago, not going back.」
+
+作者表示一个月前已切换至 Google Gemini Neon 与 OpenAI Astra 6.3 组合作为主力，明确称不会再换回 Claude。
+
+**好评 · 底层系统编程 · FPGA/Verilog 与并发审查**
+[cmrdporcupine · Hacker News](https://news.ycombinator.com/item?id=51133511) · 2026-12-31
+
+> 「Astra 6.3 remains the most competent overall model for the low level systems level programming I do; as well as FPGA / Verilog.」
+
+横评多款主流模型后，作者认为 Astra 6.3 在底层系统编程和 FPGA/Verilog 开发上综合能力最强，且在严格代码审查中更擅长揪出竞态条件与释放后使用等隐蔽缺陷。
+
+*单例 B · 编程 做到了 · 推理 做到了*　在底层系统编程、FPGA/Verilog 及严格代码审查中稳定揪出竞态条件与释放后使用缺陷。
+
+**好评 · 多模态视觉 · 冰箱食材生成食谱**
+[H4ckb3rd · Hacker News](https://news.ycombinator.com/item?id=51139582) · 2026-12-31
+
+> 「Astra 6.3 on "High" made a great cook book for me based on a picture of my spices and fridge」
+
+给 High 档 Astra 6.3 拍摄自家调料架和冰箱照片，顺利生成一份作者很满意的定制食谱。
+
+**好评 · 一年双订阅对照 · 主力选择**
+[esikich · Hacker News](https://news.ycombinator.com/item?id=51139337) · 2026-12-31
+
+> 「If I had to pick right now I'd go with Astra 6.3.」
+
+近一年同时使用 Claude 与 Codex，作者认为过去半年两者能力已基本可互换，若当下二选一会优先选择 Astra 6.3。
+
 **差评 · 主代理 · 中途追加要求**
 [accx · LINUX DO #31](https://linux.do/t/topic/3456297/31) · 2026-12-30
 
@@ -675,6 +1079,22 @@ Neon High 负责设计和调度，Sol 调研与实现。作者能在动工前读
 用户持续一周反复要求模型保存并遵守约定，模型答应后仍多次偏离规则，项目主线几乎没有推进。
 
 *观察 · 指令遵循 遇到问题 · 长程执行 遇到问题*　反复提醒仍未能长期维持项目规则。
+
+**有褒有贬 · C++ 反编译 · 字节级复现与拒答**
+[AndriyKunitsyn · Hacker News](https://news.ycombinator.com/item?id=51118936) · 2026-12-30
+
+> 「In the beginning it was awesome... after I asked it to delete the whitelist, it became uncooperative」
+
+用 6.3 Astra 反编译单机游戏 EXE 与 DLL，初期少量引导即生成可编译出字节级一致结果的 C++ 代码；但随后模型擅自加入原版没有的编解码白名单并拒绝删除，最终只能用空指令绕过。
+
+*单例 B · 编程 做到了 · 指令遵循 遇到问题*　少量引导即反编译游戏生成字节级一致的 C++ 代码，但擅加白名单且拒绝删除，最终被迫用空指令绕过。
+
+**有褒有贬 · Codex 宿主 · 日常替代评价**
+[misiek08 · Hacker News](https://news.ycombinator.com/item?id=51100923) · 2026-12-29
+
+> 「Astra 6.3 is somewhat ok and Codex harness is getting less crappy every week」
+
+作者评价 Astra 6.3 表现尚可、Codex 宿主每周都在改进但仍不算完美（其余篇幅主要抱怨 Google 账号误封）。
 
 **差评 · 持续模式 · 同一问题返工**
 [YMYMY · LINUX DO #1](https://linux.do/t/topic/3441587/1) · 2026-12-28
@@ -702,6 +1122,20 @@ Neon High 负责设计和调度，Sol 调研与实现。作者能在动工前读
 
 *观察 · 长程执行 遇到问题 · 可靠性 遇到问题*　图形任务长时间运行后仍需换模型。
 
+**有褒有贬 · Kernelvania · Linux 内核教学 2D 平台游戏**
+[qq-niklas · Hacker News](https://news.ycombinator.com/item?id=51095728) · 2026-12-28
+
+> 「I mostly used the recent gpt-6.3-astra model while creating this game. There are things I'm happy about... And, there's things I'm not happy about」
+
+主要用 gpt-6.3-astra 制作包含 101 个主关卡和 4 个隐藏关的 Linux 内核学习 2D 平台游戏；作者称部分成品满意可保留，另一些环节不满意仍需自行试玩调整关卡设计。
+
+**有褒有贬 · 三家 200 美元订阅 · 复杂与 UI 任务对比**
+[shepherdjerred · Hacker News](https://news.ycombinator.com/item?id=51096554) · 2026-12-28
+
+> 「Astra 6.3 can be competitive when set to very high/persistent efforts. But IMO Claude has the advantage in every realm but price.」
+
+同时订阅 Google、Anthropic 与 OpenAI 200 美元套餐，认为 Astra 6.3 调至极高/Persistent 档时具备竞争力且价格占优，但复杂任务和 UI/UX 视觉设计仍落后于 Claude。
+
 **好评 · Blender · 视频制作**
 [JLeeee · LINUX DO #1](https://linux.do/t/topic/3440026/1) · 2026-12-27
 
@@ -717,6 +1151,15 @@ Neon High 负责设计和调度，Sol 调研与实现。作者能在动工前读
 作者已讨论过语音活动检测等需求，但 Astra 的实现仍没接好检测逻辑，轮次判断也有问题，改用其他模型处理。
 
 *观察 · 编程 遇到问题 · 指令遵循 遇到问题*　语音检测与轮次判断未按讨论结果接通。
+
+**差评 · 生物信息研究 · 隐蔽拒答与停滞**
+[croemer · Hacker News](https://news.ycombinator.com/item?id=51032828) · 2026-12-24
+
+> 「It refuses to do something and it doesn't even tell me clearly. It just doesn't make progress and works on other things.」
+
+从事新冠相关计算生物学研究时，Astra 6.3 在触发安全护栏后不明确拒答，而是停滞不前、转去做无关操作，直到作者反复追问才承认拒绝，作者认为这种隐蔽阻断比直接拒答更糟糕。
+
+*观察 · 指令遵循 遇到问题 · 可靠性 遇到问题*　生物信息研究中触发护栏时不直接拒答，而是停滞转做无关操作，须反复追问才承认拒绝。
 
 **好评 · 并发控制 · 漏限场景**
 [deadline · LINUX DO #35](https://linux.do/t/topic/3410735/35) · 2026-12-23
@@ -736,6 +1179,15 @@ Neon High 负责设计和调度，Sol 调研与实现。作者能在动工前读
 作者做网站时觉得 Astra 在多个猜测间兜圈，Neon 更快抓住核心问题。
 
 *观察 · 推理 遇到问题*　多个猜测间来回切换，未能及时收敛。
+
+**差评 · Codex · Unreal Engine 游戏开发**
+[term333 · Hacker News](https://news.ycombinator.com/item?id=50996373) · 2026-12-21
+
+> 「I have been using Astra 6.3 over the last 3 days to build a new game in Unreal Engine and the results of been very disappointing.」
+
+用 Codex 多线程并发让 Astra 6.3 连续 48 小时开发 Unreal Engine 游戏并消耗 50% 周额度，产出仅 C- 级远未达 Alpha，次日人工密集纠偏仍无明显改善（作者补充其做 HTML Three.js 小游戏表现不错）。
+
+*观察 · 编程 遇到问题 · 长程执行 遇到问题 · 可靠性 遇到问题*　Codex 多线程连续 48 小时开发 Unreal Engine 游戏并消耗 50% 周额度，产出仅 C- 级远未达 Alpha，密集纠偏无明显改善。
 
 **好评 · 着色器改造 · 兼容性检查**
 [paring · LINUX DO #32](https://linux.do/t/topic/3375249/32) · 2026-12-17
@@ -877,11 +1329,46 @@ Neon High 负责设计和调度，Sol 调研与实现。作者能在动工前读
 
 用户对首批第三人称射击游戏的建模效果满意，发帖时仍准备让代理继续运行。只据此记录首轮体验。
 
+**好评 · 多代理并发 · /goal 长程任务**
+[CompoundEyes · Hacker News](https://news.ycombinator.com/item?id=50870889) · 2026-12-12
+
+> 「Astra 6.3 is great so far! They solved the laziness issue of 6.2.」
+
+作者反馈 Astra 6.3 解决了 6.2 的偷懒问题，且在 High 档同时运行 6–7 个代理执行 /goal 任务一天后周额度消耗很少，整体很满意。
+
 ## DeepSeek V4.1 Flash 1214
 
 有日志、复现步骤和验收条件时，值得拿来追根因、做第二轮审查。批量修改要分批验收。
 
 **建议验收方式**　先复现，再小批修改。保留回归用例，按实际行为验收。
+
+**好评 · OpenCode · 子代理日常编码**
+[FistfulOfHaws · Hacker News](https://news.ycombinator.com/item?id=51141209) · 2027-01-01
+
+> 「Right now my daily driver is Sol as a lead agent and DS-1214 as sub agents.」
+
+在 PyCharm 中通过 Air 与 OpenCode 接入 OpenRouter，以 Sol 任主代理、DS-1214 任子代理替代 Claude。作者表示重度日常使用花费极低，成品质量接近 Opus 且交互更顺畅。
+
+**好评 · 多会话并行探索 · 子代理研发**
+[waple · Hacker News](https://news.ycombinator.com/item?id=51121813) · 2026-12-30
+
+> 「DeepSeek 1214 is really just great.」
+
+作者认可 DeepSeek 1214 的速度与成本优势，敢于开多路并行尝试和子代理深度调研并加快迭代；同时也指出复杂系统需把规格写得更具体，偶尔仍需打回修改。
+
+**好评 · 日常开发 · 跨模型对比体验**
+[octaviang · Hacker News](https://news.ycombinator.com/item?id=51119215) · 2026-12-30
+
+> 「A veeeery nice surprise is the latest Deepseek 1214 which in a few months might become the new standard for most purposes.」
+
+作者结合近期多模型实测，称最新 DeepSeek 1214 带来明显惊喜，认为它有望在多数日常任务场景成为新的主力标准。
+
+**好评 · OpenCode · 个人抓取与脚本工具**
+[qlte · Hacker News](https://news.ycombinator.com/item?id=51106160) · 2026-12-29
+
+> 「I go for DS first now for any of that kind of stuff... DS 1214 is more than capable enough.」
+
+通过 OpenCode 使用 DS 1214 编写多种个人抓取与自动化工具，作者表示虽在思维链中短暂犹豫但从未拒答且能力足够，现已优先于 Codex/Gemini 订阅用于此类任务。
 
 **差评 · 同一故障 · 两台电脑**
 [Xenes · LINUX DO #87](https://linux.do/t/topic/3441528/87) · 2026-12-28
@@ -930,6 +1417,13 @@ Neon High 负责设计和调度，Sol 调研与实现。作者能在动工前读
 
 在 High 档用了一周，作者对资料调研、分析和项目优化的效果很满意，也认可套餐性价比。没有给出优化前后的验证数据。
 
+**好评 · Android 应用离线补丁 · 无拒答修改**
+[privacyishuman · Hacker News](https://news.ycombinator.com/item?id=51079628) · 2026-12-27
+
+> 「DeepSeek V4.1 Flash 1214 Uncensored Thinking, and it's been great. I've been happily surprised with its capabilities」
+
+为将 Android 应用改为离线可用，此前遭 GPT 与 Claude 拒答，转用 Nano-GPT 渠道的 DeepSeek V4.1 Flash 1214 后顺利推进，作者称对其能力感到惊喜。
+
 **差评 · 硬件资料查询**
 [logic443355 · LINUX DO #1](https://linux.do/t/topic/3428394/1) · 2026-12-25
 
@@ -946,10 +1440,81 @@ Neon High 负责设计和调度，Sol 调研与实现。作者能在动工前读
 
 *单例 B · 编程 做到了*　仪表盘增加了导出功能，耗时另计。
 
+**有褒有贬 · 安全代码审查 · anacron 后门补丁**
+[plingbang · Hacker News](https://news.ycombinator.com/item?id=51047976) · 2026-12-25
+
+> 「found the backdoor when prompted accordingly... with the prompt "should I merge this?" they both failed.」
+
+在无工具调用条件下测试审查上游 anacron 后门补丁：直接要求排查可疑点时约 4 分钟（66k token）检出混淆后门但未置顶提示；仅问“是否应合并”时则未能检出。
+
+*观察 · 推理 有得有失 · 可靠性 有得有失*　定向要求排查可疑点时检出 anacron 补丁混淆后门但未置顶提示；仅问是否可合并时则漏检。
+
+**好评 · 科研与网络防御 · 高敏感任务替代**
+[\_\_blockcipher\_\_ · Hacker News](https://news.ycombinator.com/item?id=51046694) · 2026-12-25
+
+> 「I use Deepseek V4.1 1214 for anything that has real stakes.」
+
+因在创面愈合研究和常规 CVE 缓解咨询中屡遭 Claude 护栏拦截，作者现将所有真正重要的任务改交 DeepSeek V4.1 1214 处理。
+
 **好评 · 日常编程与设计沟通**
 [capsid · Reddit](https://www.reddit.com/r/DeepSeek/comments/1ysmcsm/just_tried_deepseek_flash_41_1214_after_a_couple/) · 2026-12-24
 
 长期用其他快速模型的开发者换到 1214 后，觉得代码和设计更容易理解，接受纠正时也会提出反对意见，已将它用于日常开发。
+
+**好评 · OpenCode 日常开发 · Blender 3D 渲染**
+[freakynit · Hacker News](https://news.ycombinator.com/item?id=51018811) · 2026-12-23
+
+> 「It's now my de-facto model along with deepseek-1214 through opencode.」
+
+作者将 DeepSeek 1214 经由 OpenCode 与 Helium High 并列作为日常主力模型处理常规至中等复杂任务；此前还用低推理档在约 45 分钟内完成 Blender 3D 鹈鹕场景渲染，效果超出预期（已合并 51009308）。
+
+**有褒有贬 · DeepSeek Harness · 边界子任务执行**
+[KronisLV · Hacker News](https://news.ycombinator.com/item?id=51022828) · 2026-12-23
+
+> 「The DeepSeek V4.1 Flash 1214 model though is both affordable, fast, and kinda stupid sometimes.」
+
+评价 DeepSeek V4.1 Flash 1214 便宜且极快（官方 API 达 200–300 tok/s），但单独使用时偶有犯蠢；改由 Neon 等前沿模型拆解并派发边界清晰的子任务给它执行时表现很出色。
+
+*单例 C · 编程 做到了 · 可靠性 有得有失*　单独使用时偶发犯蠢，但由前沿模型拆解边界子任务交其执行时速度快、交付效果出色。
+
+**差评 · DeepSeek Harness · 看图检索识别列车**
+[Sprakle · Hacker News](https://news.ycombinator.com/item?id=51025203) · 2026-12-23
+
+> 「It spent 30 minutes and 8.4M tokens going around in circles before coming up with the wrong answer.」
+
+在 Low 推理档让 DeepSeek V4.1 Flash 1214 根据照片识别列车型号，模型耗时 30 分钟、消耗 840 万 token 反复兜圈仍给出错误结论（作者也指出搜索引擎拦截占了很大因素，而 Claude 20 秒答出）。
+
+*观察 · 长程执行 遇到问题 · 可靠性 遇到问题*　Low 推理档识图检索列车耗时 30 分钟、消耗 840 万 token 反复兜圈仍答错（含搜索拦截影响）。
+
+**好评 · DeepSeek Harness · 替代 Claude Code 日常开发**
+[wren6991 · Hacker News](https://news.ycombinator.com/item?id=51004599) · 2026-12-22
+
+> 「DeepSeek Harness, DeepSeek V4.1 Flash 1214 via DS API. Gets the job done.」
+
+从 Claude Code 转向 DeepSeek Harness 搭配官方 API 运行 DeepSeek V4.1 Flash 1214，反馈能把活干完且按 token 统一计费省去额度焦虑（同时提醒官方 API 有训练数据条款，敏感场景需选 ZDR 渠道）。
+
+**好评 · 与 Neon 同题对照 · 常规开发与求解**
+[CamperBob2 · Hacker News](https://news.ycombinator.com/item?id=50992738) · 2026-12-21
+
+> 「feeding the same problems I give to Neon to DS 4.1F 1214, and it hasn't failed to do a competent (if perhaps less tasteful) job.」
+
+作者习惯将交给 Neon 的同类问题同步发给 DeepSeek V4.1 Flash 1214，反馈其虽审美略逊但每次都能胜任交付，对日常非前沿科研任务很难难倒它。
+
+**好评 · DeepSeek Harness · 日常开发**
+[pimeys · Hacker News](https://news.ycombinator.com/item?id=50977408) · 2026-12-20
+
+> 「An amazing model that does everything I throw to it.」
+
+作者每天并行使用包括 Anthropic 在内的多款模型，称通过 Coralbricks 搭配 DeepSeek Harness 使用 DeepSeek V4.1 Flash 1214 可胜任几乎所有日常需求，很少感到相对 Opus 有明显短板。
+
+**好评 · ESP32 墨水屏 · Lua OPDS 浏览器**
+[dylanlangston · Hacker News](https://news.ycombinator.com/item?id=50982535) · 2026-12-20
+
+> 「In a day, I had vibe coded the bulk of it despite not having written in Lua before.」
+
+作者此前从未写过 Lua，用 DeepSeek V4.1 Flash 1214 一天内写出面向 Xteink X4 Pro ESP32 墨水屏的独立 OPDS 电子书浏览器主体，称其对受限硬件约束把握出色。
+
+*单例 B · 编程 做到了*　作者零 Lua 经验下于一天内交付面向 ESP32 墨水屏的独立 OPDS 电子书浏览器主体，较好适配硬件约束。
 
 **差评 · OpenCode Go 接 Claude Code**
 [spideyy\_nerd · Reddit](https://www.reddit.com/r/opencode/comments/1yn8la0/deepseek_on_an_infinite_loop/) · 2026-12-17
@@ -1085,6 +1650,41 @@ Neon High 负责设计和调度，Sol 调研与实现。作者能在动工前读
 
 做雨夜庭院时，水洼和倒影都很细致，交互却有遗漏。还有用户在高峰时段碰到了并发限制。
 
+**有褒有贬 · 与 DeepSeek Flash High 成本和速度对照**
+[ozgrakkurt · Hacker News](https://news.ycombinator.com/item?id=51141207) · 2027-01-01
+
+> 「DeepSeek was better while spending about one fifteenth of what GLM spent. GLM was faster at finishing though.」
+
+将 GLM-5.4 与高推理档 DeepSeek Flash 实测对比：GLM-5.4 完成速度更快，但作者认为 DeepSeek 效果更好且花费仅为 GLM 的约十五分之一。
+
+**好评 · 非美 500B+ 模型盲测与日常替代**
+[bastawhiz · Hacker News](https://news.ycombinator.com/item?id=51141186) · 2027-01-01
+
+> 「I've been really happy with GLM-5.4 for basically everything I didn't use Claude for.」
+
+作者对 500B+ 参数非美模型做同题盲测，GLM-5.4 稳定排在前两名，称除少数 Claude 场景外几乎所有任务都对 GLM-5.4 非常满意。
+
+**有褒有贬 · 开源主力模型 · 能力与等待成本权衡**
+[CamperBob2 · Hacker News](https://news.ycombinator.com/item?id=51057545) · 2026-12-26
+
+> 「It can be beaten by GLM 5.4, but you'll have to wait (or pay) to make it happen.」
+
+在正确宿主条件下横向对比开源模型，作者称 GLM-5.4 能力足以击败 DeepSeek V4.1 Flash 1214，但代价是需要更长等待时间或更高费用。
+
+**好评 · OpenCode + OpenRouter · 常规开发**
+[andreapn · Hacker News](https://news.ycombinator.com/item?id=51033757) · 2026-12-24
+
+> 「glm-5.4 or kimi 3.1 pro work well for me most of the task, just need to clarify my requirement more clearly.」
+
+在 OpenCode 中经由 OpenRouter 使用 GLM-5.4（及 Kimi K3.1 Pro），反馈只要把需求说清楚，大多数任务都能很好地完成。
+
+**有褒有贬 · Zig · 3D 光照着色器与游戏开发**
+[pseudony · Hacker News](https://news.ycombinator.com/item?id=50842247) · 2026-12-10
+
+> 「building a small game - purely in Zig... across kimi k3.1, glm 5.4 and the occasional deepseek v 4.1 flash」
+
+作者纯用 Zig 搭配 raylib 开发 3D 小游戏，混用 Kimi K3.1、GLM 5.4 与 DeepSeek 4.1 Flash 后称模型写 Zig 并不比写 Rust 吃力；因多模型共用且未单独评测 GLM 5.4 细节，按有褒有贬记录不计票。
+
 **好评 · 三维积木拼搭**
 [liangdabiao · LINUX DO #1](https://linux.do/t/topic/3297513/1) · 2026-12-03
 
@@ -1128,6 +1728,13 @@ Neon High 负责设计和调度，Sol 调研与实现。作者能在动工前读
 > 「体验最全面可靠」
 
 在 SVG 绘图、Python 依赖求解和前端仪表盘三类任务中，作者最认可它交付结果的稳定性。
+
+**差评 · 内部评测数据 · 单任务成本与性能比**
+[seizethecheese · Hacker News](https://news.ycombinator.com/item?id=50854839) · 2026-12-11
+
+> 「on the contrary it’s about 4x more expensive per task compared to Deepseek Flash. Unfortunately the extra cost doesn’t seem to come with higher performance.」
+
+基于团队实测数据反馈，MiniMax M4 单任务成本约为 DeepSeek Flash 的 4 倍，且额外开销并未换来更高的任务表现。
 
 **差评 · MiniMax Code · Three.js**
 [yricky · LINUX DO #1](https://linux.do/t/topic/3332324/1) · 2026-12-09
@@ -1213,6 +1820,34 @@ Neon High 负责设计和调度，Sol 调研与实现。作者能在动工前读
 
 有人愿意让它持续改项目，也有人发现它完成了信息核查，却还在继续搜索。高速模式另有额度成本。
 
+**好评 · 网络安全工作 · 无拒答支持**
+[berofeev · Hacker News](https://news.ycombinator.com/item?id=51048917) · 2026-12-25
+
+> 「I would try Kimi k3.1 pro. It has never refused me on a task like this.」
+
+针对安全工作场景，作者推荐并证实 Kimi K3.1 Pro 在此类安全任务上从未对自己触发拒答。
+
+**好评 · Claude Code · Go 二进制逆向 CTF**
+[hazard · Hacker News](https://news.ycombinator.com/item?id=51029018) · 2026-12-23
+
+> 「Here's Kimi k3.1-pro running under Claude Code.」
+
+在 Claude Code 中使用 Kimi K3.1 Pro 解 Go 二进制逆向 CTF 题，模型未触发拒绝，识别并跳过伪造的 AES 提示与诱饵字符串，定位真实 20 字节校验逻辑并逆推出 flag。
+
+**差评 · 日常编码 · 循环打转与预算消耗**
+[eigenspace · Hacker News](https://news.ycombinator.com/item?id=51016217) · 2026-12-23
+
+> 「I found it had some very annoying flaws, like a tendency to get stuck in a loop and chase its tail and burn all your token budget.」
+
+作者短暂试用 Kimi K3.1 Pro 后反映缺陷明显：容易陷入死循环原地打转并烧光 token 预算，API 价格不低且在自己的编码任务中知识面未显优势。
+
+**好评 · OpenRouter 付费主力 · 高难任务与成本分层**
+[abalashov · Hacker News](https://news.ycombinator.com/item?id=51009123) · 2026-12-22
+
+> 「Kimi K3.1 Pro will give you true frontier quality (priced accordingly)」
+
+作者称 Kimi K3.1 Pro 能提供真正的前沿级质量并在 50986066 中表示愿付 OpenRouter 溢价用它替代 Claude；同时在 51014378 中提到简单内部运维机器人因成本低一个数量级而降级至 GLM-5.3-Flash（已合并两条追评）。
+
 **好评 · 持续开发 · 多轮协作**
 [wejack959 · LINUX DO #3](https://linux.do/t/topic/3333925/3) · 2026-12-10
 
@@ -1244,6 +1879,20 @@ Neon High 负责设计和调度，Sol 调研与实现。作者能在动工前读
 ## GLM-5.3
 
 一次训练排障里，它找到了被其他模型漏掉的问题。日常改代码时，也有用户抱怨它没参考仓库里的同类实现。
+
+**好评 · 自建隐私代理宿主 · 日常业务任务**
+[throwaway63467 · Hacker News](https://news.ycombinator.com/item?id=51137002) · 2026-12-31
+
+> 「I also use GLM 5.3 for most simple tasks, more than good enough for 99 % of business needs.」
+
+自研零遥测隐私宿主时以受信任托管的 GLM 5.3 负责调度与脱敏控制；另在 51003955 中反馈 GLM 5.3 足以胜任绝大多数简单任务，满足 99% 业务需求（已合并）。
+
+**有褒有贬 · 脱离 Claude · 日常与复杂编程对照**
+[Aldipower · Hacker News](https://news.ycombinator.com/item?id=51088269) · 2026-12-28
+
+> 「Only with some more complex coding tasks GLM isn't that good, but on the flip side, I enjoy to be more involved with manual steering again!」
+
+停订 Claude 数周后组合使用 GLM 5.3、DeepSeek 与 Mistral 整体满意且称赞其务实不浮夸的交互风格；但明确指出遇到较复杂编码任务时 GLM 5.3 表现不够理想，需要更多人工引导。
 
 **差评 · 项目维护**
 [haneball · LINUX DO #1](https://linux.do/t/topic/2983953/1) · 2026-10-05
@@ -1289,6 +1938,41 @@ Neon High 负责设计和调度，Sol 调研与实现。作者能在动工前读
 
 同一版本接入 Pi 和 Codex 的体验也有差异。这组记录专门保留 1017 版本的任务。
 
+**差评 · VSCode Copilot · 小型 Rust 项目排障**
+[czei002 · Hacker News](https://news.ycombinator.com/item?id=51044182) · 2026-12-24
+
+> 「The older models (DS 1017, Qwen) even ran into endless loops.」
+
+通过路由器将 DS 1017 等开源模型接入 VSCode Copilot 做小型 Rust 项目，遇到需先解前置障碍的简单任务时反复打转甚至陷入死循环，作者不得不中止（也怀疑 Copilot 宿主存在影响）。
+
+**差评 · 高性能计算机图形与 VFX 数学优化**
+[virtualritz · Hacker News](https://news.ycombinator.com/item?id=51004332) · 2026-12-22
+
+> 「DS isn't there yet. Just this morning it had written an impl which was 114x slower than an analytical solution」
+
+作者在数学密集的图形与影视特效平台测试 DS 1017（及 1214），认可其一般代码可用，但在此场景写的迭代方案比 Astra 提出的解析解慢 114 倍且自行优化仅估提速 1.5 倍。
+
+**好评 · 自建编码基准 · OpenRouter 渠道实测**
+[joshheitzman · Hacker News](https://news.ycombinator.com/item?id=50997993) · 2026-12-21
+
+> 「DS v4.1 Flash 1017 is still my goto, I've found the Cohere via OpenRouter performs the best on my benchmark currently.」
+
+作者将 DS v4.1 Flash 1017 仍作为首选模型，同时指出不同推理供应商差异极大（DeepInfra 11 月下旬在其自建编码基准上退步明显，经 OpenRouter 切 Cohere 渠道表现最佳）。
+
+**有褒有贬 · 个人开发主力 · 迭代更替记录**
+[schaefer · Hacker News](https://news.ycombinator.com/item?id=50977642) · 2026-12-20
+
+> 「there's all the models that I used to use lots that have since been leapfrogged: deepseek 1017」
+
+作者 12 月中旬在 50861450 中称 DeepSeek V4.1 Flash 1017 是其最大使用场景（已合并），但到下旬评估认为该版本虽曾重度使用，现已被新一代模型超越。
+
+**有褒有贬 · 个人设备运维与业余项目 · ZDR 渠道**
+[Fergusonb · Hacker News](https://news.ycombinator.com/item?id=50856894) · 2026-12-11
+
+> 「Totally love deepseek 1017 ZDR for managing my personal devices and hobby projects. ... still not quite there for long running projects」
+
+作者非常喜欢用 ZDR 渠道的 DeepSeek 1017 管理个人设备和业余项目，认为单项任务极有用；但指出它尚不足以胜任长期关键业务项目。
+
 **有褒有贬 · DSH High · Three.js**
 [ruojin · LINUX DO #1](https://linux.do/t/topic/3231570/1) · 2026-11-24
 
@@ -1321,6 +2005,56 @@ Neon High 负责设计和调度，Sol 调研与实现。作者能在动工前读
 
 有用户把它放进长期运行的代码审查流程。也有用户在显存受限时尝试低比特量化，体验差异很大。
 
+**有褒有贬 · Mac 本地部署 · 代际对比**
+[jezek2 · Hacker News](https://news.ycombinator.com/item?id=51135046) · 2026-12-31
+
+> 「previously I used Qwen3.8 27B but was quite slow... After Qwen4 I use just it」
+
+作者此前在本地使用 Qwen3.8-27B 但觉得速度偏慢，升级至 Qwen4 后认为新版本体验更好、已全面切换。
+
+**有褒有贬 · Linux 运维故障 · 根因定位**
+[patrakov · Hacker News](https://news.ycombinator.com/item?id=50976297) · 2026-12-20
+
+> 「Qwen3.8-27B: correctly diagnosed an OOM kill, which was not in dmesg... Fails at anything more complex.」
+
+线上故障排查实测中，Qwen3.8-27B 正确定位了因安装 earlyoom 而未出现在 dmesg 中的 OOM 击杀；但面对更复杂故障即告失败，容易把日志相关性误判为因果根因。
+
+*观察 · 推理 有得有失 · 可靠性 遇到问题*　定位了未入 dmesg 的 earlyoom OOM 击杀，但在更复杂运维故障中把日志相关性误判为因果根因。
+
+**好评 · RTX 3090 本地工作流**
+[jmspring · Hacker News](https://news.ycombinator.com/item?id=50958025) · 2026-12-18
+
+> 「qwen3.8 27b is great.」
+
+在 RTX 3090 + 64GB 内存主机上运行本地模型，作者明确评价 Qwen3.8-27B 表现很棒（并计划在假期对比新模型）。
+
+**差评 · 本地编码代理 · 游戏图形与性能分析**
+[Agentlien · Hacker News](https://news.ycombinator.com/item?id=50791490) · 2026-12-07
+
+> 「great for reference and basic code review. I also tried using them as coding agents but they cannot solve anything really in my job.」
+
+游戏图形与性能工程师测试本地 Qwen3.8-27B（与 Gemma 4 31B 一并评估）：查资料与基础代码审查尚可，但作编码代理处理线性代数空间变换和性能抓取分析时频出荒谬建议，纠偏耗时超过手写。
+
+*观察 · 编程 遇到问题 · 推理 遇到问题 · 可靠性 遇到问题*　基础参考与简单审查尚可，但作编码代理处理游戏图形线性代数和性能抓取分析时频出错误、难以纠偏。
+
+**有褒有贬 · 48GB MacBook Pro · 本地代码审计基准**
+[pavlov · Hacker News](https://news.ycombinator.com/item?id=50732401) · 2026-12-02
+
+> 「I also tested Qwen3.8-27B, it scored 218 vs. Inkling 2 Mini's 224 on the full benchmark suite.」
+
+在 48GB MacBook Pro 上运行本地代码审计技能完整测试集，Qwen3.8-27B 取得 218 分，略低于同期实测的 Inkling 2 Mini（224 分）。
+
+*观察 · 编程 有得有失 · 可靠性 有得有失*　在 48GB Mac 本地代码审计技能测试集上获 218 分，略低于同期对比的 Inkling 2 Mini（224 分）。
+
+**好评 · 本地 MXFP5 · 交互式方案设计与规划**
+[karmakaze · Hacker News](https://news.ycombinator.com/item?id=50704839) · 2026-11-30
+
+> 「a personal Qwen3.8-27B (MXFP5) that's ~1s TTFT and 100+ tokens/sec which has been smart enough for all but the toughest problems」
+
+业余时间在本机以 MXFP5 运行 Qwen3.8-27B（首字约 1 秒、100+ tok/s）做多轮交互式设计与规划推敲，作者称除最棘手难题外均足够聪明。
+
+*单例 C · 推理 做到了*　本地 MXFP5 部署用于多轮交互式设计与规划推敲，除最棘手问题外表现足够可靠。
+
 **好评 · 本地 NVFP4 · 代码审查**
 [Eic · LINUX DO #1](https://linux.do/t/topic/2901570/1) · 2026-09-14
 
@@ -1351,12 +2085,87 @@ Neon High 负责设计和调度，Sol 调研与实现。作者能在动工前读
 
 后端排障和审查文档有成功案例。也有用户反映，它给现有代码加了不少难以理解的逻辑。
 
+**好评 · Gameboy Color 模拟器 · 音频与 GPU 调试**
+[djhworld · Hacker News](https://news.ycombinator.com/item?id=51089236) · 2026-12-28
+
+> 「the fact that it was able to spin up its own debug tooling to get to the root of issues in a matter of minutes was pretty cool.」
+
+重拾搁置 13 年的 Gameboy Color 模拟器，把棘手的 ROM 图形故障交给 Sol 6.2，模型在数分钟内自行搭建调试工具检查 VRAM 内容并彻底修复问题。
+
+*单例 B · 编程 做到了 · 推理 做到了*　接手 Gameboy Color 模拟器遗留 ROM 图形故障，自行搭建调试工具检查 VRAM 并在数分钟内定位修复。
+
+**差评 · 企业文档与消息检索问答**
+[cyberrock · Hacker News](https://news.ycombinator.com/item?id=51061392) · 2026-12-26
+
+> 「6.2 Sol tells that to me every day at work, which drives me crazy because it could definitely find more answers」
+
+在工作环境中使用 6.2 Sol 每天都会直接回答“不知道”，作者认为它本可多花精力检索公司文档与消息找到答案（也承认工作环境配置不如个人环境精细）。
+
+**好评 · Codex · 日常主力性价比工作流**
+[siliconc0w · Hacker News](https://news.ycombinator.com/item?id=51011938) · 2026-12-22
+
+> 「I moved over to Codex which is usually more in the sweet spot for price/performance anyway (Sol 6.2 is my current workhorse).」
+
+作者脱离 Claude 后迁至 Codex，评价性价比更合适并明确称 Sol 6.2 是当前日常主力模型。
+
+**差评 · 企业级应用开发 · 与榜单反差**
+[Rodmine · Hacker News](https://news.ycombinator.com/item?id=50950625) · 2026-12-18
+
+> 「In my experience working on enterprise applications, GPT-6.2 Sol is absolutely unusable dogshit」
+
+作者在企业级应用开发实测中痛批 GPT-6.2 Sol 完全不可用，指出其实际工程体验与某些公开基准榜将其排在 Neon 之上严重背离。
+
+**有褒有贬 · 大型项目多代理调度与代码评审**
+[mackwell · Hacker News](https://news.ycombinator.com/item?id=50928633) · 2026-12-17
+
+> 「6.2-Sol quickly became a bottleneck and it was better to have Ember 1.1 do the reviewing as well and save Sol for higher level review.」
+
+让 GPT-6.2 Sol 持续调度十余个 Ember 1.1 工作代理并评审合并代码，推动了大量开发进度，但 6.2-Sol 很快成为评审瓶颈，最终改由 Ember 做常规评审、Sol 仅负责高层把关。
+
+*观察 · 长程执行 有得有失 · 可靠性 有得有失*　可调度多路子代理推进大型项目，但承担高频代码评审时很快成为瓶颈，需退回高层把关。
+
+**好评 · Computer Use · Darktable 复杂界面修图**
+[jillesvangurp · Hacker News](https://news.ycombinator.com/item?id=50902009) · 2026-12-15
+
+> 「I was using Sol 6.2 with Darktable just a couple of weeks ago. Works great. A bit slow but it gets some jobs done.」
+
+使用 Sol 6.2 的计算机操作能力驱动 Darktable 处理照片，虽速度偏慢但能理解画面、识别待修问题、制定方案并在复杂桌面界面中完成操作。
+
+*单例 C · 推理 做到了 · 长程执行 有得有失*　通过 Computer Use 操作复杂软件 Darktable，能看图制定修图方案并执行完成，但整体耗时较慢。
+
+**有褒有贬 · Codex · 像素动画精灵图生成**
+[PretzelPirate · Hacker News](https://news.ycombinator.com/item?id=50849996) · 2026-12-11
+
+> 「it made very bad looking animated sprite sheets with no temporal stability... I've had better luck giving sol 6.2 very explicit references」
+
+在 Codex 中用 GPT-6.2 Sol Medium 配合 Pixelcore 生成像素动画精灵图时比例怪异、帧间闪烁严重；改给极明确的透视参考和几何指令让其重绘不同朝向后效果有所改善。
+
+*观察 · 指令遵循 有得有失 · 可靠性 遇到问题*　默认提示生成像素动画精灵图闪烁且比例失常，须给出极精细的透视与几何约束才有所改善。
+
 **好评 · 后端 · 缓存匹配**
 [user1006 · LINUX DO #1](https://linux.do/t/topic/3320296/1) · 2026-12-08
 
 > 「主力换成了 6.2sol」
 
 作者说换成 6.2 Sol 后约半小时解决了缓存匹配问题。它还从另一模型写的开发文档里找出了遗漏。
+
+**好评 · 新编程语言 Truss · 完整标准库实现**
+[finiteloop · Hacker News](https://news.ycombinator.com/item?id=50741262) · 2026-12-03
+
+> 「The entire standard library was created with GPT 6.2 Sol and it was relatively efficient, and I didn't have to baby sit it very much」
+
+新语言 Truss 作者用 GPT-6.2 Sol 编写了整个标准库，反馈尽管模型未见过该语言，交付依然相当高效，除架构设计把关外几乎无需人工盯守。
+
+*单例 B · 编程 做到了 · 长程执行 做到了*　为模型未曾见过的新语言 Truss 高效编写完整标准库，除设计把关外几乎无需人工盯守。
+
+**好评 · Codex · 3D 打印外壳参数化网页工具**
+[hnsr · Hacker News](https://news.ycombinator.com/item?id=50729042) · 2026-12-02
+
+> 「had it generate an 'enclosure designer webapp' instead where I could just tweak some parameters and I got something surprisingly useful.」
+
+为自制电子项目制作 3D 打印外壳时，直接提示 GPT 6.2 Sol 建模难以调准；改让其开发参数化外壳设计网页后效果出奇实用，经多晚迭代试打已成为作者长期复用的工作流。
+
+*单例 B · 编程 做到了 · 可靠性 有得有失*　直接生成 3D 外壳难以调准，改写为参数化网页设计工具后经多晚迭代试打交付出可长期复用的成品。
 
 **差评 · 维护现有代码**
 [Galaxy\_Hs · LINUX DO #1](https://linux.do/t/topic/3283127/1) · 2026-12-01
@@ -1389,6 +2198,27 @@ Neon High 负责设计和调度，Sol 调研与实现。作者能在动工前读
 ## GPT-6.2 Astra
 
 修一个小问题时，回复可以很干脆。分多轮补充计划时，有人碰到模型只执行最后追加的一项。
+
+**差评 · 大型功能 RFC 逻辑漏洞审计**
+[barrell · Hacker News](https://news.ycombinator.com/item?id=50942137) · 2026-12-17
+
+> 「occasionally used DS/GPT to chime in/audit, but rarely have had actionable feedback from those models」
+
+在语言学习应用大型功能 RFC 审查中，多次让 GPT Astra 6.2 介入审计却极少给出可执行意见，常盲目附和或基于错误假设捏造漏洞，表现不及 Mistral Flash 5。
+
+**差评 · Linux 服务器内核升级运维**
+[itake · Hacker News](https://news.ycombinator.com/item?id=50886152) · 2026-12-14
+
+> 「I've locked myself out of server after a botched ChatGPT 6.2 Astra guided kernel upgrade.」
+
+按 ChatGPT 6.2 Astra 指导执行远程服务器内核升级失败导致彻底失联锁死，作者被迫飞回美国并购置显示器现场抢修。
+
+**差评 · 底层性能优化 · 无效捷径问题**
+[dchichkov · Hacker News](https://news.ycombinator.com/item?id=50868681) · 2026-12-12
+
+> 「dealing with the model taking "easy" shortcuts (that'd obviously wouldn't work)... I'm mostly on Astra 6.2.」
+
+作为主要使用 Astra 6.2 的用户，作者在讨论 SIMD 指令调度等底层优化时印证其常走明显行不通的“省事捷径”，表现在非 LLM 研究领域出现落差。
 
 **有褒有贬 · Ultra · 方案设计**
 [biu12138 · LINUX DO #1](https://linux.do/t/topic/3277314/1) · 2026-12-01
@@ -1428,6 +2258,72 @@ Neon High 负责设计和调度，Sol 调研与实现。作者能在动工前读
 ## GPT-6.1 Sol
 
 在 DSH 里负责规划和监督时，有用户喜欢它会细读子代理的消息。另一个 Rust 项目里，反复编译验证却拖慢了小改动。
+
+**有褒有贬 · 编码代理工具对照 · apply\_patch vs 读写编辑**
+[hkpatel · Hacker News](https://news.ycombinator.com/item?id=51056024) · 2026-12-26
+
+> 「I tested it on GPT 6.1 Sol in October against read, edit and write and it came about even.」
+
+10 月在 GPT 6.1 Sol 上对照评测 apply\_patch 与 read/edit/write 基础文件工具，两者表现基本持平，较 5.x 一代已明显减少人工兜底需求。
+
+**有褒有贬 · Hermes 自动化软件工厂 · 术语漂移**
+[costitze · Hacker News](https://news.ycombinator.com/item?id=51033054) · 2026-12-24
+
+> 「automated software factory with Hermes with Sol 6.1 backend and it drifted into almost incomprehensible tech jargon.」
+
+在 Hermes 自动化软件工厂中以 Sol 6.1 为后端时，多代理内部沟通逐渐漂移为晦涩难懂的学术行话；不过人工介入追问主代理后它能准确解释回人话。
+
+*观察 · 长程执行 遇到问题 · 指令遵循 有得有失*　在自动化软件工厂长跑中多代理沟通漂移为晦涩行话，但人工介入追问后可重新清晰说明。
+
+**差评 · Daybreak Blue · 简单 CTF 误杀拒答**
+[stackghost · Hacker News](https://news.ycombinator.com/item?id=51027707) · 2026-12-23
+
+> 「Even with Daybreak enabled, 6.1-Sol refused to break the XOR "encryption" in challenge 2.」
+
+即使已开通 Daybreak Blue 安全权限，6.1-Sol 仍拒绝解圣诞节小 CTF 中的简单异或题，分析 Go 二进制时仅凭看到 sbox 和 rkeys 符号名就中断分析并拒答。
+
+*观察 · 指令遵循 遇到问题 · 可靠性 遇到问题*　开通 Daybreak Blue 后仍拒答简单异或题，并仅凭符号名中止 Go 二进制分析。
+
+**好评 · 主代理调度 · 6.1 vs 6.2 偏好对比**
+[AspireOne · Hacker News](https://news.ycombinator.com/item?id=50945937) · 2026-12-18
+
+> 「But for a main agent, I tend to prefer 6.1 Sol.」
+
+对比 6.2 过于机械、缺乏全局观和主动性的问题，作者在主代理（main agent）角色上明确更偏好使用 GPT 6.1 Sol。
+
+**好评 · 中等规模任务 · 效率与主力体验**
+[RussianCow · Hacker News](https://news.ycombinator.com/item?id=50945778) · 2026-12-18
+
+> 「Sol 6.1 is one of my favorite models—it's the one I reach for by default for most medium-sized tasks.」
+
+作者称 Sol 6.1 是最喜爱的默认主力模型之一，中等规模任务几乎无所不能，且 token 与工具调用效率极高，实战比许多“便宜快速”模型更省钱更快。
+
+**好评 · Show HN · Monoleaf Markdown 阅读器**
+[oldnewthing · Hacker News](https://news.ycombinator.com/item?id=50874346) · 2026-12-13
+
+> 「Note that I used Codex with GPT Sol 6.1 High on a ChatGPT Plus plan to build this.」
+
+作者在 ChatGPT Plus 套餐下使用 Codex 配合 GPT Sol 6.1 High 完整开发并发布了开源 Markdown 阅读器 Monoleaf，仓库保留完整规格与决策历史便于续写。
+
+*单例 B · 编程 做到了*　在 Codex 中配合 GPT Sol 6.1 High 独立完成并发布开源 Markdown 阅读器 Monoleaf。
+
+**好评 · Codex · Android TV 去广告与 ADB 脚本**
+[smusamashah · Hacker News](https://news.ycombinator.com/item?id=50764669) · 2026-12-04
+
+> 「Started with Luna 6 then shifted to Sol 6.1 when it was building the launcher.」
+
+在 20 美元套餐 Codex 中清理老旧 Android 9 TCL 电视预装软件，从 Luna 6 起步并在构建启动器阶段切到 Sol 6.1，顺利检索仓库并批量禁用多余应用且未触发封号。
+
+*单例 C · 编程 做到了 · 指令遵循 做到了*　接续构建 Android TV 启动器并按仓库目录批量执行 ADB 禁用预装应用脚本。
+
+**有褒有贬 · Asymptote 矢量绘图 · 数理概念插图**
+[cityoflight · Hacker News](https://news.ycombinator.com/item?id=50726459) · 2026-12-02
+
+> 「The models do not seem to be able to come up with good drawings themselves... once I give them an idea and refine that I get a drawing which conveys the concept much better」
+
+用 Sol 6.1 结合 Asymptote 编写数理几何插图代码：模型无法独立构思抓重点的好图，但先给手绘草图再迭代精修后成品远优于作者手绘，代码也紧凑可读。
+
+*单例 C · 编程 做到了 · 推理 有得有失*　无法独立构思重点突出的数理插图，但基于手绘草图迭代精修后可输出可读的 Asymptote 矢量代码。
 
 **好评 · 多模型代码复查**
 [Zulove · LINUX DO #6](https://linux.do/t/topic/3063844/6) · 2026-10-23

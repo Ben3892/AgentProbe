@@ -19,7 +19,7 @@
 北京时间每天 06:17 计划运行。候选先核对原帖，工程故障和服务问题单列，自动标签不计票。
 
 <!-- reviews:start -->
-快照 2026-12-31 · 18 个版本 · 202 条记录 · [浏览评论与原帖](reviews/) · [在线筛选](https://ben3892.github.io/agentprobe/reviews/) · [离线页面](web/reviews.html)
+快照 2027-01-01 · 18 个版本 · 315 条记录 · [浏览评论与原帖](reviews/) · [在线筛选](https://ben3892.github.io/agentprobe/reviews/) · [离线页面](web/reviews.html)
 
 选取公开社区的实际使用反馈，按作者对该次体验的态度标注。样本包含工具、服务渠道和订阅额度的影响，不能代表全站用户或模型能力排名。收录官方模型卡的版本附权重链接，使用许可请查阅原卡。未附链接的版本未作开放性判断。少于 30 条明确好评或差评的版本暂不定口碑等级。
 
@@ -30,7 +30,7 @@
 | 版本 | 能力初评 | 适合先试 | 有人做到了什么 | 哪一步可能卡住 |
 |---|---|---|---|---|
 | [Kimi K3.2 Flash](https://ben3892.github.io/agentprobe/reviews/#kimi-k3-2-flash) | B | 小修复和插件开发 | [一次故障排查中，1214 约半小时修好，作者在另一台电脑用 Kimi 约 5 分钟完成。](https://linux.do/t/topic/3441528/87) | [用户只问故障原因，模型却越过已有约定直接改了代码。](https://linux.do/t/topic/3450916/1) |
-| [Qwen4-35B-A3B](https://ben3892.github.io/agentprobe/reviews/#qwen4-35b-a3b) | C | 本地分工与小功能 | [Neon 规划并拆出 15 个子代理任务，Qwen4 写代码和自检，约 3.5 小时完成动画播放器。](https://linux.do/t/topic/3318183/1) | [一位开发者用 OpenCode 重放九个历史缺陷，27 次尝试中有 10 次没交出修复。使用自制量化版，每次限 80 步。](https://www.reddit.com/r/LocalLLaMA/comments/1ycylh7/qwen435ba3b_as_a_coding_agent_clean_fixes_but/) |
+| [Qwen4-35B-A3B](https://ben3892.github.io/agentprobe/reviews/#qwen4-35b-a3b) | B | 本地分工与小功能 | [Neon 规划并拆出 15 个子代理任务，Qwen4 写代码和自检，约 3.5 小时完成动画播放器。](https://linux.do/t/topic/3318183/1) | [一位开发者用 OpenCode 重放九个历史缺陷，27 次尝试中有 10 次没交出修复。使用自制量化版，每次限 80 步。](https://www.reddit.com/r/LocalLLaMA/comments/1ycylh7/qwen435ba3b_as_a_coding_agent_clean_fixes_but/) |
 | [Gemini 4 Neon](https://ben3892.github.io/agentprobe/reviews/#gemini-4-neon) | B | 需求拆解和交互原型 | [和 Opus 讨论后，Neon 多代理约两小时做出看盘、画线和指标界面，尚未接入交易模块。](https://linux.do/t/topic/3288546/13) | [一位用户在老项目里小修很顺利，几次从零开工却只得到框架，最后换模型重做。](https://linux.do/t/topic/3288546/1) |
 | [GPT-6.3 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-3-astra) | B | 疑难定位和独立审查 | [并发限制在部分场景失效，Carbon 自查没定位，换 Astra 后找到了原因。](https://linux.do/t/topic/3410735/35) | [手机相册功能多次返工，用户指出图片预览和视频播放过于简单后才补齐。](https://linux.do/t/topic/3441587/6) |
 | [DeepSeek V4.1 Flash 1214](https://ben3892.github.io/agentprobe/reviews/#deepseek-v4-1-flash-1214) | B | 跨模块排错和复核 | [游戏装备看似没生效。约 11 分钟后定位到客户端显示问题，团队复核了最小修复方案。](https://linux.do/t/topic/3363540/1) | [有用户称批量替换后报错从 119 个升至近万，修到约五千个时功能仍未恢复。](https://www.reddit.com/r/DeepSeek/comments/1ym1891/somehow_deepseek_is_too_lazy_and_broke_things/) |
@@ -45,34 +45,63 @@
 
 | 版本 | 编程 | 推理 | 指令遵循 | 长程执行 | 可靠性 | 明确评价 |
 |---|---:|---:|---:|---:|---:|---:|
-| [Kimi K3.2 Flash](https://ben3892.github.io/agentprobe/reviews/#kimi-k3-2-flash) | 5 / 0 / 0 | 2 / 1 / 1 | 2 / 0 / 3 | 2 / 0 / 2 | 1 / 2 / 1 | 19 / 50 |
-| [Qwen4-35B-A3B](https://ben3892.github.io/agentprobe/reviews/#qwen4-35b-a3b) | 7 / 2 / 0 | 2 / 1 / 0 | 2 / 0 / 3 | 4 / 1 / 5 | 0 / 7 / 4 | 12 / 50 |
-| [Gemini 4 Neon](https://ben3892.github.io/agentprobe/reviews/#gemini-4-neon) | 3 / 1 / 2 | 6 / 1 / 1 | 1 / 0 / 2 | 1 / 0 / 2 | 2 / 1 / 6 | 22 / 50 |
-| [GPT-6.3 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-3-astra) | 3 / 1 / 2 | 3 / 1 / 1 | 4 / 1 / 7 | 1 / 0 / 4 | 0 / 1 / 7 | 22 / 50 |
-| [DeepSeek V4.1 Flash 1214](https://ben3892.github.io/agentprobe/reviews/#deepseek-v4-1-flash-1214) | 3 / 0 / 1 | 4 / 0 / 1 | 1 / 0 / 4 | 1 / 0 / 2 | 3 / 0 / 3 | 24 / 50 |
+| [Kimi K3.2 Flash](https://ben3892.github.io/agentprobe/reviews/#kimi-k3-2-flash) | 5 / 0 / 0 | 2 / 1 / 1 | 2 / 0 / 3 | 2 / 0 / 2 | 1 / 2 / 1 | 20 / 50 |
+| [Qwen4-35B-A3B](https://ben3892.github.io/agentprobe/reviews/#qwen4-35b-a3b) | 10 / 2 / 0 | 2 / 1 / 0 | 4 / 0 / 3 | 5 / 1 / 5 | 0 / 7 / 4 | 20 / 50 |
+| [Claude Opus 5.5](https://ben3892.github.io/agentprobe/reviews/#claude-opus-5-5) | 2 / 1 / 1 | 1 / 1 / 1 | 0 / 0 / 3 | 1 / 0 / 1 | 0 / 0 / 3 | 16 / 50 |
+| [Gemini 4 Neon](https://ben3892.github.io/agentprobe/reviews/#gemini-4-neon) | 5 / 1 / 2 | 8 / 1 / 1 | 1 / 0 / 3 | 1 / 0 / 2 | 3 / 1 / 7 | 38 / 50 |
+| [GPT-6.3 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-3-astra) | 5 / 1 / 3 | 4 / 1 / 1 | 4 / 1 / 9 | 1 / 0 / 5 | 0 / 1 / 9 | 32 / 50 |
+| [DeepSeek V4.1 Flash 1214](https://ben3892.github.io/agentprobe/reviews/#deepseek-v4-1-flash-1214) | 5 / 0 / 1 | 4 / 1 / 1 | 1 / 0 / 4 | 1 / 0 / 3 | 3 / 2 / 4 | 36 / 50 |
+| [Qwen3.8-27B](https://ben3892.github.io/agentprobe/reviews/#qwen3-8-27b) | 0 / 1 / 1 | 1 / 1 / 1 | — | — | 0 / 1 / 2 | 6 / 50 |
+| [GPT-6.2 Sol](https://ben3892.github.io/agentprobe/reviews/#gpt-6-2-sol) | 3 / 0 / 0 | 2 / 0 / 0 | 0 / 1 / 0 | 1 / 2 / 0 | 0 / 2 / 1 | 11 / 50 |
+| [GPT-6.1 Sol](https://ben3892.github.io/agentprobe/reviews/#gpt-6-1-sol) | 3 / 0 / 0 | 0 / 1 / 0 | 1 / 1 / 1 | 0 / 0 / 1 | 0 / 0 / 1 | 9 / 50 |
 
 ### 各版本口碑
 
 | 模型 | 记录 | 好评 / 差评 | 有褒有贬 | 版本待核 | 口碑 | 能力初评 | 官方权重 |
 |---|---:|---:|---:|---:|---|---|---|
-| [Kimi K3.2 Flash](https://ben3892.github.io/agentprobe/reviews/#kimi-k3-2-flash) | 25 | 14 / 5 | 4 | 2 | 暂不定级 | B | — |
-| [Qwen4-35B-A3B](https://ben3892.github.io/agentprobe/reviews/#qwen4-35b-a3b) | 25 | 8 / 4 | 12 | 1 | 暂不定级 | C | [模型卡](https://huggingface.co/Qwen/Qwen4-35B-A3B) |
-| [Claude Opus 5.5](https://ben3892.github.io/agentprobe/reviews/#claude-opus-5-5) | 6 | 2 / 3 | 1 | 0 | 暂不定级 | 待补证据 | — |
-| [Gemini 4 Neon](https://ben3892.github.io/agentprobe/reviews/#gemini-4-neon) | 27 | 14 / 8 | 5 | 0 | 暂不定级 | B | — |
-| [GPT-6.3 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-3-astra) | 31 | 11 / 11 | 9 | 0 | 暂不定级 | B | — |
-| [DeepSeek V4.1 Flash 1214](https://ben3892.github.io/agentprobe/reviews/#deepseek-v4-1-flash-1214) | 30 | 12 / 12 | 6 | 0 | 暂不定级 | B | [模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) |
-| [GLM-5.4](https://ben3892.github.io/agentprobe/reviews/#glm-5-4) | 5 | 2 / 1 | 2 | 0 | 暂不定级 | 待补证据 | [模型卡](https://huggingface.co/zai-org/GLM-5.4) |
-| [MiniMax M4](https://ben3892.github.io/agentprobe/reviews/#minimax-m4) | 9 | 2 / 4 | 3 | 0 | 暂不定级 | 待补证据 | — |
+| [Kimi K3.2 Flash](https://ben3892.github.io/agentprobe/reviews/#kimi-k3-2-flash) | 26 | 15 / 5 | 4 | 2 | 暂不定级 | B | — |
+| [Qwen4-35B-A3B](https://ben3892.github.io/agentprobe/reviews/#qwen4-35b-a3b) | 35 | 16 / 4 | 14 | 1 | 暂不定级 | B | [模型卡](https://huggingface.co/Qwen/Qwen4-35B-A3B) |
+| [Claude Opus 5.5](https://ben3892.github.io/agentprobe/reviews/#claude-opus-5-5) | 20 | 6 / 10 | 4 | 0 | 暂不定级 | B | — |
+| [Gemini 4 Neon](https://ben3892.github.io/agentprobe/reviews/#gemini-4-neon) | 43 | 29 / 9 | 5 | 0 | 初步 · 多半好评 76% | B | — |
+| [GPT-6.3 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-3-astra) | 46 | 18 / 14 | 14 | 0 | 初步 · 褒贬不一 56% | B | — |
+| [DeepSeek V4.1 Flash 1214](https://ben3892.github.io/agentprobe/reviews/#deepseek-v4-1-flash-1214) | 44 | 23 / 13 | 8 | 0 | 初步 · 褒贬不一 63% | B | [模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) |
+| [GLM-5.4](https://ben3892.github.io/agentprobe/reviews/#glm-5-4) | 10 | 4 / 1 | 5 | 0 | 暂不定级 | 待补证据 | [模型卡](https://huggingface.co/zai-org/GLM-5.4) |
+| [MiniMax M4](https://ben3892.github.io/agentprobe/reviews/#minimax-m4) | 10 | 2 / 5 | 3 | 0 | 暂不定级 | 待补证据 | — |
 | [Step-5](https://ben3892.github.io/agentprobe/reviews/#step-5) | 4 | 2 / 0 | 2 | 0 | 暂不定级 | 待补证据 | — |
-| [Kimi K3.1 Pro](https://ben3892.github.io/agentprobe/reviews/#kimi-k3-1-pro) | 4 | 2 / 1 | 1 | 0 | 暂不定级 | 待补证据 | [模型卡](https://huggingface.co/moonshotai/Kimi-K3.1-Pro) |
-| [GLM-5.3](https://ben3892.github.io/agentprobe/reviews/#glm-5-3) | 6 | 3 / 1 | 1 | 1 | 暂不定级 | 待补证据 | [模型卡](https://huggingface.co/zai-org/GLM-5.3) |
-| [DeepSeek V4.1 Flash 1017](https://ben3892.github.io/agentprobe/reviews/#deepseek-v4-1-flash-1017) | 4 | 0 / 1 | 3 | 0 | 暂不定级 | 待补证据 | [模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017) |
-| [Qwen3.8-27B](https://ben3892.github.io/agentprobe/reviews/#qwen3-8-27b) | 4 | 2 / 1 | 1 | 0 | 暂不定级 | 待补证据 | [模型卡](https://huggingface.co/Qwen/Qwen3.8-27B) |
-| [GPT-6.2 Sol](https://ben3892.github.io/agentprobe/reviews/#gpt-6-2-sol) | 5 | 1 / 3 | 1 | 0 | 暂不定级 | 待补证据 | — |
-| [GPT-6.2 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-2-astra) | 5 | 1 / 2 | 2 | 0 | 暂不定级 | 待补证据 | — |
-| [GPT-6.1 Sol](https://ben3892.github.io/agentprobe/reviews/#gpt-6-1-sol) | 4 | 3 / 1 | 0 | 0 | 暂不定级 | 待补证据 | — |
+| [Kimi K3.1 Pro](https://ben3892.github.io/agentprobe/reviews/#kimi-k3-1-pro) | 8 | 5 / 2 | 1 | 0 | 暂不定级 | 待补证据 | [模型卡](https://huggingface.co/moonshotai/Kimi-K3.1-Pro) |
+| [GLM-5.3](https://ben3892.github.io/agentprobe/reviews/#glm-5-3) | 8 | 4 / 1 | 2 | 1 | 暂不定级 | 待补证据 | [模型卡](https://huggingface.co/zai-org/GLM-5.3) |
+| [DeepSeek V4.1 Flash 1017](https://ben3892.github.io/agentprobe/reviews/#deepseek-v4-1-flash-1017) | 9 | 1 / 3 | 5 | 0 | 暂不定级 | 待补证据 | [模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017) |
+| [Qwen3.8-27B](https://ben3892.github.io/agentprobe/reviews/#qwen3-8-27b) | 10 | 4 / 2 | 4 | 0 | 暂不定级 | 待补证据 | [模型卡](https://huggingface.co/Qwen/Qwen3.8-27B) |
+| [GPT-6.2 Sol](https://ben3892.github.io/agentprobe/reviews/#gpt-6-2-sol) | 14 | 6 / 5 | 3 | 0 | 暂不定级 | B | — |
+| [GPT-6.2 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-2-astra) | 8 | 1 / 5 | 2 | 0 | 暂不定级 | 待补证据 | — |
+| [GPT-6.1 Sol](https://ben3892.github.io/agentprobe/reviews/#gpt-6-1-sol) | 12 | 7 / 2 | 3 | 0 | 暂不定级 | C | — |
 | [GPT-6 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-astra) | 5 | 2 / 0 | 3 | 0 | 暂不定级 | 待补证据 | — |
 | [Grok 4.8](https://ben3892.github.io/agentprobe/reviews/#grok-4-8) | 3 | 0 / 0 | 0 | 3 | 暂不定级 | 待补证据 | — |
+
+### 样本规模与来源偏差
+
+口碑与能力评价均受样本量、社区来源和语言构成影响。单一来源占比 ≥ 75% 或不足 2 个独立来源时标出集中度提示；口碑初评门槛为 30 票明确正负评价，长期采样目标为 50 票。
+
+| 版本 | 总记录 / 有效票 | 距 30 / 50 票缺口 | 来源分布 | 来源集中度 | 中 / 英占比 | 覆盖核心任务 |
+|---|---:|---:|---|---|---:|---|
+| [Kimi K3.2 Flash](https://ben3892.github.io/agentprobe/reviews/#kimi-k3-2-flash) | 26 / 20 | 10 / 30 | LINUX DO 21 · Reddit 4 · Hacker News 1 | 偏集中（LINUX DO 80%） | 80% / 19% | 4/4（编程与调试、Agent 与工具、数学与科研、设计与前端） |
+| [Qwen4-35B-A3B](https://ben3892.github.io/agentprobe/reviews/#qwen4-35b-a3b) | 35 / 20 | 10 / 30 | Reddit 13 · LINUX DO 12 · Hacker News 10 | 3 源分散（主源 37%） | 34% / 65% | 3/4（编程与调试、Agent 与工具、设计与前端） |
+| [Claude Opus 5.5](https://ben3892.github.io/agentprobe/reviews/#claude-opus-5-5) | 20 / 16 | 14 / 34 | Hacker News 14 · LINUX DO 6 | 2 源分散（主源 70%） | 30% / 70% | 4/4（编程与调试、Agent 与工具、数学与科研、设计与前端） |
+| [Gemini 4 Neon](https://ben3892.github.io/agentprobe/reviews/#gemini-4-neon) | 43 / 38 | 0 / 12 | LINUX DO 21 · Hacker News 16 · Reddit 6 | 3 源分散（主源 48%） | 48% / 51% | 4/4（编程与调试、Agent 与工具、数学与科研、设计与前端） |
+| [GPT-6.3 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-3-astra) | 46 / 32 | 0 / 18 | LINUX DO 25 · Hacker News 15 · Reddit 6 | 3 源分散（主源 54%） | 54% / 45% | 4/4（编程与调试、Agent 与工具、数学与科研、设计与前端） |
+| [DeepSeek V4.1 Flash 1214](https://ben3892.github.io/agentprobe/reviews/#deepseek-v4-1-flash-1214) | 44 / 36 | 0 / 14 | LINUX DO 21 · Hacker News 14 · Reddit 9 | 3 源分散（主源 47%） | 47% / 52% | 4/4（编程与调试、Agent 与工具、数学与科研、设计与前端） |
+| [GLM-5.4](https://ben3892.github.io/agentprobe/reviews/#glm-5-4) | 10 / 5 | 25 / 45 | Hacker News 5 · LINUX DO 5 | 2 源分散（主源 50%） | 50% / 50% | 3/4（编程与调试、数学与科研、设计与前端） |
+| [MiniMax M4](https://ben3892.github.io/agentprobe/reviews/#minimax-m4) | 10 / 7 | 23 / 43 | LINUX DO 9 · Hacker News 1 | 偏集中（LINUX DO 90%） | 90% / 10% | 3/4（编程与调试、Agent 与工具、设计与前端） |
+| [Step-5](https://ben3892.github.io/agentprobe/reviews/#step-5) | 4 / 2 | 28 / 48 | LINUX DO 4 | 单一来源（LINUX DO 100%） | 100% / 0% | 2/4（编程与调试、数学与科研） |
+| [Kimi K3.1 Pro](https://ben3892.github.io/agentprobe/reviews/#kimi-k3-1-pro) | 8 / 7 | 23 / 43 | Hacker News 4 · LINUX DO 4 | 2 源分散（主源 50%） | 50% / 50% | 3/4（编程与调试、Agent 与工具、设计与前端） |
+| [GLM-5.3](https://ben3892.github.io/agentprobe/reviews/#glm-5-3) | 8 / 5 | 25 / 45 | LINUX DO 6 · Hacker News 2 | 偏集中（LINUX DO 75%） | 75% / 25% | 3/4（编程与调试、Agent 与工具、数学与科研） |
+| [DeepSeek V4.1 Flash 1017](https://ben3892.github.io/agentprobe/reviews/#deepseek-v4-1-flash-1017) | 9 / 4 | 26 / 46 | Hacker News 5 · LINUX DO 4 | 2 源分散（主源 55%） | 44% / 55% | 3/4（编程与调试、数学与科研、设计与前端） |
+| [Qwen3.8-27B](https://ben3892.github.io/agentprobe/reviews/#qwen3-8-27b) | 10 / 6 | 24 / 44 | Hacker News 6 · LINUX DO 4 | 2 源分散（主源 60%） | 40% / 60% | 4/4（编程与调试、Agent 与工具、数学与科研、设计与前端） |
+| [GPT-6.2 Sol](https://ben3892.github.io/agentprobe/reviews/#gpt-6-2-sol) | 14 / 11 | 19 / 39 | Hacker News 9 · LINUX DO 5 | 2 源分散（主源 64%） | 35% / 64% | 3/4（编程与调试、Agent 与工具、设计与前端） |
+| [GPT-6.2 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-2-astra) | 8 / 6 | 24 / 44 | LINUX DO 5 · Hacker News 3 | 2 源分散（主源 62%） | 62% / 37% | 2/4（编程与调试、设计与前端） |
+| [GPT-6.1 Sol](https://ben3892.github.io/agentprobe/reviews/#gpt-6-1-sol) | 12 / 9 | 21 / 41 | Hacker News 8 · LINUX DO 4 | 2 源分散（主源 66%） | 33% / 66% | 3/4（编程与调试、Agent 与工具、设计与前端） |
+| [GPT-6 Astra](https://ben3892.github.io/agentprobe/reviews/#gpt-6-astra) | 5 / 2 | 28 / 48 | LINUX DO 5 | 单一来源（LINUX DO 100%） | 100% / 0% | 2/4（编程与调试、设计与前端） |
+| [Grok 4.8](https://ben3892.github.io/agentprobe/reviews/#grok-4-8) | 3 / 0 | 30 / 50 | LINUX DO 3 | 单一来源（LINUX DO 100%） | 100% / 0% | 1/4（设计与前端） |
 <!-- reviews:end -->
 
 ## M1 / M1.5 · Codex CLI 离线诊断与旁路证据采集
