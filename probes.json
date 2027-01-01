@@ -365,6 +365,16 @@
     "status": "unverified"
   },
   {
+    "post": "https://github.com/cline/cline/issues/16272",
+    "versions": [
+      "qwen4-35b-a3b"
+    ],
+    "tags": [
+      "oscillation"
+    ],
+    "status": "unverified"
+  },
+  {
     "post": "https://github.com/ggml-org/llama.cpp/issues/32475#issuecomment-8172856626",
     "versions": [
       "qwen3-8-27b"
@@ -446,12 +456,42 @@
     "status": "unverified"
   },
   {
+    "post": "https://github.com/anomalyco/opencode/issues/77754",
+    "versions": [
+      "kimi-k3-2-flash"
+    ],
+    "tags": [
+      "oscillation"
+    ],
+    "status": "unverified"
+  },
+  {
     "post": "https://github.com/ggml-org/llama.cpp/discussions/36360",
     "versions": [
       "qwen4-35b-a3b"
     ],
     "tags": [
       "oscillation"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://news.ycombinator.com/item?id=51139412",
+    "versions": [
+      "claude-opus-5-5"
+    ],
+    "tags": [
+      "instructions"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://news.ycombinator.com/item?id=51142016",
+    "versions": [
+      "gpt-6-3-astra"
+    ],
+    "tags": [
+      "hallucination"
     ],
     "status": "unverified"
   }
