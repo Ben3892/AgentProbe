@@ -4,6 +4,15 @@ on:
   schedule:
     - cron: '17 22 * * *' # 06:17 Asia/Shanghai
   workflow_dispatch:
+    inputs:
+      v2ex_nodes:
+        description: 'Optional comma-separated V2EX nodes override'
+        required: false
+        type: string
+      v2ex_max_pages:
+        description: 'Optional max topic pages per V2EX node'
+        required: false
+        type: string
   push:
     branches: [main]
     paths:
@@ -36,18 +45,32 @@ jobs:
         with:
           python-version: '3.12'
       - name: Check the collector and catalog
-        run: python3 -m unittest tests.test_review_triage tests.test_collection tests.test_reviews
+        run: python3 -m unittest tests.test_review_triage tests.test_collection tests.test_reviews tests.test_v2ex
       - name: Collect public references
         env:
           GH_TOKEN: ${{ github.token }}
-          V2EX_TOKEN: ${{ secrets.V2EX_TOKEN }}
+          V2EX_TOKEN: ${{ secrets.V2EX_TOKEN || secrets.V2EX_PAT }}
+          V2EX_NODES: ${{ inputs.v2ex_nodes || vars.V2EX_NODES || '' }}
+          V2EX_MAX_PAGES: ${{ inputs.v2ex_max_pages || vars.V2EX_MAX_PAGES || '' }}
+          V2EX_MAX_REPLY_PAGES: ${{ vars.V2EX_MAX_REPLY_PAGES || '' }}
+          V2EX_MAX_REQUESTS: ${{ vars.V2EX_MAX_REQUESTS || '' }}
         run: |
+          export V2EX_TOKEN="$(printf '%s' "${V2EX_TOKEN:-}" | tr -d '\r\n[:space:]')"
           previous=()
           if git show-ref --verify --quiet refs/remotes/origin/review-inbox; then
             git show refs/remotes/origin/review-inbox:state.json > "$RUNNER_TEMP/previous.json"
             previous=(--previous "$RUNNER_TEMP/previous.json")
           fi
           python3 -m reviews.collect "${previous[@]}" --out build/inbox
+      - name: Record V2EX status and skip diagnostics
+        if: always()
+        env:
+          V2EX_TOKEN: ${{ secrets.V2EX_TOKEN || secrets.V2EX_PAT }}
+          V2EX_NODES: ${{ inputs.v2ex_nodes || vars.V2EX_NODES || '' }}
+          V2EX_MAX_PAGES: ${{ inputs.v2ex_max_pages || vars.V2EX_MAX_PAGES || '' }}
+          V2EX_MAX_REPLY_PAGES: ${{ vars.V2EX_MAX_REPLY_PAGES || '' }}
+          V2EX_MAX_REQUESTS: ${{ vars.V2EX_MAX_REQUESTS || '' }}
+        run: python3 -m reviews.v2ex --record-diagnostics build/inbox
       - name: Keep run diagnostics
         if: always()
         uses: actions/upload-artifact@v4
