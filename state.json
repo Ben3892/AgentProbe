@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "day": "2027-01-01",
+  "day": "2027-01-02",
   "sources": {
     "GitHub Issues": {
       "since": "2026-12-30",
       "queries": 51,
-      "scanned": 918,
-      "matched": 64,
+      "scanned": 1315,
+      "matched": 76,
       "capped": 28,
       "errors": [],
       "status": "ok",
@@ -15,8 +15,8 @@
     "GitHub Discussions": {
       "since": "2026-12-30",
       "queries": 2,
-      "scanned": 205,
-      "matched": 9,
+      "scanned": 168,
+      "matched": 4,
       "capped": 6,
       "errors": [],
       "status": "ok"
@@ -24,24 +24,24 @@
     "Hacker News": {
       "since": "2026-12-30",
       "queries": 48,
-      "scanned": 837,
-      "matched": 679,
+      "scanned": 1023,
+      "matched": 819,
       "capped": 0,
       "errors": [],
       "status": "ok",
       "revision": "73a8ab524600f759684a564c"
     },
     "Hugging Face": {
-      "since": "2026-12-03",
-      "queries": 201,
-      "scanned": 523,
-      "matched": 4,
-      "capped": 4,
+      "since": "2026-12-30",
+      "queries": 169,
+      "scanned": 638,
+      "matched": 0,
+      "capped": 2,
       "errors": [],
       "status": "ok"
     },
     "V2EX": {
-      "since": "2026-12-03",
+      "since": "2026-12-04",
       "queries": 0,
       "scanned": 0,
       "matched": 0,
@@ -52,14 +52,14 @@
     }
   },
   "cursors": {
-    "GitHub Issues": "2027-01-01",
-    "GitHub Discussions": "2027-01-01",
-    "Hacker News": "2027-01-01",
-    "Hugging Face": "2027-01-01"
+    "GitHub Issues": "2027-01-02",
+    "GitHub Discussions": "2027-01-02",
+    "Hacker News": "2027-01-02",
+    "Hugging Face": "2027-01-02"
   },
-  "added": 339,
+  "added": 167,
   "duplicates": 0,
-  "excluded": 436,
+  "excluded": 71,
   "rows": [
     {
       "id": "79e5447630ff76badcccb11f",
@@ -25982,6 +25982,26 @@
       ]
     },
     {
+      "id": "ee1b0b983f11fa6b59dd0f3f",
+      "source": "GitHub",
+      "url": "https://github.com/anthropics/claude-code/issues/117677#issuecomment-8224586271",
+      "day": "2026-12-30",
+      "account": "ffb64cc1ee3963ba0be646a3",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "cdbaeb5ad8c16f881e0967b2",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
       "id": "e01ae7006764fabb579def1b",
       "source": "GitHub",
       "url": "https://github.com/anthropics/claude-code/issues/119868#issuecomment-8204476641",
@@ -26935,6 +26955,27 @@
       ]
     },
     {
+      "id": "97427647b0da5f22ad37efc9",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71180#issuecomment-8218089299",
+      "day": "2026-12-30",
+      "account": "bf2d63aba5bf2e8eba572092",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "46f5b47cfd47c2c43e86c77f",
+      "first_hand": false,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent",
+        "coding"
+      ]
+    },
+    {
       "id": "994793b8664c4308480a1c20",
       "source": "GitHub",
       "url": "https://github.com/openai/codex/issues/71326#issuecomment-8206956505",
@@ -27735,6 +27776,24 @@
       "lane": "attribution",
       "explicit": false,
       "fingerprint": "336d4c589239b824c6863e84",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "842b612a9ed265abf8c0a9f2",
+      "source": "GitHub",
+      "url": "https://github.com/anthropics/claude-code/issues/117677#issuecomment-8249107597",
+      "day": "2026-12-31",
+      "account": "cb0cd0a70859b86452d2e169",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "886ead5b3784b69984113e68",
       "first_hand": true,
       "service": false,
       "tags": [],
@@ -31665,6 +31724,26 @@
       "tasks": []
     },
     {
+      "id": "d3ad36d8e064f405b5de969f",
+      "source": "GitHub",
+      "url": "https://github.com/anomalyco/opencode/issues/59387#issuecomment-8284595835",
+      "day": "2027-01-01",
+      "account": "2ba815e504af9889a87e7530",
+      "models": [
+        "deepseek-v4-1-flash-1214"
+      ],
+      "lane": "engineering",
+      "explicit": true,
+      "fingerprint": "1cf07a364968c3798e6b1dba",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
       "id": "aea218aa1e0b5ae469ced60b",
       "source": "GitHub",
       "url": "https://github.com/anomalyco/opencode/issues/77942",
@@ -31706,6 +31785,46 @@
       ]
     },
     {
+      "id": "10eef579d26340e25010bb33",
+      "source": "GitHub",
+      "url": "https://github.com/anomalyco/opencode/issues/77981",
+      "day": "2027-01-01",
+      "account": "1455f6c5c3aaa2ac0d8ad2db",
+      "models": [
+        "deepseek-v4-1-flash-1214"
+      ],
+      "lane": "engineering",
+      "explicit": true,
+      "fingerprint": "3c8def38e3712c528419d65c",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "238a1338495352891e048fb6",
+      "source": "GitHub",
+      "url": "https://github.com/anomalyco/opencode/issues/78008",
+      "day": "2027-01-01",
+      "account": "1a7bc8b39ee5196ebbdd17bc",
+      "models": [
+        "deepseek-v4-1-flash-1214"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "8326251eb0c056430f0b08d7",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
       "id": "c5261cb379caf26ea7c61236",
       "source": "GitHub",
       "url": "https://github.com/anthropics/claude-code/issues/115623#issuecomment-8279697381",
@@ -31726,6 +31845,24 @@
       ]
     },
     {
+      "id": "f5bf36dfc61e4d5a8a146da0",
+      "source": "GitHub",
+      "url": "https://github.com/anthropics/claude-code/issues/115793#issuecomment-8293839994",
+      "day": "2027-01-01",
+      "account": "b502e46726773063ff26987d",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "d34945e710b7d67202ab4bf4",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
       "id": "b643b68fb3da05dd9ca34c47",
       "source": "GitHub",
       "url": "https://github.com/anthropics/claude-code/issues/117251#issuecomment-8270507294",
@@ -31743,6 +31880,64 @@
       "sentiment": "unknown",
       "tasks": [
         "agent"
+      ]
+    },
+    {
+      "id": "2aeee38a1b3ab52d2319bd00",
+      "source": "GitHub",
+      "url": "https://github.com/anthropics/claude-code/issues/117677#issuecomment-8293168141",
+      "day": "2027-01-01",
+      "account": "eae0f5bdb200780b3849abbe",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "9b02451d3cd9e80c517526f3",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "6a4ec972303002c837ac5260",
+      "source": "GitHub",
+      "url": "https://github.com/anthropics/claude-code/issues/117677#issuecomment-8293341754",
+      "day": "2027-01-01",
+      "account": "c278043af6bb87341d0bf089",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "6b745d3186c56472a7e56df2",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "72c4f11066d431c60bc2f930",
+      "source": "GitHub",
+      "url": "https://github.com/anthropics/claude-code/issues/117677#issuecomment-8294106274",
+      "day": "2027-01-01",
+      "account": "c278043af6bb87341d0bf089",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "ccb470fc6d6244bec0266d73",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
       ]
     },
     {
@@ -31784,6 +31979,24 @@
       "tasks": [
         "coding"
       ]
+    },
+    {
+      "id": "15d6070b74d67f1c0f1d1e1c",
+      "source": "GitHub",
+      "url": "https://github.com/ggml-org/llama.cpp/discussions/33994#discussioncomment-20992768",
+      "day": "2027-01-01",
+      "account": "d5162ce55b8dd2e21c60d4d6",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "75f69dbccad1bffd87dbf7ea",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
     },
     {
       "id": "d02654f805a9d4f33be1d16a",
@@ -31910,6 +32123,64 @@
       ]
     },
     {
+      "id": "ec779c48b19f0d05acb8c92e",
+      "source": "GitHub",
+      "url": "https://github.com/ggml-org/llama.cpp/issues/36503",
+      "day": "2027-01-01",
+      "account": "5a361b72fb52a498febab442",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "lane": "engineering",
+      "explicit": true,
+      "fingerprint": "26d10263f38051eb17b86332",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "negative",
+      "tasks": []
+    },
+    {
+      "id": "34e21eadb0f861399123292f",
+      "source": "GitHub",
+      "url": "https://github.com/ggml-org/llama.cpp/issues/36519",
+      "day": "2027-01-01",
+      "account": "4d61eceb843e5710cf2c4d5d",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "lane": "engineering",
+      "explicit": true,
+      "fingerprint": "8300172afcc4c50be322a5e0",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "f4abed20ced4b1b39eb6d535",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/41220#issuecomment-8288300111",
+      "day": "2027-01-01",
+      "account": "166071f42a8f2f17cdb5b7c1",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "engineering",
+      "explicit": true,
+      "fingerprint": "b109e2f5ac724d42a061d3ca",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
       "id": "75c0adb958d2cd75f17b9bbe",
       "source": "GitHub",
       "url": "https://github.com/openai/codex/issues/56405#issuecomment-8269272472",
@@ -31970,6 +32241,26 @@
       "tasks": [
         "coding",
         "research"
+      ]
+    },
+    {
+      "id": "42d471de2db9be01e4b78a68",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/68496#issuecomment-8287046503",
+      "day": "2027-01-01",
+      "account": "42daf38610574aff45529a25",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "814f0b05511e0b72df927ccd",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
       ]
     },
     {
@@ -32114,6 +32405,29 @@
       ]
     },
     {
+      "id": "5ec5de28e08691b528f65154",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/70670#issuecomment-8285955716",
+      "day": "2027-01-01",
+      "account": "9bc8f0968e003042a80e910c",
+      "models": [
+        "gpt-6-2-sol",
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "9bd1afa556b9efeb53cad0ab",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent",
+        "coding",
+        "design"
+      ]
+    },
+    {
       "id": "97a3f5fb8318c4476cf39d11",
       "source": "GitHub",
       "url": "https://github.com/openai/codex/issues/70736#issuecomment-8272385670",
@@ -32129,6 +32443,48 @@
       "service": true,
       "tags": [],
       "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "2a44af2acce1708cd81528fe",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/70780#issuecomment-8285474855",
+      "day": "2027-01-01",
+      "account": "a181987003efe05c5b6a07c3",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "c79214fe1d49b2e04e3c23de",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "ee043aed627744715af07780",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/70780#issuecomment-8289540737",
+      "day": "2027-01-01",
+      "account": "62711deeccec36f790953dd8",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "aecf6313840fcf4d8f2e62aa",
+      "first_hand": true,
+      "service": true,
+      "tags": [
+        "instructions"
+      ],
+      "sentiment": "negative",
       "tasks": [
         "coding"
       ]
@@ -32150,6 +32506,27 @@
       "tags": [],
       "sentiment": "unknown",
       "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "a426f64caf3c116e1a9c7f77",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71180#issuecomment-8287833879",
+      "day": "2027-01-01",
+      "account": "28f44f078617f7e0725b7269",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "engineering",
+      "explicit": true,
+      "fingerprint": "e2ea6a5e35670a050c944373",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent",
         "coding"
       ]
     },
@@ -32192,6 +32569,30 @@
       "tasks": [
         "agent",
         "coding"
+      ]
+    },
+    {
+      "id": "20e89cb3bd9b720931196805",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71696#issuecomment-8285824753",
+      "day": "2027-01-01",
+      "account": "1c4656e9f9339a76e77cb962",
+      "models": [
+        "gpt-6-2-sol",
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "076d6f7c3fa9dc9cb6b6be77",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent",
+        "coding",
+        "research",
+        "design"
       ]
     },
     {
@@ -32400,6 +32801,73 @@
       "tasks": [
         "coding",
         "research"
+      ]
+    },
+    {
+      "id": "d7edf51506fb113d114ac714",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/72078",
+      "day": "2027-01-01",
+      "account": "6497bd0ec7add7f33e0c075e",
+      "models": [
+        "gpt-6-2-sol",
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "1ea7314e1e7a7e175bfc2119",
+      "first_hand": true,
+      "service": true,
+      "tags": [
+        "incomplete"
+      ],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent",
+        "coding"
+      ]
+    },
+    {
+      "id": "3cdd69b543d264b64eb4e996",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/72096",
+      "day": "2027-01-01",
+      "account": "c5d659edfafdc46919902108",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "d8794ca7a9a74e4abf33db0b",
+      "first_hand": true,
+      "service": true,
+      "tags": [
+        "incomplete"
+      ],
+      "sentiment": "negative",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "1306c7ba9b8385e4df87402e",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/72100",
+      "day": "2027-01-01",
+      "account": "7e2fe4b6481c27ed1e729a46",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "d47eb71ab793e5ffb59adf07",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent",
+        "coding"
       ]
     },
     {
@@ -40621,9 +41089,2707 @@
       "tags": [],
       "sentiment": "unknown",
       "tasks": []
+    },
+    {
+      "id": "5ed6c4f177d91d0dded88e36",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51146498",
+      "day": "2027-01-01",
+      "account": "e063c923a0750830c593c43d",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "77eb294054def955dcd33156",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent",
+        "coding"
+      ]
+    },
+    {
+      "id": "ed1138b5eeaf2e11d3f6d005",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51146513",
+      "day": "2027-01-01",
+      "account": "95f6f67e86bb9da133e6a87b",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "0ada80536577caa9cfdd9f50",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "475d5d53c580772b5f9ecc31",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51146530",
+      "day": "2027-01-01",
+      "account": "05a8ae612b3a77c57f6f18a3",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "8ed004243e08655395730682",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "f5e23e4e2c3369fa7025c8f4",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51146550",
+      "day": "2027-01-01",
+      "account": "31a52b8fae6ab6d367c4ad64",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "47898e48b3345ea4fad16da0",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "0a461d2a39fa28018d835b4d",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51146555",
+      "day": "2027-01-01",
+      "account": "0077238f64a1c0ca72e3a4d2",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "7f08b55ebdfef3b968fd8d81",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "ad58650b5c1e3706cf448bb7",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51146608",
+      "day": "2027-01-01",
+      "account": "0d93bb2b5449787c30e73ff6",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "b3af0accfadeb8e304088d7b",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "36922b2cf046701b47f8f389",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51146640",
+      "day": "2027-01-01",
+      "account": "d6a265055a0f3c5176650617",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "40bf909847fdf87cad63ec9a",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "design"
+      ]
+    },
+    {
+      "id": "698caf101934741b8ed90d59",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51146643",
+      "day": "2027-01-01",
+      "account": "aad106f0b4bfeaa368053937",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "e6df724c35ec46a1cc1d085c",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "32d25b8605c76756772542ed",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51146656",
+      "day": "2027-01-01",
+      "account": "0d93bb2b5449787c30e73ff6",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "3f60932ac82342f561e9ce52",
+      "first_hand": false,
+      "service": false,
+      "tags": [
+        "instructions"
+      ],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "844bef5094c6fd91c299d165",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51146684",
+      "day": "2027-01-01",
+      "account": "60acd0b5f4a686d11790e16c",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "87f5ebeb5f2480b017cb1169",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "7f764be2556df252eba6d9d8",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51146686",
+      "day": "2027-01-01",
+      "account": "e55a16754f89cabe3740bc74",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "2a9edffb3bac583277ac60c7",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "a19795ba574baca625587060",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51146757",
+      "day": "2027-01-01",
+      "account": "bcd9d85d0b47344de582de49",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "898b324029b323980420e112",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "e99c4e580742a653e111e0bc",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51146844",
+      "day": "2027-01-01",
+      "account": "171359954c0addb616b9a15b",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "lane": "experience",
+      "explicit": true,
+      "fingerprint": "18b3b37c3cb79a1297ba792b",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "positive",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "0f9bb9108a5074be031f03dc",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51146857",
+      "day": "2027-01-01",
+      "account": "8e3995036e1918bbadf698b8",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "b50366f1c104b81e65ab7a3f",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "55a83c0d033eadbe71bd2549",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51146887",
+      "day": "2027-01-01",
+      "account": "e305a2a4f50d9d3a9a80b3e2",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "1ade05d433cd3960032ea984",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "734dea67218e65092b6f2fd5",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51146904",
+      "day": "2027-01-01",
+      "account": "8d62751ca9bdda5af14a8bd5",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "4ab988493fb20017cee9df6a",
+      "first_hand": false,
+      "service": false,
+      "tags": [
+        "hallucination"
+      ],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "bf722c8553fb85aebe2c92cf",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51146958",
+      "day": "2027-01-01",
+      "account": "da7deae858866719a9074417",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "8417807b45e3563774cd59c7",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "82cfa1747ad405632937c5ce",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51146982",
+      "day": "2027-01-01",
+      "account": "809879dd5dbd04f424349f23",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "5466612fa38babbaaa98cd89",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "b1538af972675a1515ec63be",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51147035",
+      "day": "2027-01-01",
+      "account": "9673b553a9c0224842a21dce",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "e17b9c8ce1d9f15ed4860e0d",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "23e6d47410f1af4a05584815",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51147051",
+      "day": "2027-01-01",
+      "account": "99c15ab78663d4f92de50b50",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "65e47182ebf1ba4a978c5387",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "da0ee1218c7fe47ea4d7e3e9",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51147054",
+      "day": "2027-01-01",
+      "account": "2a36388c44c3f02e919d9a75",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "4fda9f157945728f73d975a9",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "7822e394efe53650ff208745",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51147093",
+      "day": "2027-01-01",
+      "account": "5a699768098b341054a5e472",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "f69fc7f2b26136d05ab7c325",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "49cc534eff3b9ce828430ec6",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51147168",
+      "day": "2027-01-01",
+      "account": "ad0c413a248ebc89a26c0ebd",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "4ab070dab55ea8235bc6a1f4",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "3de2c82888527b51d8b0b298",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51147177",
+      "day": "2027-01-01",
+      "account": "4ca2e865302a07472bff79fb",
+      "models": [
+        "glm-5-3"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "8c53096ddf60dc665f43ff20",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "research"
+      ]
+    },
+    {
+      "id": "f2d68c54b4835b485f44a51c",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51147179",
+      "day": "2027-01-01",
+      "account": "ad0c413a248ebc89a26c0ebd",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "8cf3482d6d855f94def95047",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "dd4d9f63ed8277650b73c82c",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51147222",
+      "day": "2027-01-01",
+      "account": "20c1391ec6059f0d894045b0",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "9c9d1fadc478589faff78c49",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "e750bb5faed3bccae9cc2b94",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51147245",
+      "day": "2027-01-01",
+      "account": "5955d85b84878a94e8980d5b",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "3a662b72d3123565a7789f6c",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "6ece3e1abae636e3efc7a027",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51147260",
+      "day": "2027-01-01",
+      "account": "cceb6ac3a71fb4022ffe70df",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "cda13aa9ce5f5a4ff0351f3b",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "3944bd26020224c551679a76",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51147312",
+      "day": "2027-01-01",
+      "account": "96f92bf2a17cf5610c9c74d9",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "experience",
+      "explicit": true,
+      "fingerprint": "5825043f415ee84c977bd4c7",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "0d1aa05fa65b537e963c76f9",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51147418",
+      "day": "2027-01-01",
+      "account": "89a5d9499b66db6a6de2d7c6",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "44df42e1f0b4a68205b1ef19",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "42b567426a6ff4fc804481b8",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51147478",
+      "day": "2027-01-01",
+      "account": "a04e191e8efa4e967b718d74",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "3695a9959f6a4e853576cbba",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent"
+      ]
+    },
+    {
+      "id": "37e7734aeca6f9ec27e9ea96",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51147483",
+      "day": "2027-01-01",
+      "account": "53fda14bb2fd2bfaf7ad49ec",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "9c426fc44201e9ee2d4b4c09",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "22fa9fd862515ceae8e6605e",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51147488",
+      "day": "2027-01-01",
+      "account": "45a53d676e84286f9d633888",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "ca20aef86ab7ad368cfce1a4",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "c606f370695af7291ce7d206",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51147573",
+      "day": "2027-01-01",
+      "account": "fe153dd11dba13436f077a53",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "d7fc2062af094e192f91dbed",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "1f4d4fdca1e9a9b8ab9247ca",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51147574",
+      "day": "2027-01-01",
+      "account": "cf5a91fc3b121525552a7864",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "87a5bc41e56c654956c8f150",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "152ba5b1b75a80b29c31147f",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51147578",
+      "day": "2027-01-01",
+      "account": "8a96c5387ba6ba8d3305bd56",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "10b869281360406cb089cb36",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "1cb3b96a4f205b6b7f449be4",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51147605",
+      "day": "2027-01-01",
+      "account": "745581dcf046fe4678800cc6",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "ab71913c4e9a6cf7f58b8492",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "c964f3b4379f7bd637a6153b",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51147648",
+      "day": "2027-01-01",
+      "account": "0b1dc6a48f8c06bd4faf3ae1",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "5b50d2d8d05b77cb5d77b86e",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "a9976bff27e36739062ada2b",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51147688",
+      "day": "2027-01-01",
+      "account": "7cdb90fc7af70bf66447c7d2",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "lane": "experience",
+      "explicit": true,
+      "fingerprint": "11321d3ce9a9abf170ad9ed5",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "3b41868ba94f21d78b100297",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51147697",
+      "day": "2027-01-01",
+      "account": "9673b553a9c0224842a21dce",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "6baa41ccd447261a186107ba",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "c8289d41cf640b1b650d90e4",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51147719",
+      "day": "2027-01-01",
+      "account": "19e75a92092fea05230bf602",
+      "models": [
+        "gpt-6-astra"
+      ],
+      "lane": "context",
+      "explicit": true,
+      "fingerprint": "85cc51aad62290e01596d1a7",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "e28aaad151ded19714f86eab",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51147733",
+      "day": "2027-01-01",
+      "account": "e6ad1b86eb5d32722c5e33a4",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "42db0a8cef314caeeff6b662",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "90f5319b8a336ed67310567d",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51147774",
+      "day": "2027-01-01",
+      "account": "94805cb2539f54f6cad672f6",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "6cc963e8eea655fbf70a48d7",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "a495b49b7ba299ca311ff7f0",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51147780",
+      "day": "2027-01-01",
+      "account": "b7873fb56be1315343f6e7ac",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "a55a7bfeb96eac3d7065a385",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "d290712cf992ef816c3e3960",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51147788",
+      "day": "2027-01-01",
+      "account": "e9c5f4b1f88f11db2804067c",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "lane": "experience",
+      "explicit": true,
+      "fingerprint": "c844a96b1406fc22036fae3e",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "negative",
+      "tasks": []
+    },
+    {
+      "id": "58d97bb4f1fef2e7ec79eff1",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51147999",
+      "day": "2027-01-01",
+      "account": "903597a242cf5391f1ba7c99",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "a9efec7431bba937686511de",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "8371eea60378d10a1ba9fec1",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51148015",
+      "day": "2027-01-01",
+      "account": "c3b86f89b77fb6aeb15d4b30",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "208f567bf5730719efca0d34",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "ed2f6a337892222c85d9ceb7",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51148025",
+      "day": "2027-01-01",
+      "account": "165159ad1536cbaf14025da1",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "cea95bfd5505bcd18428e699",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "a63271f361d19ddac0438a47",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51148135",
+      "day": "2027-01-01",
+      "account": "363c64f30352fee87b459129",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "43faf9367e99cb598a26df6d",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "0234de9c1e99038399c25590",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51148147",
+      "day": "2027-01-01",
+      "account": "2a5ba9968abb712ef48cc2f6",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "a71a9b5a18589576df6533a7",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "bd4cba177725eb02d7b60491",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51148272",
+      "day": "2027-01-01",
+      "account": "aa14b2c11740d66af18f4899",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "a35b46804a2d5df866c3dd03",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "72ab124b90c87f001cfed75c",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51148292",
+      "day": "2027-01-01",
+      "account": "4a279b4203515c9bfb886480",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "e09c51194b9fe7927af07a51",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "3143311e0baa1bcb36a311c4",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51148327",
+      "day": "2027-01-01",
+      "account": "7db2ecc4428da5d03c41a37f",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "b404a665d1a12f6a364d22ed",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "2a2387be734a8a57bee0cd08",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51148358",
+      "day": "2027-01-01",
+      "account": "1427ab8ab433a35ff97ade68",
+      "models": [
+        "kimi-k3-1-pro",
+        "kimi-k3-2-flash"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "350bbddaa148ef93d0596730",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "a4b6b5536842c341cf08dfed",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51148406",
+      "day": "2027-01-01",
+      "account": "d2cb2f18cbdf3a9962ba21b7",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "6839d578c0f4a2631f9eeaf5",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "7794a8d5ce7f49fb685908fa",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51148428",
+      "day": "2027-01-01",
+      "account": "e10cff96930ba6550ffa1817",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "03a8b25b79d18f2c9297c1bc",
+      "first_hand": true,
+      "service": false,
+      "tags": [
+        "oscillation"
+      ],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "502826b2c7cfa26a1b53f0be",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51148486",
+      "day": "2027-01-01",
+      "account": "ec787bae132e36ac07663ab7",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "87cd79f85a4bbbd109f3c943",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "de35cfdab7af0cee13153238",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51148525",
+      "day": "2027-01-01",
+      "account": "f78989758c7062b4091f50bc",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "1b8a8b7b5d1d9a07439be470",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "1378371ddd359d22f08c2686",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51148548",
+      "day": "2027-01-01",
+      "account": "a952df092a6207cfb52fab7f",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "a4feb4490fa010d2545090b0",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "08bdf5c84d479b5f436f5645",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51148583",
+      "day": "2027-01-01",
+      "account": "d6b08195455e1f2882b99c07",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "367f22d29c89d67af55ec155",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "aca16d354b1969a1a55fb51f",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51148647",
+      "day": "2027-01-01",
+      "account": "4a279b4203515c9bfb886480",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "50fa7a21d71755c50d5a42aa",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "881bbafa6cf03f16db78d76f",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51148668",
+      "day": "2027-01-01",
+      "account": "1eeac0a54c10b9685259c4e4",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "10f9f976c2d049b95a31ede8",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "781fcb52bbfa0f4de64bc7b7",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51148694",
+      "day": "2027-01-01",
+      "account": "35783986c14994ada626eda8",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "f2e13dd1a4bfce0cfb0e4a7a",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "8145bf1822bcfedb04085cd6",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51148708",
+      "day": "2027-01-01",
+      "account": "b22b33a5f6eceffd791768b4",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "d920c19ff3a5144f61ce4cdd",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "076cbbef769c65d7950ba27c",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51148777",
+      "day": "2027-01-01",
+      "account": "43b0ad4046e291c700ddca71",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "c2961edbcb08639cd4d4436f",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "eb779c4dc77f3226a631f5f7",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51148843",
+      "day": "2027-01-01",
+      "account": "6797b83041087c993bde3d1c",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "16120995a79caaef0dcd4007",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "77fa42248da898cb837e11ae",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51148865",
+      "day": "2027-01-01",
+      "account": "6797b83041087c993bde3d1c",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "367e6b0165edf0d2befb2a83",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "5bc93b501a497be6401b0d95",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51148877",
+      "day": "2027-01-01",
+      "account": "06300cad0ef0ec5962b629c8",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "36a4ccf56a921d98d9cb6753",
+      "first_hand": true,
+      "service": false,
+      "tags": [
+        "scope"
+      ],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "41a7fdf4a531732994cb8929",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51148883",
+      "day": "2027-01-01",
+      "account": "6797b83041087c993bde3d1c",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "37fbe87f819536c4a9f526b0",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "1cdea336f1aff74b388b830d",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51149100",
+      "day": "2027-01-01",
+      "account": "e7bc6a643ca376908e7b3475",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "f27d83fbfa19d26f504f80db",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "935cb82743aab9468cea34d9",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51149180",
+      "day": "2027-01-01",
+      "account": "14d5b2f798d7d7f2195fa56a",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "9f9595363a7f76743dc9bce4",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "1958d331ce79d297aa803a34",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51149246",
+      "day": "2027-01-01",
+      "account": "62955171d4c4c18650c01313",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "2a6885e396f198b9a760bfd4",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "0f40aa332c2b10ab9b0f6f5b",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51149366",
+      "day": "2027-01-01",
+      "account": "b6f3af546d69c8962c35936a",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "ccbd1fc40ff3a1317dad6cde",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "19c97b75df7fce52f8774476",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51149378",
+      "day": "2027-01-01",
+      "account": "684cd685722e7ba9252c59e3",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "5b081d6fa08f75108fd526ea",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "6b12cc85a147fe33961fb44f",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51149437",
+      "day": "2027-01-01",
+      "account": "165159ad1536cbaf14025da1",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "303def4a821a8b9d9635a6aa",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "af39ee14c35cdf6942af9460",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51149446",
+      "day": "2027-01-01",
+      "account": "59691905c9d28dbd4f133733",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "f5f6140bbdc761bebf7c3990",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent"
+      ]
+    },
+    {
+      "id": "3cb0c027cc1dcbb54505e7c3",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51149478",
+      "day": "2027-01-01",
+      "account": "3fca29c3b2af5bb613d2ab3b",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "8dd586d3dc8741c73c7a1fb2",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "cfd51f1353a4393e393299e8",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51149795",
+      "day": "2027-01-01",
+      "account": "00180f8d1d53f409537a0c91",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "fad06377629098537bfa8847",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "fbcf143d2124eb9555aa0e9e",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51150072",
+      "day": "2027-01-01",
+      "account": "8149edbdd825cff864713e53",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "f4023f85b25b4a806e99169d",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent"
+      ]
+    },
+    {
+      "id": "70db5513b38524868dde6e69",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51150229",
+      "day": "2027-01-01",
+      "account": "87eb5412ccddddbf3d7cc3c2",
+      "models": [
+        "deepseek-v4-1-flash-1017"
+      ],
+      "lane": "experience",
+      "explicit": true,
+      "fingerprint": "210a1831e71ca115378386d7",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "c9398805be8952072c4f3162",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51150235",
+      "day": "2027-01-01",
+      "account": "424610a765e2bf1f97333348",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "a566237b36d79909fbc25e37",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "c81973d760d38217492d2ae2",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51150271",
+      "day": "2027-01-01",
+      "account": "1dd7985588e3f4ff47615fc2",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "lane": "experience",
+      "explicit": true,
+      "fingerprint": "3c323b855d108517423eb940",
+      "first_hand": true,
+      "service": false,
+      "tags": [
+        "oscillation"
+      ],
+      "sentiment": "mixed",
+      "tasks": [
+        "agent",
+        "coding"
+      ]
+    },
+    {
+      "id": "af38fd6eedecb1c5ab2be334",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51150289",
+      "day": "2027-01-01",
+      "account": "36e75d1481500f5c6fe6f53c",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "d166303e952f5dc4fc641fa5",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent"
+      ]
+    },
+    {
+      "id": "f288bd49e7d107f70e8af082",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51150424",
+      "day": "2027-01-01",
+      "account": "cceb6ac3a71fb4022ffe70df",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "852cd0f29ad8f0dc96504883",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "8bb35159ca8ba9136a04da29",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51150711",
+      "day": "2027-01-01",
+      "account": "75bdefa3c87daeb033b4c706",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "6704a82976770e40488d98eb",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "9ac26cba7c5a9474abc27e1b",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51150787",
+      "day": "2027-01-01",
+      "account": "0f699d9b3858fb5babe6b01c",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "b2bc11e298b1c0c5b8de9766",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "fdb4fc08b4cd87c3039e37f9",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51151011",
+      "day": "2027-01-01",
+      "account": "06d3513ea71011767fa680ae",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "experience",
+      "explicit": true,
+      "fingerprint": "a74a1be57c2153db202e4a26",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "positive",
+      "tasks": []
+    },
+    {
+      "id": "a2e7d15fc11e4e3df9594901",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51151106",
+      "day": "2027-01-01",
+      "account": "4d37bd4683b50e6f9a4e675e",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "experience",
+      "explicit": true,
+      "fingerprint": "e86d06cf37ab4b3e78bbbdd6",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "49d168efe3615de6d8a3fb81",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51151406",
+      "day": "2027-01-01",
+      "account": "d63434a499ce561a573ec91b",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "525f14442edf3ae818a140e9",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "b2119806aa72c52b45a49c73",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51151416",
+      "day": "2027-01-01",
+      "account": "d63434a499ce561a573ec91b",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "d7b3b716711ccbde6eda005e",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "8e2d976de92359b5907f7596",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51151435",
+      "day": "2027-01-01",
+      "account": "db54297327f91592230abb90",
+      "models": [
+        "claude-opus-5-5",
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "6667bf5ea25de2b7be8acb50",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "d597120af7213189d608088f",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51151465",
+      "day": "2027-01-01",
+      "account": "87b84cb1ec500a1c87dae848",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "experience",
+      "explicit": true,
+      "fingerprint": "9156e8f6cbf3c0a7918bbbbd",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "research"
+      ]
+    },
+    {
+      "id": "ae0bd410546d1d477377d172",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51151478",
+      "day": "2027-01-01",
+      "account": "ff4004c943958269485a86d0",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "cee73edd3c9272369efa1843",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "design"
+      ]
+    },
+    {
+      "id": "d59603fc1a7ff8cad22a6b09",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51151503",
+      "day": "2027-01-01",
+      "account": "87b84cb1ec500a1c87dae848",
+      "models": [
+        "gemini-4-neon",
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "2757ceb5212843a245b8766e",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent",
+        "design"
+      ]
+    },
+    {
+      "id": "0296f02bddcbfed15607f2f4",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51151613",
+      "day": "2027-01-01",
+      "account": "ad0cc3082c736835ba023dce",
+      "models": [
+        "claude-opus-5-5",
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "fbf54bf2095cf53ceda13ef8",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "e1c8b8b11dbdc8b6fa779d57",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51151626",
+      "day": "2027-01-01",
+      "account": "ad0cc3082c736835ba023dce",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "3a5ea065ac648b6c7f158119",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "ad0ece80b11257f198cc9a11",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51151664",
+      "day": "2027-01-01",
+      "account": "84c0dd8b500750350ea4ee2d",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "8383b4a34d6d4a8c71ed1702",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "26f3fe67fb5f0b4c6875eb21",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51151699",
+      "day": "2027-01-01",
+      "account": "8b1f4a5c18eb9fdb151098db",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "f2ea8586f914ab17d2f82099",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "9daef38a0578fd6e2dc31e64",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51151766",
+      "day": "2027-01-01",
+      "account": "b8c356b9cbac0097f7e00699",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "dc321d428d0477fab2f05586",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "daaf31ed8f996424e0957ebc",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51151819",
+      "day": "2027-01-01",
+      "account": "b8c356b9cbac0097f7e00699",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "b00d4b12b4618eb6246680d3",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "7c5ab885642bba04a293e841",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51152042",
+      "day": "2027-01-01",
+      "account": "6db85824c2a4e2fad71bc8ec",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "f55f6aaa3d505810b4d60715",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "2e695f7c91ef2838b1a568e0",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51152148",
+      "day": "2027-01-01",
+      "account": "6db85824c2a4e2fad71bc8ec",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "94a0cc7415bd6ce9249df41b",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "research"
+      ]
+    },
+    {
+      "id": "61fa5a0692c9e81d8861fad4",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51152466",
+      "day": "2027-01-01",
+      "account": "eb19ba7e752cef223af4d290",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "33cfd0cd5b82fd11d85c2847",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "e2892a4988766e0da5781538",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51152532",
+      "day": "2027-01-01",
+      "account": "0bdaa0b3b25e75115071cb7f",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "6e0b0187aea18c8c3c247068",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "2793af97685c063b75470699",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51152571",
+      "day": "2027-01-01",
+      "account": "d2cb2f18cbdf3a9962ba21b7",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "b93a131a44b6358fc5163970",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "5c3ada270e39093b35cc7698",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51152625",
+      "day": "2027-01-01",
+      "account": "eb19ba7e752cef223af4d290",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "c1cc1399a03150d90f9c31db",
+      "first_hand": false,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "566d2c427d680ed5353bed94",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51152712",
+      "day": "2027-01-01",
+      "account": "f66fa8f8ad914d055bc6395f",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "06553da8fd9ca578a879ba29",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "design"
+      ]
+    },
+    {
+      "id": "8191872b55c47c1a84648340",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51152734",
+      "day": "2027-01-01",
+      "account": "57429e37d309e2ddbea5e4fb",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "3850df4288a63a7144e9f274",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "2b2de24de6d9febf54fc911f",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51152885",
+      "day": "2027-01-01",
+      "account": "0b165b6a3cf00201be03eee3",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "context",
+      "explicit": true,
+      "fingerprint": "d667b54d45e2dc194b4d1b78",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent"
+      ]
+    },
+    {
+      "id": "b2a2c220652aca7c56093152",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51153035",
+      "day": "2027-01-01",
+      "account": "239e5e0fdb68b84964fd4bad",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "08c90ce6700bae4f15d6def3",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "783df20aecc7799e1e599003",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51153134",
+      "day": "2027-01-01",
+      "account": "8f9155accc842e6d4998dfd2",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "5c4f0b23c41612fe5c2ea815",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "11a78760a7c9c01bc93e2aca",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51153210",
+      "day": "2027-01-01",
+      "account": "ebc52bb0bac113bde1adc127",
+      "models": [
+        "glm-5-3"
+      ],
+      "lane": "experience",
+      "explicit": true,
+      "fingerprint": "5f2eeed03f39ce3bd3ee8a58",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent"
+      ]
+    },
+    {
+      "id": "cd0068c220112dfc8a485651",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51153382",
+      "day": "2027-01-01",
+      "account": "165159ad1536cbaf14025da1",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "05d174e05f0036d059cff17f",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "dff557a9be5b35e13b68a4f9",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51153389",
+      "day": "2027-01-01",
+      "account": "ebc52bb0bac113bde1adc127",
+      "models": [
+        "glm-5-3"
+      ],
+      "lane": "context",
+      "explicit": true,
+      "fingerprint": "a3cf3690677fa57b7c12f262",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent"
+      ]
+    },
+    {
+      "id": "5d78fbb4926e32e2135a6052",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51153584",
+      "day": "2027-01-01",
+      "account": "cceb6ac3a71fb4022ffe70df",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "be2ae82d30dc166fed5b2a99",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "8a67b49171e52676e5ab70ae",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51153748",
+      "day": "2027-01-01",
+      "account": "6cc80a09be4c7d25eabbf7c4",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "654e7fbe3313516aafa75cbd",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "fb8ef51d5847e7f4fd60a537",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51153774",
+      "day": "2027-01-01",
+      "account": "ca7b305e37ea2e3c95cbbe6a",
+      "models": [
+        "deepseek-v4-1-flash-1214"
+      ],
+      "lane": "experience",
+      "explicit": true,
+      "fingerprint": "0c9006f9de1f5c3a248e07e2",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "27e4770a995d4e4b522b363d",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51153790",
+      "day": "2027-01-01",
+      "account": "53012f49028ca61e4a0ed332",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "4b1fb6aebae365bd10100337",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "9add1355d3695639b18a8d81",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51153801",
+      "day": "2027-01-01",
+      "account": "a1b8c13d05e92700f7d6ccbc",
+      "models": [
+        "glm-5-3"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "2ec76ed3d4fb7356e4a671e8",
+      "first_hand": true,
+      "service": true,
+      "tags": [],
+      "sentiment": "negative",
+      "tasks": []
+    },
+    {
+      "id": "8ca4f71c6580bf9339dfd848",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51153974",
+      "day": "2027-01-01",
+      "account": "b48310c0ee7a49f95447bf49",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "a80f7efd43f722bc423b2772",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "9288f2464cf18e323e6116e5",
+      "source": "GitHub",
+      "url": "https://github.com/ggml-org/llama.cpp/issues/25187#issuecomment-8296940823",
+      "day": "2027-01-02",
+      "account": "fedac526ec9a5dd2a8e963eb",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "lane": "engineering",
+      "explicit": true,
+      "fingerprint": "4fb4b5f929498b306d5fea0f",
+      "first_hand": true,
+      "service": false,
+      "tags": [
+        "oscillation"
+      ],
+      "sentiment": "negative",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "c6a3fa742205cdc8c4e80602",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/34833#issuecomment-8294312987",
+      "day": "2027-01-02",
+      "account": "72cdd86b7ba34482f1952208",
+      "models": [
+        "gpt-6-2-sol"
+      ],
+      "lane": "engineering",
+      "explicit": true,
+      "fingerprint": "c8f91291b6f82f43ef84c99c",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "negative",
+      "tasks": [
+        "agent",
+        "coding"
+      ]
+    },
+    {
+      "id": "86861bb1a068765c0b0f0b94",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/70328#issuecomment-8296199667",
+      "day": "2027-01-02",
+      "account": "eb6a9e1cb52eaf9fcb0b7a2d",
+      "models": [
+        "gpt-6-2-astra",
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "8ba18d99bc5c1408e340067d",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "80147e9e21b3fdca85b8a9fc",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71907#issuecomment-8294862091",
+      "day": "2027-01-02",
+      "account": "6497bd0ec7add7f33e0c075e",
+      "models": [
+        "gpt-6-2-sol"
+      ],
+      "lane": "engineering",
+      "explicit": true,
+      "fingerprint": "54850de858e6ba78c6dc2713",
+      "first_hand": true,
+      "service": false,
+      "tags": [
+        "oscillation"
+      ],
+      "sentiment": "positive",
+      "tasks": []
+    },
+    {
+      "id": "4d081e71957f2ac376dd65b2",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/71907#issuecomment-8296367230",
+      "day": "2027-01-02",
+      "account": "a58be7ee3cd201fa0ab5bfca",
+      "models": [
+        "gpt-6-2-sol"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "4f9d2118b54d5700b339aa75",
+      "first_hand": true,
+      "service": true,
+      "tags": [
+        "incomplete"
+      ],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent",
+        "coding"
+      ]
+    },
+    {
+      "id": "190139578602d9bc984d6c06",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/72133",
+      "day": "2027-01-02",
+      "account": "4dda3aa4f189567a441d2854",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "service",
+      "explicit": true,
+      "fingerprint": "59e9a4c2f49761456279f127",
+      "first_hand": true,
+      "service": true,
+      "tags": [
+        "incomplete"
+      ],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent",
+        "coding"
+      ]
+    },
+    {
+      "id": "29189477e4d061cc06106f14",
+      "source": "GitHub",
+      "url": "https://github.com/openai/codex/issues/72146",
+      "day": "2027-01-02",
+      "account": "baf8401474315431e232d1f4",
+      "models": [
+        "gpt-6-2-sol",
+        "gpt-6-3-astra"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "4ad9491967b7b12b68d7953f",
+      "first_hand": false,
+      "service": true,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "0092ee402caf0c8d4445317f",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51154342",
+      "day": "2027-01-02",
+      "account": "cf3ac0d10d1c716a7927bbb0",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "lane": "experience",
+      "explicit": true,
+      "fingerprint": "026e812de5b0499eb96290b2",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "6bff5ea9ea16a65d891e72cd",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51154347",
+      "day": "2027-01-02",
+      "account": "d9489aa9de9a9a887e7106a8",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "44f1298360c2242be4b8f9d3",
+      "first_hand": true,
+      "service": false,
+      "tags": [
+        "hallucination"
+      ],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding",
+        "design"
+      ]
+    },
+    {
+      "id": "3f6265404bdf9daf75ad5131",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51154410",
+      "day": "2027-01-02",
+      "account": "03d1a06b4e87388f374a3bfc",
+      "models": [
+        "deepseek-v4-1-flash-1017",
+        "gemini-4-neon"
+      ],
+      "lane": "attribution",
+      "explicit": true,
+      "fingerprint": "2f91ece4f3f9c60130db6b3f",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "agent",
+        "coding"
+      ]
+    },
+    {
+      "id": "cb41cbb7276743d4196a36fa",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51154462",
+      "day": "2027-01-02",
+      "account": "7e383a3e83816cec502469b4",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "1ecf8e141d07a9d8a8754589",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "9be25560bb0c11fc2778f760",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51154710",
+      "day": "2027-01-02",
+      "account": "6948bf1e2823c4b9e983180b",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "42aaed8a5ced0c0d925ac778",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "70daa57f01d90aa1165868c3",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51154929",
+      "day": "2027-01-02",
+      "account": "4a32b94a2c37adecda6e5878",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "fa59a39c3c00d936f01c3a2b",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "9767453aceb3d042f84bef47",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51154930",
+      "day": "2027-01-02",
+      "account": "1a51b82e8320481d2838c2ec",
+      "models": [
+        "gpt-6-3-astra"
+      ],
+      "lane": "context",
+      "explicit": true,
+      "fingerprint": "e9622e05c9e4640e71c02dc3",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "ea14d3efcfe1bf729937ff78",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51155005",
+      "day": "2027-01-02",
+      "account": "4a32b94a2c37adecda6e5878",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "1a42b58796bc57881eac5582",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "7ecf7ac65b4087b5a1ae0338",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51155146",
+      "day": "2027-01-02",
+      "account": "c435cbc266d96b96cdf87eef",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "3d52f1a92344b69157fb54c8",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "c468ede36010931c9cae7948",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51155155",
+      "day": "2027-01-02",
+      "account": "012ed36984fccc681c6d9ebb",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "0828408d5a4049cdd0a6d299",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "e1d6441969861ffc7832c80c",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51155173",
+      "day": "2027-01-02",
+      "account": "53ee248ac618c2c058f4f624",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "dd690a87787509d99b81a965",
+      "first_hand": false,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "043d303b89a99ad5ef3652a6",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51155193",
+      "day": "2027-01-02",
+      "account": "a20c3f76e443ab9e4d1be04b",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "4e62940106c42dec6e1a24ae",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "71da5eea28c571cb324782bd",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51155210",
+      "day": "2027-01-02",
+      "account": "b3d5678d15f10c7e4f718354",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "848e3986a3372eecfc6edbbc",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
+    },
+    {
+      "id": "8fd623deab88ae326f3d2415",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51155226",
+      "day": "2027-01-02",
+      "account": "615db577bc0deebaa371f32b",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "5190cddffc6192cac395a2de",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "401a63e5fa20ab23fd8c5040",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51155230",
+      "day": "2027-01-02",
+      "account": "ed20601a594a33a0dd2c71c0",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "d134497447ae6ff563f6f7bd",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "1ba6120d28c9e66bd338baa9",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51155304",
+      "day": "2027-01-02",
+      "account": "c79930424f4e6cf8a7e84b92",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "6c291ed2e11db8bf620d4f35",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": []
+    },
+    {
+      "id": "61105d72dd3f417e053415a1",
+      "source": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=51155426",
+      "day": "2027-01-02",
+      "account": "57429e37d309e2ddbea5e4fb",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "lane": "attribution",
+      "explicit": false,
+      "fingerprint": "7b33dcb53411008a74cfb6e3",
+      "first_hand": true,
+      "service": false,
+      "tags": [],
+      "sentiment": "unknown",
+      "tasks": [
+        "coding"
+      ]
     }
   ],
   "checks": {
+    "e99c4e580742a653e111e0bc": "matched",
     "042673f1c32623f2be1c3079": "matched",
     "54e8fe4d2b67e3300a794cea": "matched",
     "4cd387d033e931f2731c464e": "matched",

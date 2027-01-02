@@ -354,5 +354,35 @@
       "scope"
     ],
     "status": "unverified"
+  },
+  {
+    "post": "https://news.ycombinator.com/item?id=51150271",
+    "versions": [
+      "qwen4-35b-a3b"
+    ],
+    "tags": [
+      "oscillation"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://github.com/ggml-org/llama.cpp/issues/25187#issuecomment-8296940823",
+    "versions": [
+      "qwen4-35b-a3b"
+    ],
+    "tags": [
+      "oscillation"
+    ],
+    "status": "unverified"
+  },
+  {
+    "post": "https://github.com/openai/codex/issues/71907#issuecomment-8294862091",
+    "versions": [
+      "gpt-6-2-sol"
+    ],
+    "tags": [
+      "oscillation"
+    ],
+    "status": "unverified"
   }
 ]
